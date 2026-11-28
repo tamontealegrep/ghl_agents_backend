@@ -12,7 +12,7 @@ async def send_email(access_token: str, sender: str, to: str, subject: str, html
     message["To"] = to
     message["From"] = sender
     message["Subject"] = subject
-    message.set_content("Este correo requiere un cliente compatible con HTML.")
+    message.set_content("This email requires an HTML-compatible client.")
     message.add_alternative(html_body, subtype="html")
 
     raw = base64.urlsafe_b64encode(message.as_bytes()).decode("ascii")

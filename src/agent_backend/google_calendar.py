@@ -217,7 +217,7 @@ async def find_synced_google_event(
         return None
 
     if start_dt.tzinfo is None or end_dt.tzinfo is None:
-        raise ValueError("Las fechas deben incluir zona horaria.")
+        raise ValueError("Dates must include a timezone.")
 
     for attempt in range(attempts):
         if attempt > 0:

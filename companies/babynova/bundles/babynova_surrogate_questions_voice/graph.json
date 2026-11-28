@@ -6060,7 +6060,7 @@
           "[sc__wa_try] = [sc__wa_try] + 1",
           "TOOL CALL: send_whatsapp_template",
           "template_name = <WA_BOOKED>, language = 'es'",
-          "body_variables = a list with exactly two items, in this order: [sc__appointment_date] (variable {{1}}, the date) and [sc__appointment_time] (variable {{2}}, the time), each one copied exactly as translated. They are two separate items of the list: the date contains a comma, so never send them as one text separated by commas. The template fails if the two values are missing.",
+          "body_variables = a list with exactly two items, in this order: [sc__appointment_date] (the first item, the date) and [sc__appointment_time] (the second item, the time), each one copied exactly as translated. They are two separate items of the list: the date contains a comma, so never send them as one text separated by commas. The template fails if the two values are missing.",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],
@@ -6848,7 +6848,7 @@
       ],
       "notes": [
         "MANDATORY EXECUTION: ejecútala cuando el flujo pida enviar una plantilla de WhatsApp al contacto (por ejemplo para retomar a quien no ha escrito en las últimas 24 horas). La plantilla la define el flujo con su nombre e idioma; nunca inventes un nombre.",
-        "ARGUMENTS: template_name y language (los que indica el flujo), contact_id y location_id (disponibles en el contexto del contacto). body_variables solo si la plantilla tiene variables: los valores en orden, una variable por elemento de la lista (aunque el valor lleve comas), o {{contact.first_name}} para el nombre del contacto, que GHL resuelve. Debe haber exactamente tantos elementos como variables tiene la plantilla ({{1}}, {{2}}...): si faltan o sobran, WhatsApp rechaza el mensaje con el error (#132000), número de parámetros distinto del esperado. from_number_id, to_number y category solo si el flujo los indica.",
+        "ARGUMENTS: template_name y language (los que indica el flujo), contact_id y location_id (disponibles en el contexto del contacto). body_variables solo si la plantilla tiene variables: los valores en orden, una variable por elemento de la lista (aunque el valor lleve comas), o {{contact.first_name}} para el nombre del contacto, que GHL resuelve. Debe haber exactamente tantos elementos como variables tiene la plantilla (la primera variable es el primer elemento, la segunda el segundo, y así): si faltan o sobran, WhatsApp rechaza el mensaje con el error (#132000), número de parámetros distinto del esperado. from_number_id, to_number y category solo si el flujo los indica.",
         "BEHAVIOUR: GHL identifica la plantilla por nombre e idioma, no por el ID numérico de su lista; el contacto recibe la plantilla aprobada (la herramienta rellena sola el texto que GHL exige). Fuera de las 24 horas de WhatsApp solo una plantilla llega al contacto.",
         "SOURCE OF TRUTH: usa success para confirmar que GHL aceptó el mensaje; message_id y conversation_id identifican lo enviado. Si success es false, no digas que se envió.",
         "SILENT ACTION: no le cuentes a la persona detalles técnicos del envío (IDs, plantilla, herramienta)."

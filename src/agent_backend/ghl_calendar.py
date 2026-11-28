@@ -41,17 +41,17 @@ DEFAULT_TIMEOUT = 30.0
 
 def _encode_id(value: str) -> str:
     if not isinstance(value, str) or not value.strip():
-        raise ValueError("El identificador no puede estar vacío.")
+        raise ValueError("The identifier cannot be empty.")
 
     return quote(value.strip(), safe="")
 
 
 def _validate_datetime(value: datetime, field_name: str) -> None:
     if not isinstance(value, datetime):
-        raise ValueError(f"{field_name} debe ser datetime.")
+        raise ValueError(f"{field_name} must be a datetime.")
 
     if value.tzinfo is None or value.utcoffset() is None:
-        raise ValueError(f"{field_name} debe incluir información de zona horaria.")
+        raise ValueError(f"{field_name} must include timezone information.")
 
 
 def _validate_range(start_dt: datetime, end_dt: datetime) -> None:
@@ -59,7 +59,7 @@ def _validate_range(start_dt: datetime, end_dt: datetime) -> None:
     _validate_datetime(end_dt, "end_dt")
 
     if end_dt <= start_dt:
-        raise ValueError("end_dt debe ser posterior a start_dt.")
+        raise ValueError("end_dt must be later than start_dt.")
 
 
 def _parse_slot(value: str) -> datetime:
@@ -83,7 +83,7 @@ async def _request(
     Si no se proporciona, crea y cierra uno para esta solicitud.
     """
     if not access_token or not access_token.strip():
-        raise ValueError("access_token no puede estar vacío.")
+        raise ValueError("access_token cannot be empty.")
 
     headers = {
         "Authorization": f"Bearer {access_token.strip()}",
@@ -111,7 +111,7 @@ async def _request(
         data = response.json()
 
         if not isinstance(data, dict):
-            raise ValueError(f"GHL devolvió una respuesta JSON inesperada para {path}.")
+            raise ValueError(f"GHL returned an unexpected JSON response for {path}.")
 
         return data
 
@@ -244,11 +244,11 @@ async def get_available_slots(
             continue
 
         if not isinstance(day_slots, list):
-            raise ValueError("GHL devolvió un campo slots inesperado.")
+            raise ValueError("GHL returned an unexpected slots field.")
 
         for slot in day_slots:
             if not isinstance(slot, str):
-                raise ValueError("GHL devolvió un horario no válido.")
+                raise ValueError("GHL returned an invalid time slot.")
 
             # Validar antes de devolverlo al consumidor.
             _parse_slot(slot)
@@ -529,7 +529,7 @@ def extract_appointment(data: dict[str, Any]) -> dict[str, Any]:
         {"event": {"id": "...", ...}}
     """
     if not isinstance(data, dict):
-        raise ValueError("La respuesta debe ser un diccionario.")
+        raise ValueError("The response must be a dictionary.")
 
     if isinstance(data.get("appointment"), dict):
         return data["appointment"]
