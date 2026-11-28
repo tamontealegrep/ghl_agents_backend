@@ -65,14 +65,14 @@ async def receive_payload(request: Request):
 
         return InputPayloadResponse(
             success=True,
-            message=f"Payload capturado con éxito en {LOG_FILE.name}",
+            message=f"Payload captured successfully in {LOG_FILE.name}",
             received_keys=list(payload.keys()) if isinstance(payload, dict) else [],
             payload_summary=summary,
         )
     except Exception as e:
         return InputPayloadResponse(
             success=False,
-            message=f"Error al guardar payload: {e!s}",
+            message=f"Error saving payload: {e!s}",
             received_keys=list(payload.keys()) if isinstance(payload, dict) else ["error"],
             payload_summary={"error": str(e)},
         )

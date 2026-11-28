@@ -18,7 +18,7 @@ def parse_ymd_date(raw: str) -> date:
     """Parsea una fecha en formato YYYY/MM/DD o YYYY-MM-DD."""
     parts = re.split(r"[/\-]", raw)
     if len(parts) != 3 or len(parts[0]) != 4:
-        raise ValueError("Formato invalido, se esperaba YYYY-MM-DD o YYYY/MM/DD")
+        raise ValueError("Invalid format, expected YYYY-MM-DD or YYYY/MM/DD")
     year, month, day = (int(p) for p in parts)
     return date(year, month, day)
 
