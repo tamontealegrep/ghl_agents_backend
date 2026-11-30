@@ -18,3 +18,13 @@ templates:
       📅 FECHA: {{1}}.
       ⏰ HORA: {{2}}. Te recomendamos llegar 15 minutos antes.
       📍 DIRECCIÓN: Cra. 16 #88-81, Localidad de Chapinero. Edificio 9016, consultorios 606-607. (Cerca de la estación de TransMilenio Virrey).
+  - name: sofia_eps_cancel_booking
+    language: es
+    body: |-
+      Contar con una EPS activa es un requisito obligatorio para poder confirmar tu cita, ya que es necesario garantizar la atención en caso de presentarse alguna emergencia. 🏥
+
+      Por eso, te invitamos a activar tu EPS. Puedes hacerlo en el régimen que corresponda. Una vez tengas tu afiliación activa, escríbenos nuevamente para retomar el proceso.
+
+      Por el momento, no será posible confirmar tu cita, por lo que esta quedará cancelada.
+
+      Estaremos atentos para ayudarte cuando tengas tu EPS activa. ¡Muchas gracias por tu comprensión! 🙏

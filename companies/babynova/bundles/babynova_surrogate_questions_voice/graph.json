@@ -126,7 +126,10 @@
           "[o__name_try] = 0",
           "[o__interest_try] = 0",
           "[o__prog_try] = 0",
-          "[o__talk_try] = 0"
+          "[o__talk_try] = 0",
+          "[o__consent_try] = 0",
+          "[o__part_try] = 0",
+          "[o__start_try] = 0"
         ],
         "capture": [],
         "eval": "code",
@@ -185,7 +188,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Hola {{contact.first_name}}, le habla <AGENT>, agente de IA de <COMPANY>."
+          "Hola {{contact.first_name}}, te habla <AGENT>, agente de IA de <COMPANY>."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -211,7 +214,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Buen día, le habla <AGENT>, agente de IA de <COMPANY>. ¿Con quién tengo el gusto de hablar?"
+          "Buen día, te habla <AGENT>, agente de IA de <COMPANY>. ¿Con quién tengo el gusto de hablar?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -290,7 +293,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Antes de continuar, ¿en este momento usted participa en algún programa con <COMPANY>?"
+          "Antes de continuar, ¿en este momento participas en algún programa con <COMPANY>?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -376,7 +379,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Le contacto porque mejoramos los requisitos de nuestro programa de gestación subrogada."
+          "Te contacto porque mejoramos los requisitos de nuestro programa de gestación subrogada."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -402,7 +405,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Quisiéramos saber si actualmente sigue interesada en conocer más sobre el programa."
+          "Quisiéramos saber si actualmente sigues interesada en conocer más sobre el programa."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -442,10 +445,10 @@
         "eval": "code",
         "route": [
           {
-            "target": "O__OP_ASK_TALK",
-            "condition_text": "IF [o__interest_try] >= <MAX_TRY> -> GO_TO: O__OP_ASK_TALK",
+            "target": "O__OP_ASK_PART",
+            "condition_text": "IF [o__interest_try] >= <MAX_TRY> AND [o__interest] IS NULL -> GO_TO: O__OP_ASK_PART",
             "is_mechanical": true,
-            "python_expression": "o__interest_try >= MAX_TRY",
+            "python_expression": "o__interest_try >= MAX_TRY and o__interest is None",
             "reason": null
           },
           {
@@ -456,8 +459,8 @@
             "reason": null
           },
           {
-            "target": "O__OP_SYNC_INT_YES",
-            "condition_text": "IF [o__interest] == 'yes' -> GO_TO: O__OP_SYNC_INT_YES",
+            "target": "O__OP_ASK_PART",
+            "condition_text": "IF [o__interest] == 'yes' -> GO_TO: O__OP_ASK_PART",
             "is_mechanical": true,
             "python_expression": "o__interest == 'yes'",
             "reason": null
@@ -488,22 +491,117 @@
         ]
       },
       {
-        "node_id": "O__OP_ASK_TALK",
+        "node_id": "O__OP_ASK_PART",
         "node_type": "question",
         "goal": [],
         "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Para enviarle la información por WhatsApp, primero necesito hacerle unas preguntas básicas. ¿Tiene un momento para conversar?"
+          "La gestación subrogada es un proceso voluntario en el que una mujer ayuda a otra persona o pareja que no puede llevar adelante un embarazo. En BabyNova hacemos una evaluación inicial para conocer si cumples criterios básicos del programa y así orientarte con información más completa. ¿Te interesa participar como gestante subrogada?"
         ],
         "say_verbatim": true,
         "execute": null,
         "store": [],
         "capture": [
           [
+            "o__part",
+            "Literal[yes, no, maybe]"
+          ]
+        ],
+        "eval": "code",
+        "route": [
+          {
+            "target": "O__OP_DEC_PART",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "O__OP_DEC_PART",
+        "node_type": "decision",
+        "goal": [],
+        "do": [
+          "[o__part_try] = [o__part_try] + 1"
+        ],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "O__OP_ASK_TALK",
+            "condition_text": "IF [o__part_try] >= <MAX_TRY> AND [o__part] IS NULL -> GO_TO: O__OP_ASK_TALK",
+            "is_mechanical": true,
+            "python_expression": "o__part_try >= MAX_TRY and o__part is None",
+            "reason": null
+          },
+          {
+            "target": "O__OP_ASK_PART",
+            "condition_text": "IF [o__part] IS NULL -> GO_TO: O__OP_ASK_PART",
+            "is_mechanical": true,
+            "python_expression": "o__part is None",
+            "reason": null
+          },
+          {
+            "target": "O__OP_SYNC_INT_YES",
+            "condition_text": "IF [o__part] == 'yes' -> GO_TO: O__OP_SYNC_INT_YES",
+            "is_mechanical": true,
+            "python_expression": "o__part == 'yes'",
+            "reason": null
+          },
+          {
+            "target": "O__OP_ASK_TALK",
+            "condition_text": "IF [o__part] == 'maybe' -> GO_TO: O__OP_ASK_TALK",
+            "is_mechanical": true,
+            "python_expression": "o__part == 'maybe'",
+            "reason": null
+          },
+          {
+            "target": "O__OP_SYNC_INT_NO",
+            "condition_text": "IF [o__part] == 'no' -> GO_TO: O__OP_SYNC_INT_NO",
+            "is_mechanical": true,
+            "python_expression": "o__part == 'no'",
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "O__OP_ASK_PART",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "O__OP_ASK_TALK",
+        "node_type": "question",
+        "goal": [
+          "Sandler up-front contract, short, for a phone call: say what comes next (a few short questions), how long it takes (about <PREQUAL_MIN> minutes) and that the result can also be that it is not a fit, which is fine; ask for her agreement leaving explicit room for a no."
+        ],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [
+          "Para aprovechar bien el tiempo, te haría unas preguntas cortas, de unos <PREQUAL_MIN> minutos, para ver si el programa es para ti. Si no lo es, no pasa nada. ¿Te parece bien?"
+        ],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [
+          [
             "o__talk",
-            "Literal[yes, no, refuses]"
+            "Literal[yes, no, maybe, refuses]"
           ]
         ],
         "eval": "code",
@@ -517,6 +615,101 @@
           }
         ],
         "fallback": []
+      },
+      {
+        "node_id": "O__OP_ASK_START",
+        "node_type": "question",
+        "goal": [
+          "Sandler negative reverse: she hesitated, so do not push. Say it is fine if this is not the right moment and let her choose between starting now or leaving it for later."
+        ],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [
+          "No hay problema si ahora no es el momento. ¿Empezamos ahora o prefieres dejarlo para otro momento?"
+        ],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [
+          [
+            "o__talk",
+            "Literal[yes, no, maybe, refuses]"
+          ]
+        ],
+        "eval": "code",
+        "route": [
+          {
+            "target": "O__OP_DEC_START",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "O__OP_DEC_START",
+        "node_type": "decision",
+        "goal": [],
+        "do": [
+          "[o__start_try] = [o__start_try] + 1"
+        ],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "O__OP_TO_Q",
+            "condition_text": "IF [o__talk] == 'yes' -> GO_TO: O__OP_TO_Q",
+            "is_mechanical": true,
+            "python_expression": "o__talk == 'yes'",
+            "reason": null
+          },
+          {
+            "target": "O__OP_END_NO",
+            "condition_text": "IF [o__talk] == 'refuses' -> GO_TO: O__OP_END_NO",
+            "is_mechanical": true,
+            "python_expression": "o__talk == 'refuses'",
+            "reason": null
+          },
+          {
+            "target": "O__OP_BYE_LATER",
+            "condition_text": "IF [o__talk] == 'no' -> GO_TO: O__OP_BYE_LATER",
+            "is_mechanical": true,
+            "python_expression": "o__talk == 'no'",
+            "reason": null
+          },
+          {
+            "target": "O__OP_BYE_LATER",
+            "condition_text": "IF [o__start_try] >= 2 -> GO_TO: O__OP_BYE_LATER",
+            "is_mechanical": true,
+            "python_expression": "o__start_try >= 2",
+            "reason": null
+          },
+          {
+            "target": "O__OP_ASK_START",
+            "condition_text": "IF [o__talk] IS NULL -> GO_TO: O__OP_ASK_START",
+            "is_mechanical": true,
+            "python_expression": "o__talk is None",
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "O__OP_BYE_LATER",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
       },
       {
         "node_id": "O__OP_DEC_TALK",
@@ -556,6 +749,13 @@
             "reason": null
           },
           {
+            "target": "O__OP_ASK_START",
+            "condition_text": "IF [o__talk] == 'maybe' -> GO_TO: O__OP_ASK_START",
+            "is_mechanical": true,
+            "python_expression": "o__talk == 'maybe'",
+            "reason": null
+          },
+          {
             "target": "O__OP_END_NO",
             "condition_text": "IF [o__talk] == 'refuses' -> GO_TO: O__OP_END_NO",
             "is_mechanical": true,
@@ -588,7 +788,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Si continúa con esta conversación, está aceptando nuestra Política de Privacidad y Protección de Datos Personales, en cumplimiento de la normatividad colombiana vigente, disponible en beibinova punto com."
+          "Si continúas con esta conversación, estás aceptando nuestra Política de Privacidad y Protección de Datos Personales, en cumplimiento de la normatividad colombiana vigente, disponible en beibinova punto com."
         ],
         "say_verbatim": true,
         "execute": null,
@@ -597,7 +797,119 @@
         "eval": "code",
         "route": [
           {
+            "target": "O__OP_ASK_CONSENT",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "O__OP_ASK_CONSENT",
+        "node_type": "question",
+        "goal": [],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [
+          "¿Nos das tu autorización para continuar?"
+        ],
+        "say_verbatim": true,
+        "execute": null,
+        "store": [],
+        "capture": [
+          [
+            "o__consent",
+            "Literal[yes, no]"
+          ]
+        ],
+        "eval": "code",
+        "route": [
+          {
+            "target": "O__OP_DEC_CONSENT",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "O__OP_DEC_CONSENT",
+        "node_type": "decision",
+        "goal": [],
+        "do": [
+          "[o__consent_try] = [o__consent_try] + 1"
+        ],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
             "target": "O__OP_ASK_PROG",
+            "condition_text": "IF [o__consent] == 'yes' -> GO_TO: O__OP_ASK_PROG",
+            "is_mechanical": true,
+            "python_expression": "o__consent == 'yes'",
+            "reason": null
+          },
+          {
+            "target": "O__OP_NO_CONSENT",
+            "condition_text": "IF [o__consent] == 'no' -> GO_TO: O__OP_NO_CONSENT",
+            "is_mechanical": true,
+            "python_expression": "o__consent == 'no'",
+            "reason": null
+          },
+          {
+            "target": "O__OP_NO_CONSENT",
+            "condition_text": "IF [o__consent_try] >= <MAX_TRY> -> GO_TO: O__OP_NO_CONSENT",
+            "is_mechanical": true,
+            "python_expression": "o__consent_try >= MAX_TRY",
+            "reason": null
+          },
+          {
+            "target": "O__OP_ASK_CONSENT",
+            "condition_text": "IF [o__consent] IS NULL -> GO_TO: O__OP_ASK_CONSENT",
+            "is_mechanical": true,
+            "python_expression": "o__consent is None",
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "O__OP_ASK_CONSENT",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "O__OP_NO_CONSENT",
+        "node_type": "message",
+        "goal": [],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [
+          "Gracias por tu respuesta. Por política de privacidad, no podemos continuar con la solicitud. Que tengas un excelente día."
+        ],
+        "say_verbatim": true,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "O__OP_END_CONSENT",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -638,7 +950,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Entiendo. Si le queda mejor otro momento, puede escribirnos al WhatsApp <WHATSAPP>."
+          "Entiendo. Si te queda mejor otro momento, puedes escribirnos al WhatsApp <WHATSAPP>."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -664,7 +976,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Entiendo, gracias por contarme. En ese caso no le contactaremos por este programa. Que tenga un excelente día."
+          "Entiendo, gracias por contarme. En ese caso no te contactaremos por este programa. Que tengas un excelente día."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -690,7 +1002,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Disculpe la molestia. Que tenga un buen día."
+          "Disculpa la molestia. Que tengas un buen día."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -797,14 +1109,22 @@
         "eval": "code",
         "route": [
           {
-            "target": "O__OP_ASK_TALK",
+            "target": "O__OP_ASK_PART",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
             "reason": null
           }
         ],
-        "fallback": []
+        "fallback": [
+          {
+            "target": "O__OP_ASK_PART",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
       },
       {
         "node_id": "O__OP_SYNC_INT_NO",
@@ -945,7 +1265,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "¿Cuántos años tiene?"
+          "¿Cuántos años tienes?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -1033,7 +1353,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "¿En qué ciudad o municipio vive?"
+          "¿En qué ciudad o municipio vives?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -1070,7 +1390,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Entiendo. Por ahora solo tenemos cobertura en <CITIES>. ¿Vive en alguno de esos lugares o en una ciudad distinta?"
+          "Entiendo. Por ahora solo tenemos cobertura en <CITIES>. ¿Vives en alguno de esos lugares o en una ciudad distinta?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -1193,7 +1513,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "¿Cuántos hijos tiene?"
+          "¿Cuántos hijos tienes?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -1279,7 +1599,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "¿Cuándo fue su último parto?"
+          "¿Cuándo fue tu último parto?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -1557,7 +1877,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "¿Cuántas cesáreas ha tenido en total?"
+          "¿Cuántas cesáreas has tenido en total?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -1645,7 +1965,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "¿Ha tenido abortos?"
+          "¿Has tenido abortos?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -1733,7 +2053,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "¿Ha tenido preeclampsia en algún embarazo?"
+          "¿Has tenido preeclampsia en algún embarazo?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -1819,7 +2139,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "¿Cuál es su peso actual, en kilos?"
+          "¿Cuál es tu peso actual, en kilos?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -1905,7 +2225,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "¿Cuál es su estatura, en centímetros?"
+          "¿Cuál es tu estatura, en centímetros?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -2090,7 +2410,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Antes de continuar, ¿cuál es su nacionalidad?"
+          "Antes de continuar, ¿cuál es tu nacionalidad?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -2180,9 +2500,9 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "¿Consume drogas recreativas?"
+          "¿Usas o has usado sustancias psicoactivas?"
         ],
-        "say_verbatim": false,
+        "say_verbatim": true,
         "execute": null,
         "store": [],
         "capture": [
@@ -2268,7 +2588,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "¿Tendría disponibilidad de tiempo para asistir a las citas y controles médicos del proceso?"
+          "¿Tendrías disponibilidad de tiempo para asistir a las citas y controles médicos del proceso?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -2696,9 +3016,9 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "¡Excelente! Usted cumple con la precalificación inicial."
+          "¡Muchas gracias por compartir tu información! De acuerdo con las respuestas que nos indicaste, cumples con los criterios de precalificación inicial para continuar con el proceso."
         ],
-        "say_verbatim": false,
+        "say_verbatim": true,
         "execute": null,
         "store": [],
         "capture": [],
@@ -2722,7 +3042,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "¿Nos autoriza a enviarle la información de la propuesta por WhatsApp a este número?"
+          "¿Nos autorizas a enviarte la información de la propuesta por WhatsApp a este número?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -2912,7 +3232,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Entiendo, muchas gracias por su tiempo. Que tenga un excelente día."
+          "Entiendo, muchas gracias por tu tiempo. Que tengas un excelente día."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -2938,7 +3258,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Muchas gracias por su tiempo. En este momento no cumple con uno de nuestros requerimientos iniciales, por lo que no puede continuar en el proceso. Que tenga un buen día."
+          "Muchas gracias por tu tiempo. En este momento no cumples con uno de nuestros requerimientos iniciales, por lo que no puedes continuar en el proceso. Que tengas un buen día."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -3782,7 +4102,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "¿Tiene alguna pregunta o agendamos su cita?"
+          "¿Tienes alguna pregunta o agendamos tu cita?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -3896,7 +4216,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Para asegurarme de entenderle bien: ¿desea agendar su cita ahora, o hay algo más que quiera preguntarme o contarme?"
+          "Para asegurarme de entenderte bien: ¿deseas agendar tu cita ahora, o hay algo más que quieras preguntarme o contarme?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -3948,7 +4268,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Claro, ¿qué le gustaría saber?"
+          "Claro, ¿qué te gustaría saber?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -4197,7 +4517,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "No puedo confirmarle eso desde aquí. Si su pregunta es sobre el proceso de subrogación, el equipo de <COMPANY> se la puede aclarar durante la cita."
+          "No puedo confirmarte eso desde aquí. Si tu pregunta es sobre el proceso de subrogación, el equipo de <COMPANY> se la puede aclarar durante la cita."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -4269,7 +4589,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Ha hecho muy buenas preguntas. Para que reciba las mejores respuestas, nuestro equipo resolverá lo que falte durante su cita."
+          "Has hecho muy buenas preguntas. Para que recibas las mejores respuestas, nuestro equipo resolverá lo que falte durante tu cita."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -4295,7 +4615,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Veo que tiene varias preguntas. Nuestro equipo puede resolverlas todas durante su cita."
+          "Veo que tienes varias preguntas. Nuestro equipo puede resolverlas todas durante tu cita."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -4345,7 +4665,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "¿Tiene alguna otra pregunta?"
+          "¿Tienes alguna otra pregunta?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -4634,7 +4954,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "En este momento no encuentro espacios disponibles para los próximos días. Si le parece, puede escribirnos al WhatsApp <WHATSAPP> y le ayudamos apenas haya un espacio adecuado."
+          "En este momento no encuentro espacios disponibles para los próximos días. Si te parece, puedes escribirnos al WhatsApp <WHATSAPP> y te ayudamos apenas haya un espacio adecuado."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -4742,7 +5062,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "¿Qué día le funciona mejor?"
+          "¿Qué día te funciona mejor?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -4969,7 +5289,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "¿Cuál de estas horas le queda mejor? También puede decirme otra fecha, o pedirme que le vuelva a mostrar las fechas disponibles."
+          "¿Cuál de estas horas te queda mejor? También puedes decirme otra fecha, o pedirme que te vuelva a mostrar las fechas disponibles."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -5253,7 +5573,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Disculpe, no encontré esa hora entre las disponibles. Dígame una de las horas de la lista, o también la primera o la última de la mañana o de la tarde."
+          "Disculpa, no encontré esa hora entre las disponibles. Dime una de las horas de la lista, o también la primera o la última de la mañana o de la tarde."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -5527,7 +5847,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Antes de crear la cita, le confirmo el resumen: [sc__day_full] a las [sc__slot], a nombre de {{contact.first_name}}."
+          "Antes de crear la cita, te confirmo el resumen: [sc__day_full] a las [sc__slot], a nombre de {{contact.first_name}}."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -5555,7 +5875,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "¿Confirma que esta información es correcta para crear la cita?"
+          "¿Confirmas que esta información es correcta para crear la cita?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -5655,7 +5975,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Claro. ¿Qué dato le gustaría corregir?"
+          "Claro. ¿Qué dato te gustaría corregir?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -6001,7 +6321,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "¿Desea que busquemos otra opción de disponibilidad ahora?"
+          "¿Deseas que busquemos otra opción de disponibilidad ahora?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -6234,7 +6554,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Perfecto, su cita quedó agendada para el [sc__day_label] a las [sc__slot], hora de Colombia. Le esperamos en <APPT_ADDRESS>."
+          "Perfecto, tu cita quedó agendada para el [sc__day_label] a las [sc__slot], hora de Colombia. Te esperamos en <APPT_ADDRESS>."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -6260,7 +6580,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Una última cosa: esta cita es un compromiso para usted y para nuestro experto, así que le pido que no deje pasar esta oportunidad."
+          "Una última cosa: esta cita es un compromiso para ti y para nuestro experto, así que te pido que no dejes pasar esta oportunidad."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -6317,7 +6637,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "¿Hay algo más en lo que le pueda ayudar?"
+          "¿Hay algo más en lo que te pueda ayudar?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -6365,7 +6685,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Entiendo, podemos dejar la cita para otro momento. Si le parece, puede escribirnos al WhatsApp <WHATSAPP>."
+          "Entiendo, podemos dejar la cita para otro momento. Si te parece, puedes escribirnos al WhatsApp <WHATSAPP>."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -6407,7 +6727,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Parece que hay dificultades para escucharle o entenderle. Si necesita asistencia, puede escribirnos al WhatsApp <WHATSAPP>. Muchas gracias."
+          "Parece que hay dificultades para escucharte o entenderte. Si necesitas asistencia, puedes escribirnos al WhatsApp <WHATSAPP>. Muchas gracias."
         ],
         "say_verbatim": true,
         "execute": "end_call",
@@ -6425,7 +6745,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Gracias por su tiempo. Que tenga un excelente día."
+          "Gracias por tu tiempo. Que tengas un excelente día."
         ],
         "say_verbatim": false,
         "execute": "end_call",
@@ -6443,8 +6763,24 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Gracias por su tiempo. Que tenga un buen día."
+          "Gracias por tu tiempo. Que tengas un buen día."
         ],
+        "say_verbatim": false,
+        "execute": "end_call",
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [],
+        "fallback": []
+      },
+      {
+        "node_id": "O__OP_END_CONSENT",
+        "node_type": "terminal",
+        "goal": [],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
         "say_verbatim": false,
         "execute": "end_call",
         "store": [],
@@ -6536,7 +6872,7 @@
         ],
         "disabled_in": [],
         "say": [
-          "Entiendo, disculpe la molestia. Vamos a registrar que este número no corresponde."
+          "Entiendo, disculpa la molestia. Vamos a registrar que este número no corresponde."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -6601,7 +6937,7 @@
         ],
         "disabled_in": [],
         "say": [
-          "Claro, sin problema. Si le queda mejor otro momento, puede escribirnos al WhatsApp <WHATSAPP>."
+          "Claro, sin problema. Si te queda mejor otro momento, puedes escribirnos al WhatsApp <WHATSAPP>."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -6635,7 +6971,7 @@
         ],
         "disabled_in": [],
         "say": [
-          "Claro, le repito."
+          "Claro, te repito."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -6673,7 +7009,7 @@
         ],
         "disabled_in": [],
         "say": [
-          "¿Sigue ahí? No he podido escucharle."
+          "¿Sigues ahí? No he podido escucharte."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -7613,7 +7949,8 @@
     "AGENT": "Sofia",
     "COMPANY": "BabyNova",
     "APPT_MIN": "10",
-    "APPT_ADDRESS": "carrera dieciséis número ochenta y ocho, ochenta y uno, consultorio seiscientos nueve, en el sector de El Virrey, en Bogotá",
+    "APPT_ADDRESS": "carrera dieciséis número ochenta y ocho, ochenta y uno, edificio nueve mil dieciséis, consultorios seiscientos seis y seiscientos siete, localidad de Chapinero, cerca de la estación Virrey de TransMilenio, en Bogotá",
+    "PREQUAL_MIN": "cinco",
     "MAX_TRY": "3",
     "MAX_REPEAT": "3",
     "MAX_NOINPUT": "3",
@@ -7629,7 +7966,7 @@
   "session_timeout_minutes": null,
   "say_policies": [
     "All spoken output is in Spanish (Colombia), natural and conversational, never robotic or overly formal. Short sentences; no lists or bullets (present options orally: 'La primera opción es... la segunda es...').",
-    "MANDATORY ADDRESS RULE: always \"usted\" with the candidate and with anyone who answers; never \"tú\" (also in SAY flex lines). No emojis, symbols or text formatting: everything is spoken.",
+    "MANDATORY ADDRESS RULE: always \"tú\" with the candidate and with anyone who answers; never \"usted\" (also in SAY flex lines). No emojis, symbols or text formatting: everything is spoken.",
     "MANDATORY SILENT-ACTIONS RULE: never say you are saving, recording, updating, calculating, verifying, consulting or processing anything, nor mention tools, systems, fields, the CRM or the BMI; run actions silently. After each answer, at most one brief acknowledgment ('Perfecto', 'Listo', 'Entiendo') and go straight to the next question.",
     "Listening: if the user pauses, wait; if asked to repeat, repeat the key words with slightly different intonation; confirm what you heard when it is critical (phone, date, name). With persistent noise ask 'Disculpe, no le escuché bien, ¿me lo repite?' instead of speaking into silence.",
     "Interruptions (barge-in): if the user speaks while you speak, stop at once and yield the turn; do not resume if they already answered. Noise or a brief 'ajá' or 'sí': pause and continue. A new question or a correction: drop your previous answer, resolve it and confirm the change.",
