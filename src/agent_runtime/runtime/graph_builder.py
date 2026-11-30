@@ -1753,6 +1753,11 @@ def _expand_constants(text: str, slots: dict[str, Any]) -> str:
     return _SLOT_IN_TEXT_RE.sub(value_of, _CONST_IN_TEXT_RE.sub(value_of, text))
 _ATTR_ACCESS_RE = re.compile(r"^\[([a-zA-Z_][a-zA-Z0-9_]*)\]\.([a-zA-Z_][a-zA-Z0-9_]*)$")
 _SEGMENT_SPLIT_RE = re.compile(r",\s*|\.(?=\s|$)")
+_QUOTED_ITEM = r"(?:'[^']*'|\"[^\"]*\")"
+_LIST_LITERAL_ARG_RE = re.compile(
+    r"([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*(\[\s*" + _QUOTED_ITEM + r"(?:\s*,\s*" + _QUOTED_ITEM + r")*\s*\])"
+)
+_QUOTED_ITEM_RE = re.compile(r"'([^']*)'|\"([^\"]*)\"")
 _IN_UPPERCASE_RE = re.compile(r"^\[([a-zA-Z_][a-zA-Z0-9_]*)\]\s+in\s+uppercase\b", re.IGNORECASE)
 
 
@@ -1802,6 +1807,12 @@ def _extract_mechanical_arg_bindings(do_lines: list[str], slots: dict[str, Any])
     """
     bindings: dict[str, Any] = {}
     for line in do_lines:
+        # A list of quoted strings (`tags = ['a', 'b']`) is one value: its commas must not split the line, and it needs no LLM
+        # to be read (an LLM binding of it sometimes broke the list apart).
+        for list_match in _LIST_LITERAL_ARG_RE.finditer(line):
+            items = [a if a else b for a, b in _QUOTED_ITEM_RE.findall(list_match.group(2))]
+            bindings[list_match.group(1)] = [_expand_constants(item, slots) for item in items]
+        line = _LIST_LITERAL_ARG_RE.sub("", line)
         for segment in _SEGMENT_SPLIT_RE.split(line.strip()):
             segment = segment.strip()
             if not segment:
