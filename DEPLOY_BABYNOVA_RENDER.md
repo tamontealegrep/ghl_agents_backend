@@ -15,6 +15,7 @@ Agentes de BabyNova y sus rutas:
 |---|---|---|
 | `babynova_triage_obstetrico_text` | Texto (GoHighLevel) | `POST /agents/babynova/triage-text` (webhook) |
 | `babynova_surrogate_questions_text` | Texto (GoHighLevel) | `POST /agents/babynova/surrogate-questions-text` (webhook) |
+| `babynova_surrogate_identification_text` | Texto (GoHighLevel) | `POST /agents/babynova/surrogate-identification-text` (webhook) |
 | `babynova_donor_questions_text` | Texto (GoHighLevel) | `POST /agents/babynova/donor-questions-text` (webhook) |
 | `babynova_surrogate_questions_voice` | Voz | `POST /agents/<agente>/chat` |
 | (herramientas del plugin `surrogacy`) | Ambos | `POST /agents/babynova/tools/<herramienta>-ghl` y `-sur` |
@@ -96,7 +97,7 @@ Guarda los cambios: Render reinicia el servicio.
    curl https://<servicio>.onrender.com/health
    ```
 
-   Debe listar los tres agentes: `babynova_triage_obstetrico_text`, `babynova_surrogate_questions_text` y `babynova_surrogate_questions_voice`. Si `agents` viene vacío, la imagen no trae bundles (revisa que `companies/babynova/bundles` esté en el commit desplegado).
+   Debe listar los agentes de la tabla de arriba (por ejemplo `babynova_triage_obstetrico_text`, `babynova_surrogate_questions_text`, `babynova_surrogate_identification_text` y `babynova_surrogate_questions_voice`). Si `agents` viene vacío, la imagen no trae bundles (revisa que `companies/babynova/bundles` esté en el commit desplegado).
 
 3. Prueba un agente de voz o de chat:
 
