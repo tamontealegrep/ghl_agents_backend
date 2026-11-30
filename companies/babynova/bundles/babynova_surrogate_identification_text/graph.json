@@ -3756,7 +3756,7 @@
     "COMPANY": "BabyNova",
     "APPT_ADDRESS": "Cra. 16 #88-81, Localidad de Chapinero. Edificio 9016, consultorios 606-607 (cerca de la estación de TransMilenio Virrey)",
     "WA_ACCEPT": "sofia_greeting",
-    "WA_REJECT": "sofia_greeting",
+    "WA_REJECT": "sofia_eps_cancel_booking",
     "MAX_TRY": "3",
     "MAX_RECHECK": "1",
     "MAX_REPEAT": "3",
