@@ -122,6 +122,11 @@
         "execute": null,
         "store": [
           "[o__consent_try] = 0",
+          "[o__interest_try] = 0",
+          "[o__part_try] = 0",
+          "[o__interest] = NULL",
+          "[o__part] = NULL",
+          "[o__agree] = NULL",
           "[o__agree_try] = 0",
           "[o__start_try] = 0",
           "[o__prog_try] = 0",
@@ -369,14 +374,168 @@
         "node_id": "O__OP_INTRO",
         "node_type": "message",
         "goal": [
-          "Thank her for the authorization and introduce the surrogacy program in two or three short lines, without selling: what it is and that the first step is this short pre-qualification chat and an appointment with the team."
+          "Say why you are writing, in one short line."
         ],
         "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Thank you for your authorization. In short: our surrogacy program lets a woman help a person or a family who cannot carry their own baby. The first step is this short pre-qualification chat and an appointment with our team."
+          "Te contacto porque mejoramos los requisitos de nuestro programa de gestación subrogada."
         ],
+        "say_verbatim": true,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "O__OP_ASK_INT",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "O__OP_ASK_INT",
+        "node_type": "question",
+        "goal": [
+          "Ask whether she is still interested in knowing more about the program."
+        ],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [
+          "Quisiéramos saber si actualmente sigues interesada en conocer más sobre el programa."
+        ],
+        "say_verbatim": true,
+        "execute": null,
+        "store": [],
+        "capture": [
+          [
+            "o__interest",
+            "Literal[yes, no, maybe]"
+          ]
+        ],
+        "eval": "code",
+        "route": [
+          {
+            "target": "O__OP_DEC_INT",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "O__OP_DEC_INT",
+        "node_type": "decision",
+        "goal": [],
+        "do": [
+          "[o__interest_try] = [o__interest_try] + 1"
+        ],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "O__OP_ASK_PART",
+            "condition_text": "IF [o__interest_try] >= <MAX_TRY> AND [o__interest] IS NULL -> GO_TO: O__OP_ASK_PART",
+            "is_mechanical": true,
+            "python_expression": "o__interest_try >= MAX_TRY and o__interest is None",
+            "reason": null
+          },
+          {
+            "target": "O__OP_ASK_INT",
+            "condition_text": "IF [o__interest] IS NULL -> GO_TO: O__OP_ASK_INT",
+            "is_mechanical": true,
+            "python_expression": "o__interest is None",
+            "reason": null
+          },
+          {
+            "target": "O__OP_ASK_PART",
+            "condition_text": "IF [o__interest] == 'yes' -> GO_TO: O__OP_ASK_PART",
+            "is_mechanical": true,
+            "python_expression": "o__interest == 'yes'",
+            "reason": null
+          },
+          {
+            "target": "O__OP_SYNC_INT_MAYBE",
+            "condition_text": "IF [o__interest] == 'maybe' -> GO_TO: O__OP_SYNC_INT_MAYBE",
+            "is_mechanical": true,
+            "python_expression": "o__interest == 'maybe'",
+            "reason": null
+          },
+          {
+            "target": "O__OP_SYNC_INT_NO",
+            "condition_text": "IF [o__interest] == 'no' -> GO_TO: O__OP_SYNC_INT_NO",
+            "is_mechanical": true,
+            "python_expression": "o__interest == 'no'",
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "O__OP_ASK_INT",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "O__OP_ASK_PART",
+        "node_type": "question",
+        "goal": [
+          "Explain the program briefly and ask whether she wants to take part as a surrogate. 'Yes' means she wants to take part; 'maybe' means she wants more details or has doubts (continue, never promise results); 'no' means she is not interested."
+        ],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [
+          "La gestación subrogada es un proceso voluntario en el que una mujer ayuda a otra persona o pareja que no puede llevar adelante un embarazo. En BabyNova hacemos una evaluación inicial para conocer si cumples criterios básicos del programa y así orientarte con información más completa. ¿Te interesa participar como gestante subrogada?"
+        ],
+        "say_verbatim": true,
+        "execute": null,
+        "store": [],
+        "capture": [
+          [
+            "o__part",
+            "Literal[yes, no, maybe]"
+          ]
+        ],
+        "eval": "code",
+        "route": [
+          {
+            "target": "O__OP_DEC_PART",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "O__OP_DEC_PART",
+        "node_type": "decision",
+        "goal": [],
+        "do": [
+          "[o__part_try] = [o__part_try] + 1"
+        ],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
         "say_verbatim": false,
         "execute": null,
         "store": [],
@@ -385,13 +544,49 @@
         "route": [
           {
             "target": "O__OP_ASK_CONTRACT",
+            "condition_text": "IF [o__part_try] >= <MAX_TRY> AND [o__part] IS NULL -> GO_TO: O__OP_ASK_CONTRACT",
+            "is_mechanical": true,
+            "python_expression": "o__part_try >= MAX_TRY and o__part is None",
+            "reason": null
+          },
+          {
+            "target": "O__OP_ASK_PART",
+            "condition_text": "IF [o__part] IS NULL -> GO_TO: O__OP_ASK_PART",
+            "is_mechanical": true,
+            "python_expression": "o__part is None",
+            "reason": null
+          },
+          {
+            "target": "O__OP_SYNC_INT_YES",
+            "condition_text": "IF [o__part] == 'yes' -> GO_TO: O__OP_SYNC_INT_YES",
+            "is_mechanical": true,
+            "python_expression": "o__part == 'yes'",
+            "reason": null
+          },
+          {
+            "target": "O__OP_ASK_CONTRACT",
+            "condition_text": "IF [o__part] == 'maybe' -> GO_TO: O__OP_ASK_CONTRACT",
+            "is_mechanical": true,
+            "python_expression": "o__part == 'maybe'",
+            "reason": null
+          },
+          {
+            "target": "O__OP_SYNC_INT_NO",
+            "condition_text": "IF [o__part] == 'no' -> GO_TO: O__OP_SYNC_INT_NO",
+            "is_mechanical": true,
+            "python_expression": "o__part == 'no'",
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "O__OP_ASK_PART",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
             "reason": null
           }
-        ],
-        "fallback": []
+        ]
       },
       {
         "node_id": "O__OP_ASK_CONTRACT",
@@ -445,15 +640,15 @@
         "eval": "code",
         "route": [
           {
-            "target": "O__OP_SYNC_INT_YES",
-            "condition_text": "IF [o__agree] == 'yes' -> GO_TO: O__OP_SYNC_INT_YES",
+            "target": "O__OP_ASK_PROG",
+            "condition_text": "IF [o__agree] == 'yes' -> GO_TO: O__OP_ASK_PROG",
             "is_mechanical": true,
             "python_expression": "o__agree == 'yes'",
             "reason": null
           },
           {
-            "target": "O__OP_SYNC_INT_NO",
-            "condition_text": "IF [o__agree] == 'no' -> GO_TO: O__OP_SYNC_INT_NO",
+            "target": "O__OP_BYE_LATER",
+            "condition_text": "IF [o__agree] == 'no' -> GO_TO: O__OP_BYE_LATER",
             "is_mechanical": true,
             "python_expression": "o__agree == 'no'",
             "reason": null
@@ -466,8 +661,8 @@
             "reason": null
           },
           {
-            "target": "O__OP_SYNC_INT_NO",
-            "condition_text": "IF [o__agree_try] >= <MAX_TRY> -> GO_TO: O__OP_SYNC_INT_NO",
+            "target": "O__OP_BYE_LATER",
+            "condition_text": "IF [o__agree_try] >= <MAX_TRY> -> GO_TO: O__OP_BYE_LATER",
             "is_mechanical": true,
             "python_expression": "o__agree_try >= MAX_TRY",
             "reason": null
@@ -542,22 +737,22 @@
         "eval": "code",
         "route": [
           {
-            "target": "O__OP_SYNC_INT_YES",
-            "condition_text": "IF [o__agree] == 'yes' -> GO_TO: O__OP_SYNC_INT_YES",
+            "target": "O__OP_ASK_PROG",
+            "condition_text": "IF [o__agree] == 'yes' -> GO_TO: O__OP_ASK_PROG",
             "is_mechanical": true,
             "python_expression": "o__agree == 'yes'",
             "reason": null
           },
           {
-            "target": "O__OP_SYNC_INT_NO",
-            "condition_text": "IF [o__agree] == 'no' -> GO_TO: O__OP_SYNC_INT_NO",
+            "target": "O__OP_BYE_LATER",
+            "condition_text": "IF [o__agree] == 'no' -> GO_TO: O__OP_BYE_LATER",
             "is_mechanical": true,
             "python_expression": "o__agree == 'no'",
             "reason": null
           },
           {
-            "target": "O__OP_SYNC_INT_MAYBE",
-            "condition_text": "IF [o__start_try] >= 2 -> GO_TO: O__OP_SYNC_INT_MAYBE",
+            "target": "O__OP_BYE_LATER",
+            "condition_text": "IF [o__start_try] >= 2 -> GO_TO: O__OP_BYE_LATER",
             "is_mechanical": true,
             "python_expression": "o__start_try >= 2",
             "reason": null
@@ -572,7 +767,7 @@
         ],
         "fallback": [
           {
-            "target": "O__OP_SYNC_INT_MAYBE",
+            "target": "O__OP_BYE_LATER",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -639,7 +834,7 @@
         "eval": "code",
         "route": [
           {
-            "target": "O__OP_ASK_PROG",
+            "target": "O__OP_ASK_CONTRACT",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -648,7 +843,7 @@
         ],
         "fallback": [
           {
-            "target": "O__OP_ASK_PROG",
+            "target": "O__OP_ASK_CONTRACT",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -678,14 +873,22 @@
         "eval": "code",
         "route": [
           {
-            "target": "O__OP_BYE_LATER",
+            "target": "O__OP_ASK_PART",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
             "reason": null
           }
         ],
-        "fallback": []
+        "fallback": [
+          {
+            "target": "O__OP_ASK_PART",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
       },
       {
         "node_id": "O__OP_SYNC_INT_NO",
@@ -756,6 +959,82 @@
         "fallback": [
           {
             "target": "O__OP_ASK_NOI",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "O__OP_SYNC_INT_STOP",
+        "node_type": "action",
+        "goal": [
+          "She asked to stop being contacted before she took part: save that she is not interested. Silent."
+        ],
+        "do": [
+          "name = 'surrogate_interest'",
+          "value = 'not_interested'",
+          "contact_id = [contact.contact_id]",
+          "location_id = [contact.location_id]"
+        ],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": "update_custom_field",
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "O__OP_TAG_INT_STOP",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "O__OP_TAG_INT_STOP",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "O__OP_TAG_INT_STOP",
+        "node_type": "action",
+        "goal": [
+          "Add the CRM tag 'gestante no interesada'. Silent: say nothing about it."
+        ],
+        "do": [
+          "tags = ['gestante no interesada']",
+          "contact_id = [contact.contact_id]"
+        ],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": "add_tags",
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "O__OP_END_STOP",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "O__OP_END_STOP",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -3471,9 +3750,9 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Do you use, or have you used, psychoactive substances?"
+          "¿Usas o has usado sustancias psicoactivas?"
         ],
-        "say_verbatim": false,
+        "say_verbatim": true,
         "execute": null,
         "store": [],
         "capture": [
@@ -4640,16 +4919,15 @@
         "node_id": "Q__SQ_PASS",
         "node_type": "message",
         "goal": [
-          "Sandler up-front contract for the next step: she meets the initial criteria. Say it with warmth, without overselling, and set the expectations of the appointment: a short appointment with the team, in person, where the case is reviewed and every question is answered, and where the commitment is mutual.",
-          "Participation is still not guaranteed."
+          "She meets the initial criteria. Say it with warmth, exactly as written."
         ],
         "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Great news: based on your answers you meet our initial criteria. The next step is a short appointment with our team at <APPT_ADDRESS>, where they go over your case and answer all your questions. It only works if we both commit: you set the time aside, and our team will be ready for you. Taking part is still subject to the full evaluation."
+          "¡Muchas gracias por compartir tu información! De acuerdo con las respuestas que nos indicaste, cumples con los criterios de precalificación inicial para continuar con el proceso."
         ],
-        "say_verbatim": false,
+        "say_verbatim": true,
         "execute": null,
         "store": [],
         "capture": [],
@@ -8247,7 +8525,7 @@
           "eliminen mi número",
           "bórrenme de la base de datos",
           "no me contacten más",
-          "the contact explicitly asks to stop being contacted or to be removed from the list (never a plain no or no more questions in answer to what the agent just asked)"
+          "the contact explicitly asks to stop being contacted or to be removed from the list (never a plain no, 'no me interesa' or 'no estoy interesada' in answer to what the agent just asked: those answer the question and are not a request to stop being contacted)"
         ],
         "disabled_in": [],
         "say": [
@@ -8260,14 +8538,22 @@
         "eval": "code",
         "route": [
           {
+            "target": "O__OP_SYNC_INT_STOP",
+            "condition_text": "IF [o__part] IS NULL -> GO_TO: O__OP_SYNC_INT_STOP",
+            "is_mechanical": true,
+            "python_expression": "o__part is None",
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
             "target": "O__OP_END_STOP",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
             "reason": null
           }
-        ],
-        "fallback": []
+        ]
       },
       {
         "node_id": "H_ANGRY",
@@ -8291,14 +8577,22 @@
         "eval": "code",
         "route": [
           {
+            "target": "O__OP_SYNC_INT_STOP",
+            "condition_text": "IF [o__part] IS NULL -> GO_TO: O__OP_SYNC_INT_STOP",
+            "is_mechanical": true,
+            "python_expression": "o__part is None",
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
             "target": "O__OP_END_STOP",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
             "reason": null
           }
-        ],
-        "fallback": []
+        ]
       },
       {
         "node_id": "H_CORRECTION",
@@ -8759,14 +9053,22 @@
         "eval": "code",
         "route": [
           {
+            "target": "O__OP_SYNC_INT_NO",
+            "condition_text": "IF [o__part] IS NULL -> GO_TO: O__OP_SYNC_INT_NO",
+            "is_mechanical": true,
+            "python_expression": "o__part is None",
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
             "target": "CONVERSATION_END",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
             "reason": null
           }
-        ],
-        "fallback": []
+        ]
       },
       {
         "node_id": "H_KB_Q",
@@ -10321,7 +10623,7 @@
     "AGENT": "Sofia",
     "COMPANY": "BabyNova",
     "APPT_MIN": "10",
-    "APPT_ADDRESS": "Carrera 16 # 88-81, Consultorio 609",
+    "APPT_ADDRESS": "Cra. 16 #88-81, Localidad de Chapinero. Edificio 9016, consultorios 606-607 (cerca de la estación de TransMilenio Virrey)",
     "PREQUAL_MIN": "5",
     "MAX_TRY": "3",
     "MAX_REPEAT": "3",

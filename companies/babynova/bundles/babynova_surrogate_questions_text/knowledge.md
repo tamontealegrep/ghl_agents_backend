@@ -6,7 +6,7 @@ This document is the only source the assistant uses to answer open questions abo
 
 BabyNova is a clinic specialized in fertility and assisted reproduction located in Bogotá, Colombia. It works with couples, single people and diverse families who are looking for assisted reproduction options. All processes are supervised by medical specialists in human reproduction.
 
-The clinic is at Carrera 16 # 88-81, Consultorio 609, Bogotá.
+The clinic is at Cra. 16 #88-81, Localidad de Chapinero, Edificio 9016, consultorios 606-607, Bogotá (near the Virrey TransMilenio station).
 
 ## Who is writing
 
@@ -47,7 +47,7 @@ Nationality is asked and recorded, but it is not a reason for exclusion by itsel
 
 ## The appointment
 
-The appointment with the BabyNova team is short and is held in person at the clinic (Carrera 16 # 88-81, Consultorio 609, Bogotá). All times are Colombia time. It is booked through this chat. After booking, the candidate receives a WhatsApp message with the confirmation details.
+The appointment with the BabyNova team is short and is held in person at the clinic (Cra. 16 #88-81, Localidad de Chapinero, Edificio 9016, consultorios 606-607, Bogotá (near the Virrey TransMilenio station)). All times are Colombia time. It is booked through this chat. After booking, the candidate receives a WhatsApp message with the confirmation details.
 
 The appointment is a commitment for the candidate and for the BabyNova team.
 
