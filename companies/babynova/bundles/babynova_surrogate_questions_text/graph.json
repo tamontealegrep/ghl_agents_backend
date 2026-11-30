@@ -602,6 +602,43 @@
         "eval": "code",
         "route": [
           {
+            "target": "O__OP_TAG_INT_YES",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "O__OP_TAG_INT_YES",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "O__OP_TAG_INT_YES",
+        "node_type": "action",
+        "goal": [
+          "Add the CRM tag 'gestante interesada'. Silent: say nothing about it."
+        ],
+        "do": [
+          "tags = ['gestante interesada']",
+          "contact_id = [contact.contact_id]"
+        ],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": "add_tags",
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
             "target": "O__OP_ASK_PROG",
             "condition_text": null,
             "is_mechanical": true,
@@ -609,7 +646,15 @@
             "reason": null
           }
         ],
-        "fallback": []
+        "fallback": [
+          {
+            "target": "O__OP_ASK_PROG",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
       },
       {
         "node_id": "O__OP_SYNC_INT_MAYBE",
@@ -664,6 +709,43 @@
         "eval": "code",
         "route": [
           {
+            "target": "O__OP_TAG_INT_NO",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "O__OP_TAG_INT_NO",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "O__OP_TAG_INT_NO",
+        "node_type": "action",
+        "goal": [
+          "Add the CRM tag 'gestante no interesada'. Silent: say nothing about it."
+        ],
+        "do": [
+          "tags = ['gestante no interesada']",
+          "contact_id = [contact.contact_id]"
+        ],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": "add_tags",
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
             "target": "O__OP_ASK_NOI",
             "condition_text": null,
             "is_mechanical": true,
@@ -671,7 +753,15 @@
             "reason": null
           }
         ],
-        "fallback": []
+        "fallback": [
+          {
+            "target": "O__OP_ASK_NOI",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
       },
       {
         "node_id": "O__OP_ASK_PROG",
@@ -725,8 +815,8 @@
         "eval": "code",
         "route": [
           {
-            "target": "O__OP_BYE_PROG",
-            "condition_text": "IF [o__prog] == 'yes' -> GO_TO: O__OP_BYE_PROG",
+            "target": "O__OP_TAG_PROG",
+            "condition_text": "IF [o__prog] == 'yes' -> GO_TO: O__OP_TAG_PROG",
             "is_mechanical": true,
             "python_expression": "o__prog == 'yes'",
             "reason": null
@@ -756,6 +846,43 @@
         "fallback": [
           {
             "target": "O__OP_TO_Q",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "O__OP_TAG_PROG",
+        "node_type": "action",
+        "goal": [
+          "Add the CRM tag 'paciente activa'. Silent: say nothing about it."
+        ],
+        "do": [
+          "tags = ['paciente activa']",
+          "contact_id = [contact.contact_id]"
+        ],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": "add_tags",
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "O__OP_BYE_PROG",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "O__OP_BYE_PROG",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
