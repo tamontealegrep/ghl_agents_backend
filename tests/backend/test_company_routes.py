@@ -20,6 +20,7 @@ def test_webhooks_use_company_id():
     paths = _paths("babynova")
     assert "/agents/babynova/surrogate-questions-text" in paths
     assert "/agents/babynova/triage-text" in paths
+    assert "/agents/babynova/surrogate-identification-text" in paths
     assert "/agents/babynova_surrogate_questions_text/surrogate-questions-text" not in paths
 
 
