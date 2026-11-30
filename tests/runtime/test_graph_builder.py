@@ -2767,3 +2767,25 @@ def test_dates_in_french():
     assert _day_full("2026-11-10", "French") == "Mardi 10 novembre"
     assert _day_title("2026-11-04", "fr") == "Mercredi. 4 nov"
     assert languages.resolve("fr").format_date(datetime.date(2026, 11, 10)) == "10 novembre 2026"
+
+
+def test_binding_list_of_quoted_strings():
+    """A list of quoted strings is one value: the commas inside it do not split the line and no LLM is needed."""
+    bindings = _extract_mechanical_arg_bindings(
+        ["tags = ['preaprobada voz']", "contact_id = [contact_id]"], {"contact_id": "abc"}
+    )
+    assert bindings == {"tags": ["preaprobada voz"], "contact_id": "abc"}
+
+
+def test_binding_list_with_several_items_and_other_arguments_on_the_line():
+    """Several items, and another argument after the list on the same line, are all read."""
+    bindings = _extract_mechanical_arg_bindings(
+        ["tags = ['cita confirmada', 'pendiente agenda'], contact_id = [cid]."], {"cid": "xyz"}
+    )
+    assert bindings == {"tags": ["cita confirmada", "pendiente agenda"], "contact_id": "xyz"}
+
+
+def test_binding_slot_reference_in_brackets_is_not_a_list_literal():
+    """A bare `[slot]` keeps resolving as a slot reference."""
+    bindings = _extract_mechanical_arg_bindings(["tags = [wanted_tags]"], {"wanted_tags": ["a"]})
+    assert bindings == {"tags": ["a"]}
