@@ -290,3 +290,36 @@ def test_repeats_and_silences_are_counted_in_a_row_so_isolated_ones_never_end_th
     for node_id in ("HNDLR_REPEAT", "HNDLR_NO_INPUT"):
         text = " ".join(str(r.get("condition_text")) for r in handlers[node_id]["route"])
         assert "in a row" in text and "repeat_count" not in text
+
+
+def _fields_and_tags_saved_by_the_voice_nodes():
+    import re
+
+    fields, tags = set(), set()
+    for node in _nodes(VOICE).values():
+        do = " ".join(node.get("do") or [])
+        if node.get("execute") == "update_custom_field":
+            fields.update(re.findall(r"name = '([a-z_]+)'", do))
+        if node.get("execute") in ("add_tags", "remove_tags"):
+            tags.update(re.findall(r"tags = \['([^']+)'\]", do))
+    return fields, tags
+
+
+def test_the_voice_field_list_is_exactly_what_its_nodes_save():
+    """The closed list of fields and tags in the policies is the one the nodes use, so a slot can never pass for a field."""
+    import re
+
+    graph = json.loads((BUNDLES / VOICE / "graph.json").read_text(encoding="utf-8"))
+    policy = next(p for p in [*graph["say_policies"], *graph["judgment_policies"]] if p.startswith("FIELD LIST:"))
+    listed_fields = set(re.search(r"accepts only these names: (.*?)\. add_tags", policy).group(1).split(", "))
+    listed_tags = set(re.search(r"only these tags: (.*?)\. Any other", policy).group(1).split(", "))
+    fields, tags = _fields_and_tags_saved_by_the_voice_nodes()
+    assert listed_fields == fields
+    assert listed_tags == tags
+
+
+def test_voice_never_says_the_interval_between_the_times():
+    """The times are offered from the first to the last, without 'cada diez minutos' (it would reveal how long the slots are)."""
+    graph = (BUNDLES / VOICE / "graph.json").read_text(encoding="utf-8")
+    assert "cada every_minutes" not in graph
+    assert "never say the interval between the times" in graph

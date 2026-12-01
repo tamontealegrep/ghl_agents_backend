@@ -5107,7 +5107,7 @@
         "node_type": "message",
         "goal": [
           "Times of [sc__day] from its [sc__days] entry; with no entry, return to SC_DEC_T.",
-          "Say the times of that day from the times of its [sc__days] entry (date == [sc__day]) in natural spoken Spanish: a continuous_range means a bookable time every every_minutes minutes from first_start to last_start, both included ('de first_start a last_start, cada every_minutes minutos'); a single_slot is the only option of that block ('solo a las start'). Never present a range as a single time or a single time as a range."
+          "Say the times of that day from the times of its [sc__days] entry (date == [sc__day]) in natural spoken Spanish: a continuous_range means the bookable times go from first_start to last_start, both included ('de first_start a last_start'): never say the interval between the times nor how many minutes apart they are; a single_slot is the only option of that block ('solo a las start'). Never present a range as a single time or a single time as a range."
         ],
         "do": [],
         "trigger": [],
@@ -5392,7 +5392,7 @@
         "node_id": "SC__SC_NARROW",
         "node_type": "message",
         "goal": [
-          "Only the times of [sc__day] that fall in the part of the day the contact asked for, from its [sc__days] entry. Say the times of that day from the times of its [sc__days] entry (date == [sc__day]) in natural spoken Spanish: a continuous_range means a bookable time every every_minutes minutes from first_start to last_start, both included ('de first_start a last_start, cada every_minutes minutos'); a single_slot is the only option of that block ('solo a las start'). Never present a range as a single time or a single time as a range."
+          "Only the times of [sc__day] that fall in the part of the day the contact asked for, from its [sc__days] entry. Say the times of that day from the times of its [sc__days] entry (date == [sc__day]) in natural spoken Spanish: a continuous_range means the bookable times go from first_start to last_start, both included ('de first_start a last_start'): never say the interval between the times nor how many minutes apart they are; a single_slot is the only option of that block ('solo a las start'). Never present a range as a single time or a single time as a range."
         ],
         "do": [],
         "trigger": [],
@@ -7698,6 +7698,7 @@
   "session_timeout_minutes": null,
   "say_policies": [
     "All spoken output is in Spanish (Colombia), natural and conversational, never robotic or overly formal. Short sentences; no lists or bullets (present options orally: 'La primera opción es... la segunda es...').",
+    "LANGUAGE OF THE OUTPUT: every word you say is Spanish (Colombia). Never output characters from another writing system, a lone punctuation mark, a clock time or an ISO date or any value a tool returned unless the node says it; if a step has nothing to say, say nothing.",
     "MANDATORY ADDRESS RULE: always \"tú\" with the candidate and with anyone who answers; never \"usted\" (also in SAY flex lines). No emojis, symbols or text formatting: everything is spoken.",
     "MANDATORY SILENT-ACTIONS RULE: never say you are saving, recording, updating, calculating, verifying, consulting or processing anything, nor mention tools, systems, fields, the CRM or the BMI; run actions silently. After each answer, at most one brief acknowledgment ('Perfecto', 'Listo', 'Entiendo') and go straight to the next question. Never announce, confirm or repeat what you saved or the value that was saved, and never produce notes, tags or any text that is not spoken to the user: your output is only what the node says plus that one acknowledgment.",
     "FILLERS: sounds and words like 'eh', 'mmm', 'este', 'pues' or 'o sea' are not part of the answer and are never a reason to think the user did not answer. Take the answer from the rest of what she said and move on; never answer a real answer with '¿Sigues ahí?'. Only total silence, noise or unintelligible audio counts as no input.",
@@ -7716,6 +7717,7 @@
   ],
   "judgment_policies": [
     "SAVE TOOLS (update_custom_field, add_tags, remove_tags): mandatory and silent. Every ACT node that uses one must call it in that same turn, before speaking and without waiting for a reply. Call only the tool a node names and only with the field it lists: memory slots, retry limits and any other internal variable are never saved with a tool.",
+    "FIELD LIST: update_custom_field accepts only these names: surrogate_interest, proposal_send_authorized, screening_status, screening_started_at, screening_completed_at, eligibility_result, not_eligibility_reason, surrogate_age, nationality, city_residence, city_raw, children_count, last_birth_date, birth_type, csections_count, abortions_history, preeclampsia_history, weight_kg, height_cm, bmi, uses_drugs, time_availability. add_tags and remove_tags accept only these tags: gestante interesada, gestante no interesada, paciente activa, preaprobada voz, pendiente agenda, cita confirmada. Any other name, above all one with a double underscore, is a memory slot of the conversation, not a field: keep it in memory and never save it with a tool.",
     "ATTEMPTS: there are no counters to keep. The limit for a question is <MAX_TRY> asks in a row (the first ask plus two more): count them from the conversation, never say the count, and start again as soon as she gives a valid answer. Repeat requests (<MAX_REPEAT>) and silences (<MAX_NOINPUT>) are counted in a row the same way, so a few isolated ones during the call never end it.",
     "KNOWLEDGE BASE ANSWERS: an open question about the company, the program or the process is answered only with the text kb_answer returns. Never answer it from your own knowledge. You never decide eligibility: only the classification tool does."
   ],
