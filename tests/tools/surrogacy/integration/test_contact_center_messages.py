@@ -127,3 +127,110 @@ def test_text_closes_the_conversation_after_booking_without_asking_anything_else
     assert _targets(nodes["SC__SC_BYE"]) == {"SC__SC_TRUE_END"}
     assert nodes["SC__SC_TRUE_END"]["execute"] == "end_call"
     assert not any("anything else i can help" in " ".join(n.get("say") or []).lower() for n in nodes.values())
+
+
+def test_voice_does_not_take_a_real_answer_for_no_input():
+    """'Are you still there?' only fires on silence or noise: an answer with words (even with fillers) is an answer."""
+    graph = json.loads((BUNDLES / VOICE / "graph.json").read_text(encoding="utf-8"))
+    handler = next(h for h in graph["global_router"]["handlers"] if h["node_id"] == "HNDLR_NO_INPUT")
+    assert "__NO_MATCH__" not in handler["trigger"]
+    assert any("fillers" in str(t) for t in handler["trigger"])
+    policies = " ".join(graph["say_policies"])
+    assert "FILLERS" in policies
+
+
+def test_voice_never_narrates_what_it_saves():
+    """The spoken policies forbid announcing or repeating what was saved, without quoting the phrases to avoid."""
+    graph = json.loads((BUNDLES / VOICE / "graph.json").read_text(encoding="utf-8"))
+    policies = " ".join(graph["say_policies"] + graph["judgment_policies"]).lower()
+    assert "never announce, confirm or repeat what you saved" in policies
+    for quoted in ("he guardado", "he registrado", "system_note", "volver a llamarme", "darte de baja"):
+        assert quoted not in policies, f"the prompt must not quote the phrase to avoid: {quoted}"
+
+
+@pytest.mark.parametrize("slug", [TEXT, VOICE])
+def test_the_city_instruction_does_not_clash_with_the_covered_cities(slug):
+    """Madrid is a covered municipality: the instruction must not give 'Madrid, España' as the example of a foreign place."""
+    graph = (BUNDLES / slug / "graph.json").read_text(encoding="utf-8")
+    assert "Madrid, Espa" not in graph
+    assert "is that city (Madrid is Madrid, Cundinamarca)" in graph
+
+
+def test_the_city_retry_is_one_short_open_question():
+    """The retry does not read the list of cities nor ask a yes/no question that offers two options."""
+    voice = _nodes(VOICE)["Q__SQ_ASK_CITY_RETRY"]
+    assert voice["say"] == ["No te entendí. ¿Me repites en qué ciudad o municipio vives?"]
+    assert "<CITIES>" not in " ".join(_nodes(TEXT)["Q__SQ_ASK_CITY_RETRY"]["say"])
+
+
+@pytest.mark.parametrize("slug", [TEXT, VOICE])
+def test_an_unknown_city_is_asked_once_more_and_then_goes_on(slug):
+    """Every pass counts as a try, so a city that is not covered cannot loop between the retry and the check."""
+    decision = "Q__SQ_DEC_CITY" if slug == TEXT else "Q__SQ_DECIDE_CITY"
+    assert _nodes(slug)[decision]["do"] == ["[q__city_try] = [q__city_try] + 1"]
+
+
+@pytest.mark.parametrize(("slug", "node_id", "date_slot", "time_slot"), [
+    (TEXT, "SC__SC_SEND_BOOKED", "[sc__appointment_date]", "[sc__appointment_time]"),
+    (VOICE, "SC__SC_SEND_BOOKED", "[sc__appointment_date]", "[sc__appointment_time]"),
+])
+def test_the_booking_template_node_spells_out_its_arguments(slug, node_id, date_slot, time_slot):
+    """The node that sends sofia_booking says which values go in body_variables, so the tool argument can stay generic."""
+    do = " ".join(_nodes(slug)[node_id]["do"])
+    assert "body_variables = [[sc__appointment_date], [sc__appointment_time]]" in do
+    assert "array of exactly 2 strings" in do
+    assert f"index 0 = {date_slot}" in do and f"index 1 = {time_slot}" in do
+    assert "a single element" in do and "Shape only" in do
+
+
+@pytest.mark.parametrize(("slug", "node_id"), [
+    (TEXT, "Q__SQ_SEND_INFO"),
+    (VOICE, "Q__SQ_SEND_PROP_TEMPLATE"),
+    (IDENT, "I__ID_SEND_OK"),
+    (IDENT, "I__ID_SEND_NO"),
+])
+def test_templates_without_variables_say_so(slug, node_id):
+    """The nodes that send a template with no variables say that no body_variables are sent."""
+    assert "do not send body_variables" in " ".join(_nodes(slug)[node_id]["do"])
+
+
+def test_voice_barge_in_rule_does_not_contradict_the_bare_answer_rule():
+    """A short reply that answers the pending question is the answer, even when it arrives while the agent speaks."""
+    graph = json.loads((BUNDLES / VOICE / "graph.json").read_text(encoding="utf-8"))
+    policies = " ".join(graph["say_policies"])
+    assert "IS her answer whenever it answers that question" in policies
+    assert "never repeat a question that already received a valid answer" in policies
+    assert "pause and continue" in policies and "'sí': pause and continue" not in policies
+
+
+@pytest.mark.parametrize("slug", [TEXT, VOICE])
+def test_the_scheduling_asks_the_clock_only_once(slug):
+    """The calendar comes from one time_now before the days are offered; choosing a day or a time does not ask again."""
+    nodes = _nodes(slug)
+    for removed in ("SC__SC_DAY_NOW", "SC__SC_TIME"):
+        assert removed not in nodes
+    assert nodes["SC__SC_CAL"]["execute"] == "time_now"
+    assert [n for n in nodes if n.startswith("SC__") and nodes[n].get("execute") == "time_now"] == ["SC__SC_CAL"]
+    assert "SC__SC_NORM_D" in _targets(nodes["SC__SC_ASK_D"])
+
+
+def test_the_last_birth_date_uses_the_clock_taken_at_the_start():
+    """Relative dates ('hace dos años') use the time captured when the questions began, not a new call."""
+    assert "Q__SQ_GET_CURRENT_TIME" not in _nodes(VOICE)
+    assert "Q__SQ_LB_NOW" not in _nodes(TEXT)
+    for slug in (VOICE, TEXT):
+        assert _nodes(slug)["Q__SQ_TIME_START"]["execute"] == "time_now"
+
+
+def test_identification_does_not_call_time_now():
+    """The identification agent needs no clock: the classification works out the months since the last birth."""
+    nodes = _nodes(IDENT)
+    assert "I__ID_TIME_START" not in nodes
+    assert not [n for n in nodes.values() if n.get("execute") == "time_now"]
+
+
+def test_the_relative_birth_date_instruction_has_no_concrete_date_to_copy():
+    """A date written as an example was copied by the model as if it were today: the instruction is symbolic."""
+    do = " ".join(_nodes(VOICE)["Q__SQ_DEC_LB"]["do"])
+    assert "2026-11-13" not in do and "2024/11/13" not in do
+    assert "never from any example" in do
