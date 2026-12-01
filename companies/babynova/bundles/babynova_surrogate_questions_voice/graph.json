@@ -4836,7 +4836,6 @@
           "[sc__day_now_try] = 0",
           "[sc__book_try] = 0",
           "[sc__wa_try] = 0",
-          "[sc__end_try] = 0",
           "[sc__appointment_date] = NULL",
           "[sc__appointment_time] = NULL",
           "[sc__available_slots] = NULL",
@@ -6615,7 +6614,7 @@
         "eval": "code",
         "route": [
           {
-            "target": "SC__SC_LISTEN",
+            "target": "SC__SC_TRUE_END",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -6623,57 +6622,6 @@
           }
         ],
         "fallback": []
-      },
-      {
-        "node_id": "SC__SC_LISTEN",
-        "node_type": "question",
-        "goal": [
-          "After booking, stay available: nothing is re-asked; only the global router (FAQs/handlers) reacts to what they say.",
-          "end_closing = 'yes' only if the latest message just thanks, says goodbye or acknowledges ('gracias', 'ok', 'chao') and asks nothing new; otherwise 'no'."
-        ],
-        "do": [
-          "[sc__end_try] = [sc__end_try] + 1"
-        ],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [
-          "¿Hay algo más en lo que te pueda ayudar?"
-        ],
-        "say_verbatim": false,
-        "execute": null,
-        "store": [],
-        "capture": [
-          [
-            "sc__end_closing",
-            "Literal[yes, no]"
-          ]
-        ],
-        "eval": "code",
-        "route": [
-          {
-            "target": "SC__SC_TRUE_END",
-            "condition_text": "IF [sc__end_try] >= <MAX_END> -> GO_TO: SC__SC_TRUE_END",
-            "is_mechanical": true,
-            "python_expression": "sc__end_try >= MAX_END",
-            "reason": null
-          },
-          {
-            "target": "SC__SC_TRUE_END",
-            "condition_text": "IF [sc__end_closing] == 'yes' -> GO_TO: SC__SC_TRUE_END",
-            "is_mechanical": true,
-            "python_expression": "sc__end_closing == 'yes'",
-            "reason": null
-          }
-        ],
-        "fallback": [
-          {
-            "target": "SC__SC_LISTEN",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ]
       },
       {
         "node_id": "SC__SC_NO_BOOK",

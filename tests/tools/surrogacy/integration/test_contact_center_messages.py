@@ -109,3 +109,12 @@ def test_the_address_is_the_one_of_the_contact_center(slug):
     assets = (BUNDLES / slug / "graph.json").read_text(encoding="utf-8").lower()
     assert "consultorio 609" not in assets and "consultorio seiscientos nueve" not in assets
     assert "9016" in assets or "nueve mil dieciséis" in assets
+
+
+def test_voice_closes_the_call_after_booking_without_asking_anything_else():
+    """After the confirmation and the goodbye the call ends: there is no 'anything else I can help with?' question."""
+    nodes = _nodes(VOICE)
+    assert "SC__SC_LISTEN" not in nodes
+    assert _targets(nodes["SC__SC_BYE"]) == {"SC__SC_TRUE_END"}
+    assert nodes["SC__SC_TRUE_END"]["execute"] == "end_call"
+    assert not any("algo más en lo que" in " ".join(n.get("say") or []) for n in nodes.values())
