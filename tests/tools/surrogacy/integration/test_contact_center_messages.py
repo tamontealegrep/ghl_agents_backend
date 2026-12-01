@@ -118,3 +118,12 @@ def test_voice_closes_the_call_after_booking_without_asking_anything_else():
     assert _targets(nodes["SC__SC_BYE"]) == {"SC__SC_TRUE_END"}
     assert nodes["SC__SC_TRUE_END"]["execute"] == "end_call"
     assert not any("algo más en lo que" in " ".join(n.get("say") or []) for n in nodes.values())
+
+
+def test_text_closes_the_conversation_after_booking_without_asking_anything_else():
+    """The text agent also ends after the booking goodbye: no 'anything else I can help with?' question."""
+    nodes = _nodes(TEXT)
+    assert "SC__SC_LISTEN" not in nodes
+    assert _targets(nodes["SC__SC_BYE"]) == {"SC__SC_TRUE_END"}
+    assert nodes["SC__SC_TRUE_END"]["execute"] == "end_call"
+    assert not any("anything else i can help" in " ".join(n.get("say") or []).lower() for n in nodes.values())
