@@ -163,11 +163,12 @@ def test_the_city_retry_is_one_short_open_question():
     assert "<CITIES>" not in " ".join(_nodes(TEXT)["Q__SQ_ASK_CITY_RETRY"]["say"])
 
 
-@pytest.mark.parametrize("slug", [TEXT, VOICE])
-def test_an_unknown_city_is_asked_once_more_and_then_goes_on(slug):
-    """Every pass counts as a try, so a city that is not covered cannot loop between the retry and the check."""
-    decision = "Q__SQ_DEC_CITY" if slug == TEXT else "Q__SQ_DECIDE_CITY"
-    assert _nodes(slug)[decision]["do"] == ["[q__city_try] = [q__city_try] + 1"]
+def test_an_unknown_city_is_asked_once_more_and_then_goes_on():
+    """Text counts every pass as a try; voice has no counters and the retry is limited to two asks by a plain condition."""
+    assert _nodes(TEXT)["Q__SQ_DEC_CITY"]["do"] == ["[q__city_try] = [q__city_try] + 1"]
+    voice = _nodes(VOICE)["Q__SQ_DECIDE_CITY"]
+    assert voice["do"] == [] and voice["eval"] == "llm"
+    assert any("this step has been tried fewer than 2 times" in str(r.get("condition_text")) for r in voice["route"])
 
 
 @pytest.mark.parametrize(("slug", "node_id", "date_slot", "time_slot"), [
@@ -259,3 +260,33 @@ def test_voice_asks_the_candidate_to_wait_before_the_questions_start():
     assert _targets(wait) == {"O__OP_TO_Q"}
     assert "O__OP_WAIT" in _targets(nodes["O__OP_DEC_TALK"]) and "O__OP_WAIT" in _targets(nodes["O__OP_DEC_START"])
     assert "O__OP_TO_Q" not in _targets(nodes["O__OP_DEC_TALK"])
+
+
+def test_the_voice_agent_has_no_counters_for_the_model_to_keep():
+    """The retry counters were taken for fields to save and spoken: the limits are plain conditions now."""
+    nodes = _nodes(VOICE)
+    arithmetic = [
+        (node_id, line)
+        for node_id, node in nodes.items()
+        for line in [*(node.get("do") or []), *(node.get("store") or [])]
+        if "] + 1" in line or line.endswith("= 0'") or "_try]" in line
+    ]
+    assert arithmetic == []
+    graph = (BUNDLES / VOICE / "graph.json").read_text(encoding="utf-8")
+    assert "repeat_count" not in graph and "_try]" not in graph
+
+
+def test_the_voice_rules_keep_internal_variables_out_of_the_tools():
+    """Only the nodes that list a field call update_custom_field, and the attempts are counted from the conversation."""
+    graph = json.loads((BUNDLES / VOICE / "graph.json").read_text(encoding="utf-8"))
+    policies = " ".join([*graph["say_policies"], *graph["judgment_policies"]])
+    assert "memory slots, retry limits and any other internal variable are never saved with a tool" in policies
+    assert "there are no counters to keep" in policies
+
+
+def test_repeats_and_silences_are_counted_in_a_row_so_isolated_ones_never_end_the_call():
+    """The no-input handlers end the call only after a run of repeats or silences, not after a few over the whole call."""
+    handlers = {h["node_id"]: h for h in json.loads((BUNDLES / VOICE / "graph.json").read_text(encoding="utf-8"))["global_router"]["handlers"]}
+    for node_id in ("HNDLR_REPEAT", "HNDLR_NO_INPUT"):
+        text = " ".join(str(r.get("condition_text")) for r in handlers[node_id]["route"])
+        assert "in a row" in text and "repeat_count" not in text
