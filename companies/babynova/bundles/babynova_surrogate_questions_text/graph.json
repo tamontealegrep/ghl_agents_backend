@@ -2427,7 +2427,7 @@
         "goal": [
           "Capture the city or municipality of residence and keep it exactly as written in city_raw.",
           "A locality or neighborhood of Bogotá (Kennedy, Usaquén, Suba, Engativá, Chapinero, Bosa, Fontibón, Ciudad Bolívar, Teusaquillo, etc.) or 'Bogotá D.C.' means Bogotá.",
-          "A place outside Colombia (for example 'Madrid, España') is not a Colombian city."
+          "A name that is in <CITIES> is that city (Madrid is Madrid, Cundinamarca) unless she says it is in another country; a place she situates outside Colombia (for example Caracas or Lima) is not a Colombian city."
         ],
         "do": [],
         "trigger": [],
@@ -2466,13 +2466,13 @@
         "goal": [
           "Capture the city or municipality of residence and keep it exactly as written in city_raw.",
           "A locality or neighborhood of Bogotá (Kennedy, Usaquén, Suba, Engativá, Chapinero, Bosa, Fontibón, Ciudad Bolívar, Teusaquillo, etc.) or 'Bogotá D.C.' means Bogotá.",
-          "A place outside Colombia (for example 'Madrid, España') is not a Colombian city."
+          "A name that is in <CITIES> is that city (Madrid is Madrid, Cundinamarca) unless she says it is in another country; a place she situates outside Colombia (for example Caracas or Lima) is not a Colombian city."
         ],
         "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "I understand. For now we only cover <CITIES>. Do you live in one of these places, or is it a different city?"
+          "I did not understand you. Could you tell me again which city or municipality you live in?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -2752,48 +2752,6 @@
           }
         ],
         "fallback": []
-      },
-      {
-        "node_id": "Q__SQ_LB_NOW",
-        "node_type": "action",
-        "goal": [
-          "Capture the current date so a relative answer such as 'hace 8 meses' is turned into a real date."
-        ],
-        "do": [
-          "TOOL CALL ONLY: call time_now now.",
-          "iana_timezone = 'America/Bogota'"
-        ],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [],
-        "say_verbatim": false,
-        "execute": "time_now",
-        "store": [],
-        "capture": [
-          [
-            "q__now",
-            "str"
-          ]
-        ],
-        "eval": "code",
-        "route": [
-          {
-            "target": "Q__SQ_ASK_LB",
-            "condition_text": "IF [q__now] IS NOT NULL -> GO_TO: Q__SQ_ASK_LB",
-            "is_mechanical": true,
-            "python_expression": "q__now is not None",
-            "reason": null
-          }
-        ],
-        "fallback": [
-          {
-            "target": "Q__SQ_LB_NOW",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ]
       },
       {
         "node_id": "Q__SQ_ASK_LB",
@@ -4060,8 +4018,8 @@
             "reason": null
           },
           {
-            "target": "Q__SQ_LB_NOW",
-            "condition_text": "IF [q__last_birth_date] IS NULL -> GO_TO: Q__SQ_LB_NOW",
+            "target": "Q__SQ_ASK_LB",
+            "condition_text": "IF [q__last_birth_date] IS NULL -> GO_TO: Q__SQ_ASK_LB",
             "is_mechanical": true,
             "python_expression": "q__last_birth_date is None",
             "reason": null
@@ -4257,8 +4215,8 @@
             "reason": null
           },
           {
-            "target": "Q__SQ_LB_NOW",
-            "condition_text": "IF [q__fixed_field] == 'birth' -> GO_TO: Q__SQ_LB_NOW",
+            "target": "Q__SQ_ASK_LB",
+            "condition_text": "IF [q__fixed_field] == 'birth' -> GO_TO: Q__SQ_ASK_LB",
             "is_mechanical": true,
             "python_expression": "q__fixed_field == 'birth'",
             "reason": null
@@ -4730,8 +4688,8 @@
             "reason": null
           },
           {
-            "target": "Q__SQ_LB_NOW",
-            "condition_text": "IF [q__not_eligibility_reason] == 'missing_data (last_birth_date)' -> GO_TO: Q__SQ_LB_NOW",
+            "target": "Q__SQ_ASK_LB",
+            "condition_text": "IF [q__not_eligibility_reason] == 'missing_data (last_birth_date)' -> GO_TO: Q__SQ_ASK_LB",
             "is_mechanical": true,
             "python_expression": "q__not_eligibility_reason == 'missing_data (last_birth_date)'",
             "reason": null
@@ -5092,6 +5050,7 @@
         "do": [
           "[q__info_try] = [q__info_try] + 1",
           "template_name = <WA_INFO>, language = 'es'",
+          "This template has no variables, so do not send body_variables.",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],
@@ -6260,7 +6219,6 @@
           "[sc__ok_try] = 0",
           "[sc__retry_try] = 0",
           "[sc__c_name_try] = 0",
-          "[sc__time_try] = 0",
           "[sc__day_now_try] = 0",
           "[sc__book_try] = 0",
           "[sc__appointment_date] = NULL",
@@ -6718,63 +6676,6 @@
           }
         ],
         "fallback": []
-      },
-      {
-        "node_id": "SC__SC_DAY_NOW",
-        "node_type": "action",
-        "goal": [
-          "You MUST execute time_now this turn to anchor today's date before converting the chosen day. It is mandatory and your only possible action here.",
-          "It is FORBIDDEN to deduce, estimate, or assume the current date or time from your knowledge, training, or context. The only valid reference is [sc__now]."
-        ],
-        "do": [
-          "[sc__day_now_try] = [sc__day_now_try] + 1",
-          "TOOL CALL ONLY: call time_now now.",
-          "iana_timezone = [user_timezone].",
-          "It is FORBIDDEN to write to the contact, run FAQs or handlers, or route before capturing the 'now' field into [sc__now].",
-          "If you do not execute time_now, STAY here and retry."
-        ],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [],
-        "say_verbatim": false,
-        "execute": "time_now",
-        "store": [],
-        "capture": [
-          [
-            "sc__now",
-            "str"
-          ],
-          [
-            "sc__calendar",
-            "str"
-          ]
-        ],
-        "eval": "code",
-        "route": [
-          {
-            "target": "SC__SC_NORM_D",
-            "condition_text": "IF [sc__now] IS NOT NULL -> GO_TO: SC__SC_NORM_D",
-            "is_mechanical": true,
-            "python_expression": "sc__now is not None",
-            "reason": null
-          },
-          {
-            "target": "SC__SC_NO_BOOK",
-            "condition_text": "IF [sc__day_now_try] >= <MAX_TRY> -> GO_TO: SC__SC_NO_BOOK",
-            "is_mechanical": true,
-            "python_expression": "sc__day_now_try >= MAX_TRY",
-            "reason": null
-          }
-        ],
-        "fallback": [
-          {
-            "target": "SC__SC_DAY_NOW",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ]
       },
       {
         "node_id": "SC__SC_NORM_D",
@@ -7259,15 +7160,15 @@
         "eval": "llm",
         "route": [
           {
-            "target": "SC__SC_TIME",
-            "condition_text": "IF [sc__fresh_available_slots] IS NULL -> GO_TO: SC__SC_TIME",
+            "target": "SC__SC_SUM",
+            "condition_text": "IF [sc__fresh_available_slots] IS NULL -> GO_TO: SC__SC_SUM",
             "is_mechanical": false,
             "python_expression": null,
             "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
-            "target": "SC__SC_TIME",
-            "condition_text": "IF [sc__fresh_available_slots] contains an object whose start_local time equals [sc__slot] on [sc__day] -> GO_TO: SC__SC_TIME",
+            "target": "SC__SC_SUM",
+            "condition_text": "IF [sc__fresh_available_slots] contains an object whose start_local time equals [sc__slot] on [sc__day] -> GO_TO: SC__SC_SUM",
             "is_mechanical": false,
             "python_expression": null,
             "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
@@ -7315,7 +7216,6 @@
           "[sc__appointment_time] = NULL",
           "[sc__wa_success] = NULL",
           "[sc__wa_try] = 0",
-          "[sc__time_try] = 0",
           "[sc__day_now_try] = 0",
           "[sc__part_asked] = NULL",
           "[sc__part_shown] = NULL"
@@ -7429,59 +7329,6 @@
             "is_mechanical": false,
             "python_expression": null,
             "reason": "eval='llm' forces an LLM-evaluated edge"
-          }
-        ]
-      },
-      {
-        "node_id": "SC__SC_TIME",
-        "node_type": "action",
-        "goal": [
-          "You MUST execute time_now this turn to anchor the current date and time before the summary. It is mandatory and your only possible action here.",
-          "It is FORBIDDEN to deduce, estimate, or assume the current date or time from your knowledge, training, or context. The only valid reference is [sc__now]."
-        ],
-        "do": [
-          "[sc__time_try] = [sc__time_try] + 1",
-          "TOOL CALL ONLY: call time_now now.",
-          "iana_timezone = [user_timezone].",
-          "It is FORBIDDEN to write to the contact, run FAQs or handlers, or route before capturing the 'now' field into [sc__now].",
-          "If you do not execute time_now, STAY here and retry."
-        ],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [],
-        "say_verbatim": false,
-        "execute": "time_now",
-        "store": [],
-        "capture": [
-          [
-            "sc__now",
-            "str"
-          ]
-        ],
-        "eval": "code",
-        "route": [
-          {
-            "target": "SC__SC_SUM",
-            "condition_text": "IF [sc__now] IS NOT NULL -> GO_TO: SC__SC_SUM",
-            "is_mechanical": true,
-            "python_expression": "sc__now is not None",
-            "reason": null
-          },
-          {
-            "target": "SC__SC_NO_BOOK",
-            "condition_text": "IF [sc__time_try] >= <MAX_TRY> -> GO_TO: SC__SC_NO_BOOK",
-            "is_mechanical": true,
-            "python_expression": "sc__time_try >= MAX_TRY",
-            "reason": null
-          }
-        ],
-        "fallback": [
-          {
-            "target": "SC__SC_TIME",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
           }
         ]
       },
@@ -7761,8 +7608,8 @@
             "reason": null
           },
           {
-            "target": "SC__SC_DAY_NOW",
-            "condition_text": "IF [sc__slot] IS NULL -> GO_TO: SC__SC_DAY_NOW",
+            "target": "SC__SC_NORM_D",
+            "condition_text": "IF [sc__slot] IS NULL -> GO_TO: SC__SC_NORM_D",
             "is_mechanical": true,
             "python_expression": "sc__slot is None",
             "reason": null
@@ -8174,7 +8021,7 @@
           "[sc__wa_try] = [sc__wa_try] + 1",
           "TOOL CALL: send_whatsapp_template",
           "template_name = <WA_BOOKED>, language = 'es'",
-          "body_variables = a list with exactly two items, in this order: [sc__appointment_date] (the first item, the date) and [sc__appointment_time] (the second item, the time), each one copied exactly as translated. They are two separate items of the list: the date contains a comma, so never send them as one text separated by commas. The template fails if the two values are missing.",
+          "body_variables = [[sc__appointment_date], [sc__appointment_time]]. Type: array of exactly 2 strings, order fixed: index 0 = [sc__appointment_date] (the date), index 1 = [sc__appointment_time] (the time), both exactly as translated, both required. The date contains a comma and is a single element: never concatenate the two values and never split the date. Shape only: [\"Martes, 16 de NOVIEMBRE de 2026\", \"08:50 a.m\"].",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],

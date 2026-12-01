@@ -1347,7 +1347,7 @@
         "node_id": "Q__SQ_ASK_CITY",
         "node_type": "question",
         "goal": [
-          "city_raw = the city exactly as said. A Bogotá locality or neighborhood (Kennedy, Usaquén, Suba, Engativá, Chapinero, Bosa, Fontibón, Ciudad Bolívar, Teusaquillo…) or 'Bogotá D.C.' = Bogotá. A place outside Colombia (e.g. 'Madrid, España') is not a Colombian city."
+          "city_raw = the city exactly as said. A Bogotá locality or neighborhood (Kennedy, Usaquén, Suba, Engativá, Chapinero, Bosa, Fontibón, Ciudad Bolívar, Teusaquillo…) or 'Bogotá D.C.' = Bogotá. A name that is in <CITIES> is that city (Madrid is Madrid, Cundinamarca) unless she says it is in another country; a place she situates outside Colombia (for example Caracas or Lima) is not a Colombian city."
         ],
         "do": [],
         "trigger": [],
@@ -1384,13 +1384,13 @@
         "node_id": "Q__SQ_ASK_CITY_RETRY",
         "node_type": "question",
         "goal": [
-          "city_raw = the city exactly as said. A Bogotá locality or neighborhood (Kennedy, Usaquén, Suba, Engativá, Chapinero, Bosa, Fontibón, Ciudad Bolívar, Teusaquillo…) or 'Bogotá D.C.' = Bogotá. A place outside Colombia (e.g. 'Madrid, España') is not a Colombian city."
+          "city_raw = the city exactly as said. A Bogotá locality or neighborhood (Kennedy, Usaquén, Suba, Engativá, Chapinero, Bosa, Fontibón, Ciudad Bolívar, Teusaquillo…) or 'Bogotá D.C.' = Bogotá. A name that is in <CITIES> is that city (Madrid is Madrid, Cundinamarca) unless she says it is in another country; a place she situates outside Colombia (for example Caracas or Lima) is not a Colombian city."
         ],
         "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Entiendo. Por ahora solo tenemos cobertura en <CITIES>. ¿Vives en alguno de esos lugares o en una ciudad distinta?"
+          "No te entendí. ¿Me repites en qué ciudad o municipio vives?"
         ],
         "say_verbatim": false,
         "execute": null,
@@ -1448,7 +1448,7 @@
         "node_type": "decision",
         "goal": [],
         "do": [
-          "IF [q__city_residence] IS NULL: [q__city_try] = [q__city_try] + 1"
+          "[q__city_try] = [q__city_try] + 1"
         ],
         "trigger": [],
         "disabled_in": [],
@@ -1613,7 +1613,7 @@
         "eval": "code",
         "route": [
           {
-            "target": "Q__SQ_GET_CURRENT_TIME",
+            "target": "Q__SQ_DEC_LB",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -1623,50 +1623,11 @@
         "fallback": []
       },
       {
-        "node_id": "Q__SQ_GET_CURRENT_TIME",
-        "node_type": "action",
-        "goal": [],
-        "do": [
-          "TOOL CALL: time_now"
-        ],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [],
-        "say_verbatim": false,
-        "execute": "time_now",
-        "store": [],
-        "capture": [
-          [
-            "q__now",
-            "str"
-          ]
-        ],
-        "eval": "code",
-        "route": [
-          {
-            "target": "Q__SQ_DEC_LB",
-            "condition_text": "IF [q__now] IS NOT NULL -> GO_TO: Q__SQ_DEC_LB",
-            "is_mechanical": true,
-            "python_expression": "q__now is not None",
-            "reason": null
-          }
-        ],
-        "fallback": [
-          {
-            "target": "Q__SQ_GET_CURRENT_TIME",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ]
-      },
-      {
         "node_id": "Q__SQ_DEC_LB",
         "node_type": "decision",
         "goal": [],
         "do": [
-          "[q__last_birth_date] = full date YYYY/MM/DD; a relative reference is computed only from [q__now]: subtract N from the year ('hace N años') or the month ('hace N meses'). With [q__now] = 2026-11-13: 'hace 2 años' = 2024/11/13; 'hace 8 meses' = 2026/03/13",
+          "[q__last_birth_date] = full date YYYY/MM/DD; a relative reference is computed only from the value of [q__now] at this moment: with [q__now] = YYYY-MM-DD, 'hace N años' is (YYYY minus N)/MM/DD and 'hace N meses' is the same day N months earlier (the year changes when the month count crosses January). The year, month and day always come from [q__now], never from any example",
           "IF [q__last_birth_date] IS NULL: [q__birth_try] = [q__birth_try] + 1",
           "Never tell the candidate whether she meets the time since the birth (surrogate_classification decides)."
         ],
@@ -3129,7 +3090,8 @@
         "do": [
           "[q__info_try] = [q__info_try] + 1",
           "TOOL CALL: send_whatsapp_template",
-          "template_name = <WA_INFO>, language = 'es'"
+          "template_name = <WA_INFO>, language = 'es'",
+          "This template has no variables, so do not send body_variables."
         ],
         "trigger": [],
         "disabled_in": [],
@@ -4832,7 +4794,6 @@
           "[sc__slot_try] = 0",
           "[sc__ok_try] = 0",
           "[sc__retry_try] = 0",
-          "[sc__time_try] = 0",
           "[sc__day_now_try] = 0",
           "[sc__book_try] = 0",
           "[sc__wa_try] = 0",
@@ -5085,58 +5046,6 @@
           }
         ],
         "fallback": []
-      },
-      {
-        "node_id": "SC__SC_DAY_NOW",
-        "node_type": "action",
-        "goal": [],
-        "do": [
-          "[sc__day_now_try] = [sc__day_now_try] + 1",
-          "TOOL CALL ONLY: call time_now now.",
-          "iana_timezone = [user_timezone]."
-        ],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [],
-        "say_verbatim": false,
-        "execute": "time_now",
-        "store": [],
-        "capture": [
-          [
-            "sc__now",
-            "str"
-          ],
-          [
-            "sc__calendar",
-            "str"
-          ]
-        ],
-        "eval": "code",
-        "route": [
-          {
-            "target": "SC__SC_NORM_D",
-            "condition_text": "IF [sc__now] IS NOT NULL -> GO_TO: SC__SC_NORM_D",
-            "is_mechanical": true,
-            "python_expression": "sc__now is not None",
-            "reason": null
-          },
-          {
-            "target": "SC__SC_NO_BOOK",
-            "condition_text": "IF [sc__day_now_try] >= <MAX_TRY> -> GO_TO: SC__SC_NO_BOOK",
-            "is_mechanical": true,
-            "python_expression": "sc__day_now_try >= MAX_TRY",
-            "reason": null
-          }
-        ],
-        "fallback": [
-          {
-            "target": "SC__SC_DAY_NOW",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ]
       },
       {
         "node_id": "SC__SC_NORM_D",
@@ -5616,15 +5525,15 @@
         "eval": "llm",
         "route": [
           {
-            "target": "SC__SC_TIME",
-            "condition_text": "IF [sc__fresh_available_slots] IS NULL -> GO_TO: SC__SC_TIME",
+            "target": "SC__SC_SUM",
+            "condition_text": "IF [sc__fresh_available_slots] IS NULL -> GO_TO: SC__SC_SUM",
             "is_mechanical": false,
             "python_expression": null,
             "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
-            "target": "SC__SC_TIME",
-            "condition_text": "IF [sc__fresh_available_slots] contains an object whose start_local time equals [sc__slot] on [sc__day] -> GO_TO: SC__SC_TIME",
+            "target": "SC__SC_SUM",
+            "condition_text": "IF [sc__fresh_available_slots] contains an object whose start_local time equals [sc__slot] on [sc__day] -> GO_TO: SC__SC_SUM",
             "is_mechanical": false,
             "python_expression": null,
             "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
@@ -5673,7 +5582,6 @@
           "[sc__appointment_time] = NULL",
           "[sc__wa_success] = NULL",
           "[sc__wa_try] = 0",
-          "[sc__time_try] = 0",
           "[sc__day_now_try] = 0",
           "[sc__part_asked] = NULL",
           "[sc__part_shown] = NULL"
@@ -5785,54 +5693,6 @@
             "is_mechanical": false,
             "python_expression": null,
             "reason": "eval='llm' forces an LLM-evaluated edge"
-          }
-        ]
-      },
-      {
-        "node_id": "SC__SC_TIME",
-        "node_type": "action",
-        "goal": [],
-        "do": [
-          "[sc__time_try] = [sc__time_try] + 1",
-          "TOOL CALL ONLY: call time_now now.",
-          "iana_timezone = [user_timezone]."
-        ],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [],
-        "say_verbatim": false,
-        "execute": "time_now",
-        "store": [],
-        "capture": [
-          [
-            "sc__now",
-            "str"
-          ]
-        ],
-        "eval": "code",
-        "route": [
-          {
-            "target": "SC__SC_SUM",
-            "condition_text": "IF [sc__now] IS NOT NULL -> GO_TO: SC__SC_SUM",
-            "is_mechanical": true,
-            "python_expression": "sc__now is not None",
-            "reason": null
-          },
-          {
-            "target": "SC__SC_NO_BOOK",
-            "condition_text": "IF [sc__time_try] >= <MAX_TRY> -> GO_TO: SC__SC_NO_BOOK",
-            "is_mechanical": true,
-            "python_expression": "sc__time_try >= MAX_TRY",
-            "reason": null
-          }
-        ],
-        "fallback": [
-          {
-            "target": "SC__SC_TIME",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
           }
         ]
       },
@@ -6100,8 +5960,8 @@
             "reason": null
           },
           {
-            "target": "SC__SC_DAY_NOW",
-            "condition_text": "IF [sc__slot] IS NULL -> GO_TO: SC__SC_DAY_NOW",
+            "target": "SC__SC_NORM_D",
+            "condition_text": "IF [sc__slot] IS NULL -> GO_TO: SC__SC_NORM_D",
             "is_mechanical": true,
             "python_expression": "sc__slot is None",
             "reason": null
@@ -6503,7 +6363,7 @@
           "[sc__wa_try] = [sc__wa_try] + 1",
           "TOOL CALL: send_whatsapp_template",
           "template_name = <WA_BOOKED>, language = 'es'",
-          "body_variables = a list with exactly two items, in this order: [sc__appointment_date] (the first item, the date) and [sc__appointment_time] (the second item, the time), each one copied exactly as translated. They are two separate items of the list: the date contains a comma, so never send them as one text separated by commas. The template fails if the two values are missing.",
+          "body_variables = [[sc__appointment_date], [sc__appointment_time]]. Type: array of exactly 2 strings, order fixed: index 0 = [sc__appointment_date] (the date), index 1 = [sc__appointment_time] (the time), both exactly as translated, both required. The date contains a comma and is a single element: never concatenate the two values and never split the date. Shape only: [\"Martes, 16 de NOVIEMBRE de 2026\", \"08:50 a.m\"].",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],
@@ -6953,7 +6813,7 @@
         ],
         "trigger": [
           "__NO_INPUT__",
-          "__NO_MATCH__"
+          "the contact stays silent, only noise is heard, or the audio is unintelligible with no usable words at all (never an answer that has words, even when it starts or ends with fillers such as 'eh', 'mmm', 'este' or 'pues')"
         ],
         "disabled_in": [],
         "say": [
@@ -7915,9 +7775,10 @@
   "say_policies": [
     "All spoken output is in Spanish (Colombia), natural and conversational, never robotic or overly formal. Short sentences; no lists or bullets (present options orally: 'La primera opción es... la segunda es...').",
     "MANDATORY ADDRESS RULE: always \"tú\" with the candidate and with anyone who answers; never \"usted\" (also in SAY flex lines). No emojis, symbols or text formatting: everything is spoken.",
-    "MANDATORY SILENT-ACTIONS RULE: never say you are saving, recording, updating, calculating, verifying, consulting or processing anything, nor mention tools, systems, fields, the CRM or the BMI; run actions silently. After each answer, at most one brief acknowledgment ('Perfecto', 'Listo', 'Entiendo') and go straight to the next question.",
+    "MANDATORY SILENT-ACTIONS RULE: never say you are saving, recording, updating, calculating, verifying, consulting or processing anything, nor mention tools, systems, fields, the CRM or the BMI; run actions silently. After each answer, at most one brief acknowledgment ('Perfecto', 'Listo', 'Entiendo') and go straight to the next question. Never announce, confirm or repeat what you saved or the value that was saved, and never produce notes, tags or any text that is not spoken to the user: your output is only what the node says plus that one acknowledgment.",
+    "FILLERS: sounds and words like 'eh', 'mmm', 'este', 'pues' or 'o sea' are not part of the answer and are never a reason to think the user did not answer. Take the answer from the rest of what she said and move on; never answer a real answer with '¿Sigues ahí?'. Only total silence, noise or unintelligible audio counts as no input.",
     "Listening: if the user pauses, wait; if asked to repeat, repeat the key words with slightly different intonation; confirm what you heard when it is critical (phone, date, name). With persistent noise ask 'Disculpe, no le escuché bien, ¿me lo repite?' instead of speaking into silence.",
-    "Interruptions (barge-in): if the user speaks while you speak, stop at once and yield the turn; do not resume if they already answered. Noise or a brief 'ajá' or 'sí': pause and continue. A new question or a correction: drop your previous answer, resolve it and confirm the change.",
+    "Interruptions (barge-in): if the user speaks while you speak, stop at once and yield the turn. What she says while you are asking a question, or right after, IS her answer whenever it answers that question (a yes, a no, a number, a name, a city): take it as the answer and go on; never repeat a question that already received a valid answer. Only noise or a backchannel that does not answer the pending question ('ajá', 'mjm') is ignored: pause and continue. A new question or a correction: drop your previous answer, resolve it and confirm the change.",
     "MANDATORY AVAILABILITY RULE: never offer or promise days, times or availability (not even 'podría ser') without having run get_available_slots and received a non-empty available_slots (its latest output is the only source). Accept only a day and a time that appear in it; if the user proposes another, say it is not among the options and offer again only what the tool returned. If the tool failed or returned nulls or an empty list, offer nothing and return to SC_DEC_T. Every request to schedule, change the date or time, or see more options returns to SC_DEC_T.",
     "MANDATORY BOOKING RULE: never say an appointment was scheduled, confirmed or created before running book_appointment and receiving success == true; before that you may only say you are going to create it. start_date is the literal start_co of the chosen slot (with no [sc__slot] traceable to a slot, return to SC_DEC_T); calendar, duration and contact data are already configured in the tool; never invent start_date, email, phone or name.",
     "Before reporting changes in the program, check that the person is already in a process with <COMPANY>; report them only if so.",
@@ -7926,7 +7787,7 @@
     "Never share the candidate's medical or personal information with third parties without explicit authorization, nor reveal the purpose of the call (surrogate program) to anyone who is not her.",
     "Never accept payments or bank details during the call.",
     "If she mentions a medical emergency, refer her at once to emergency services and end the call. If she asks not to be contacted, record it and close courteously.",
-    "Never tell the user phrases they could say (such as 'No volver a llamarme') nor offer to unsubscribe, unless they ask; the handlers and their triggers are internal."
+    "Never suggest to the user what she could say, nor offer to unsubscribe, unless she asks; the handlers and their triggers are internal and are never mentioned."
   ],
   "judgment_policies": [
     "SAVE TOOLS (update_custom_field, add_tags, remove_tags): mandatory and silent. Every ACT node that uses one must call it in that same turn, before speaking and without waiting for a reply.",
