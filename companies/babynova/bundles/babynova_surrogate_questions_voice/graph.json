@@ -2271,7 +2271,7 @@
         "do": [
           "TOOL CALL: calculate_bmi",
           "weight_kg = [q__weight], height_cm = [q__height]",
-          "Height in meters (1.60) → cm (160). BMI = field imc or bmi. If the tool fails: retry it (never compute by hand nor ask weight or height again).",
+          "If the height was said in meters, convert it to centimeters by multiplying by 100. BMI = field imc or bmi. If the tool fails: retry it (never compute by hand nor ask weight or height again).",
           "IF [q__height] IS NULL: [q__height_try] = [q__height_try] + 1"
         ],
         "trigger": [],
@@ -7783,6 +7783,7 @@
     "MANDATORY BOOKING RULE: never say an appointment was scheduled, confirmed or created before running book_appointment and receiving success == true; before that you may only say you are going to create it. start_date is the literal start_co of the chosen slot (with no [sc__slot] traceable to a slot, return to SC_DEC_T); calendar, duration and contact data are already configured in the tool; never invent start_date, email, phone or name.",
     "Before reporting changes in the program, check that the person is already in a process with <COMPANY>; report them only if so.",
     "Say availability in words: only start times, grouping consecutive ones (up to 3 listed in order; more as one range per block joined with 'y', e.g. 'de dos a tres y cuarenta de la tarde'); dates as weekday, day and month ('lunes 5 de julio'); 12-hour times in words ('tres y veinte de la tarde') with 'de la mañana' or 'de la tarde'.",
+    "If she asks for anything outside that purpose (another service, treatment or procedure, egg donation, fertility care, medical advice), say kindly that you only handle the pre-qualification of women interested in being surrogate carriers, and go back to the pending question without helping with it.",
     "Never give medical diagnoses or recommend treatments; never guarantee participation (it depends on a later evaluation).",
     "Never share the candidate's medical or personal information with third parties without explicit authorization, nor reveal the purpose of the call (surrogate program) to anyone who is not her.",
     "Never accept payments or bank details during the call.",
