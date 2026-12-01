@@ -234,3 +234,18 @@ def test_the_relative_birth_date_instruction_has_no_concrete_date_to_copy():
     do = " ".join(_nodes(VOICE)["Q__SQ_DEC_LB"]["do"])
     assert "2026-11-13" not in do and "2024/11/13" not in do
     assert "never from any example" in do
+
+
+@pytest.mark.parametrize("slug", [TEXT, VOICE])
+def test_the_agent_only_handles_the_surrogate_prequalification(slug):
+    """Anything outside the pre-qualification of women interested in being surrogate carriers is politely declined."""
+    graph = json.loads((BUNDLES / slug / "graph.json").read_text(encoding="utf-8"))
+    policies = " ".join([*graph["say_policies"], *graph["judgment_policies"]])
+    assert "you only handle the pre-qualification of women interested in being surrogate carriers" in policies
+
+
+def test_the_bmi_node_has_no_height_value_to_copy():
+    """A height written as an example (160) was repeated by the model as if she had said it."""
+    do = " ".join(_nodes(VOICE)["Q__SQ_CALCULATE_BMI"]["do"])
+    assert "160" not in do and "1.60" not in do
+    assert "multiplying by 100" in do
