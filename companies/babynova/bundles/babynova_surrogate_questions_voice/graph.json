@@ -666,8 +666,8 @@
         "eval": "code",
         "route": [
           {
-            "target": "O__OP_TO_Q",
-            "condition_text": "IF [o__talk] == 'yes' -> GO_TO: O__OP_TO_Q",
+            "target": "O__OP_WAIT",
+            "condition_text": "IF [o__talk] == 'yes' -> GO_TO: O__OP_WAIT",
             "is_mechanical": true,
             "python_expression": "o__talk == 'yes'",
             "reason": null
@@ -742,8 +742,8 @@
             "reason": null
           },
           {
-            "target": "O__OP_TO_Q",
-            "condition_text": "IF [o__talk] == 'yes' -> GO_TO: O__OP_TO_Q",
+            "target": "O__OP_WAIT",
+            "condition_text": "IF [o__talk] == 'yes' -> GO_TO: O__OP_WAIT",
             "is_mechanical": true,
             "python_expression": "o__talk == 'yes'",
             "reason": null
@@ -910,6 +910,34 @@
         "route": [
           {
             "target": "O__OP_END_CONSENT",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "O__OP_WAIT",
+        "node_type": "message",
+        "goal": [
+          "She agreed to the questions: the next steps run several tools before the first question, so ask her to wait a moment."
+        ],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [
+          "Un momento, por favor."
+        ],
+        "say_verbatim": true,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "O__OP_TO_Q",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
