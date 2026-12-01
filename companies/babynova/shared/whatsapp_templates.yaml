@@ -17,7 +17,18 @@ templates:
 
       📅 FECHA: {{1}}.
       ⏰ HORA: {{2}}. Te recomendamos llegar 15 minutos antes.
-      📍 DIRECCIÓN: Cra. 16 #88-81, Localidad de Chapinero. Edificio 9016, consultorios 606-607. (Cerca de la estación de TransMilenio Virrey).
+      📍 DIRECCIÓN: Cra. 16 #88-81, Localidad de Chapinero. Edificio 9016, consultorios 606-607. (Cerca de la estación de TransMilenio Virrey). 🚇
+
+      Durante tu cita tendremos:
+      ✅ Apertura de historia clínica y firma de consentimiento informado.
+      ✅ Valoración médica y revisión física. Ecografía transvaginal (puedes asistir durante tu periodo menstrual). Espacio para resolver tus inquietudes.
+      Los procedimientos estarán sujetos al criterio médico.
+      🎁 ¡BONO DE $20.000!
+      Por llegar 15 minutos antes podrás reclamar tu bono, según las condiciones del beneficio.
+      📌 Recuerda traer: 🪪Documento de identidad. 💉 Carnet de vacunación (si lo tienes).
+
+      ¡Te esperamos! Queremos que tengas una experiencia tranquila, segura y agradable con nosotros.
+
   - name: sofia_eps_cancel_booking
     language: es
     body: |-
