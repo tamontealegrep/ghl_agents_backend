@@ -62,13 +62,24 @@ def test_the_up_front_contract_keeps_the_no_without_changing_the_interest(slug):
     assert "O__OP_BYE_LATER" in _targets(nodes[decision])
 
 
-def test_voice_asks_the_authorization_after_the_policy():
-    """Voice says the policy and then asks for the authorization; a no ends the call."""
+def test_voice_says_the_policy_and_then_asks_the_authorization():
+    """Voice says the policy (literal), then asks the authorization (literal question); a no ends the call."""
     nodes = _nodes(VOICE)
+    assert "Política de Privacidad" in _text(nodes["O__OP_POLICY"])
     assert "O__OP_ASK_CONSENT" in _targets(nodes["O__OP_POLICY"])
-    assert "autorización" in _text(nodes["O__OP_ASK_CONSENT"])
+    assert "¿Nos das tu autorización para continuar?" in _text(nodes["O__OP_ASK_CONSENT"])
     assert "O__OP_NO_CONSENT" in _targets(nodes["O__OP_DEC_CONSENT"])
-    assert "O__OP_ASK_PROG" in _targets(nodes["O__OP_DEC_CONSENT"])
+    assert "O__OP_AFTER_CONSENT" in _targets(nodes["O__OP_DEC_CONSENT"])
+    assert "O__OP_ASK_PROG" in _targets(nodes["O__OP_AFTER_CONSENT"])
+
+
+def test_voice_gate_asks_the_authorization_when_it_was_skipped():
+    """No personal question starts without the authorization: the gate sends back to the question."""
+    nodes = _nodes(VOICE)
+    assert "O__OP_WAIT" in _targets(nodes["O__OP_CONSENT_GATE"])
+    assert "O__OP_POLICY" in _targets(nodes["O__OP_CONSENT_GATE"])
+    assert "O__OP_CONSENT_GATE" in _targets(nodes["O__OP_DEC_START"])
+    assert "O__OP_CONSENT_GATE" in _targets(nodes["O__OP_DEC_TALK"])
 
 
 def test_identification_asks_the_authorization_before_the_document():
@@ -258,7 +269,7 @@ def test_voice_asks_the_candidate_to_wait_before_the_questions_start():
     wait = nodes["O__OP_WAIT"]
     assert wait["say"] == ["Un momento, por favor."] and wait["say_verbatim"] is True
     assert _targets(wait) == {"O__OP_TO_Q"}
-    assert "O__OP_WAIT" in _targets(nodes["O__OP_DEC_TALK"]) and "O__OP_WAIT" in _targets(nodes["O__OP_DEC_START"])
+    assert "O__OP_CONSENT_GATE" in _targets(nodes["O__OP_DEC_TALK"]) and "O__OP_CONSENT_GATE" in _targets(nodes["O__OP_DEC_START"])
     assert "O__OP_TO_Q" not in _targets(nodes["O__OP_DEC_TALK"])
 
 
