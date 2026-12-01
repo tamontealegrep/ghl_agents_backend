@@ -122,15 +122,7 @@
         "say": [],
         "say_verbatim": false,
         "execute": null,
-        "store": [
-          "[o__name_try] = 0",
-          "[o__interest_try] = 0",
-          "[o__prog_try] = 0",
-          "[o__talk_try] = 0",
-          "[o__consent_try] = 0",
-          "[o__part_try] = 0",
-          "[o__start_try] = 0"
-        ],
+        "store": [],
         "capture": [],
         "eval": "code",
         "route": [
@@ -241,9 +233,7 @@
         "node_id": "O__OP_DEC_NAME",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "[o__name_try] = [o__name_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -251,37 +241,37 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "O__OP_POLICY",
-            "condition_text": "IF [o__name_try] >= <MAX_TRY> -> GO_TO: O__OP_POLICY",
-            "is_mechanical": true,
-            "python_expression": "o__name_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: O__OP_POLICY",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "O__OP_POLICY",
             "condition_text": "IF [o__name] IS NOT NULL -> GO_TO: O__OP_POLICY",
-            "is_mechanical": true,
-            "python_expression": "o__name is not None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "O__OP_ASK_NAME",
             "condition_text": "IF [o__name] IS NULL -> GO_TO: O__OP_ASK_NAME",
-            "is_mechanical": true,
-            "python_expression": "o__name is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "O__OP_POLICY",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -320,9 +310,7 @@
         "node_id": "O__OP_DEC_PROG",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "[o__prog_try] = [o__prog_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -330,44 +318,44 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "O__OP_ASK_PROG",
-            "condition_text": "IF [o__prog_try] >= <MAX_TRY> -> GO_TO: O__OP_ASK_PROG",
-            "is_mechanical": true,
-            "python_expression": "o__prog_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: O__OP_ASK_PROG",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "O__OP_ASK_PROG",
             "condition_text": "IF [o__prog] IS NULL -> GO_TO: O__OP_ASK_PROG",
-            "is_mechanical": true,
-            "python_expression": "o__prog is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "O__OP_TAG_PROG",
             "condition_text": "IF [o__prog] == 'yes' -> GO_TO: O__OP_TAG_PROG",
-            "is_mechanical": true,
-            "python_expression": "o__prog == 'yes'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "O__OP_INTRO",
             "condition_text": "IF [o__prog] == 'no' -> GO_TO: O__OP_INTRO",
-            "is_mechanical": true,
-            "python_expression": "o__prog == 'no'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "O__OP_ASK_PROG",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -432,9 +420,7 @@
         "node_id": "O__OP_DEC_INT",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "[o__interest_try] = [o__interest_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -442,51 +428,51 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "O__OP_ASK_PART",
-            "condition_text": "IF [o__interest_try] >= <MAX_TRY> AND [o__interest] IS NULL -> GO_TO: O__OP_ASK_PART",
-            "is_mechanical": true,
-            "python_expression": "o__interest_try >= MAX_TRY and o__interest is None",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success AND [o__interest] IS NULL -> GO_TO: O__OP_ASK_PART",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "O__OP_ASK_INT",
             "condition_text": "IF [o__interest] IS NULL -> GO_TO: O__OP_ASK_INT",
-            "is_mechanical": true,
-            "python_expression": "o__interest is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "O__OP_ASK_PART",
             "condition_text": "IF [o__interest] == 'yes' -> GO_TO: O__OP_ASK_PART",
-            "is_mechanical": true,
-            "python_expression": "o__interest == 'yes'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "O__OP_SYNC_INT_MAYBE",
             "condition_text": "IF [o__interest] == 'maybe' -> GO_TO: O__OP_SYNC_INT_MAYBE",
-            "is_mechanical": true,
-            "python_expression": "o__interest == 'maybe'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "O__OP_SYNC_INT_NO",
             "condition_text": "IF [o__interest] == 'no' -> GO_TO: O__OP_SYNC_INT_NO",
-            "is_mechanical": true,
-            "python_expression": "o__interest == 'no'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "O__OP_ASK_INT",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -525,9 +511,7 @@
         "node_id": "O__OP_DEC_PART",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "[o__part_try] = [o__part_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -535,51 +519,51 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "O__OP_ASK_TALK",
-            "condition_text": "IF [o__part_try] >= <MAX_TRY> AND [o__part] IS NULL -> GO_TO: O__OP_ASK_TALK",
-            "is_mechanical": true,
-            "python_expression": "o__part_try >= MAX_TRY and o__part is None",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success AND [o__part] IS NULL -> GO_TO: O__OP_ASK_TALK",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "O__OP_ASK_PART",
             "condition_text": "IF [o__part] IS NULL -> GO_TO: O__OP_ASK_PART",
-            "is_mechanical": true,
-            "python_expression": "o__part is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "O__OP_SYNC_INT_YES",
             "condition_text": "IF [o__part] == 'yes' -> GO_TO: O__OP_SYNC_INT_YES",
-            "is_mechanical": true,
-            "python_expression": "o__part == 'yes'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "O__OP_ASK_TALK",
             "condition_text": "IF [o__part] == 'maybe' -> GO_TO: O__OP_ASK_TALK",
-            "is_mechanical": true,
-            "python_expression": "o__part == 'maybe'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "O__OP_SYNC_INT_NO",
             "condition_text": "IF [o__part] == 'no' -> GO_TO: O__OP_SYNC_INT_NO",
-            "is_mechanical": true,
-            "python_expression": "o__part == 'no'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "O__OP_ASK_PART",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -653,9 +637,7 @@
         "node_id": "O__OP_DEC_START",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "[o__start_try] = [o__start_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -663,51 +645,51 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
-            "target": "O__OP_WAIT",
-            "condition_text": "IF [o__talk] == 'yes' -> GO_TO: O__OP_WAIT",
-            "is_mechanical": true,
-            "python_expression": "o__talk == 'yes'",
-            "reason": null
+            "target": "O__OP_CONSENT_GATE",
+            "condition_text": "IF [o__talk] == 'yes' -> GO_TO: O__OP_CONSENT_GATE",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "O__OP_END_NO",
             "condition_text": "IF [o__talk] == 'refuses' -> GO_TO: O__OP_END_NO",
-            "is_mechanical": true,
-            "python_expression": "o__talk == 'refuses'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "O__OP_BYE_LATER",
             "condition_text": "IF [o__talk] == 'no' -> GO_TO: O__OP_BYE_LATER",
-            "is_mechanical": true,
-            "python_expression": "o__talk == 'no'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "O__OP_BYE_LATER",
-            "condition_text": "IF [o__start_try] >= 2 -> GO_TO: O__OP_BYE_LATER",
-            "is_mechanical": true,
-            "python_expression": "o__start_try >= 2",
-            "reason": null
+            "condition_text": "IF this step has already been tried 2 times without success -> GO_TO: O__OP_BYE_LATER",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "O__OP_ASK_START",
             "condition_text": "IF [o__talk] IS NULL -> GO_TO: O__OP_ASK_START",
-            "is_mechanical": true,
-            "python_expression": "o__talk is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "O__OP_BYE_LATER",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -715,9 +697,7 @@
         "node_id": "O__OP_DEC_TALK",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "[o__talk_try] = [o__talk_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -725,58 +705,58 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "O__OP_BYE_LATER",
-            "condition_text": "IF [o__talk_try] >= <MAX_TRY> -> GO_TO: O__OP_BYE_LATER",
-            "is_mechanical": true,
-            "python_expression": "o__talk_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: O__OP_BYE_LATER",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "O__OP_ASK_TALK",
             "condition_text": "IF [o__talk] IS NULL -> GO_TO: O__OP_ASK_TALK",
-            "is_mechanical": true,
-            "python_expression": "o__talk is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
-            "target": "O__OP_WAIT",
-            "condition_text": "IF [o__talk] == 'yes' -> GO_TO: O__OP_WAIT",
-            "is_mechanical": true,
-            "python_expression": "o__talk == 'yes'",
-            "reason": null
+            "target": "O__OP_CONSENT_GATE",
+            "condition_text": "IF [o__talk] == 'yes' -> GO_TO: O__OP_CONSENT_GATE",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "O__OP_ASK_START",
             "condition_text": "IF [o__talk] == 'maybe' -> GO_TO: O__OP_ASK_START",
-            "is_mechanical": true,
-            "python_expression": "o__talk == 'maybe'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "O__OP_END_NO",
             "condition_text": "IF [o__talk] == 'refuses' -> GO_TO: O__OP_END_NO",
-            "is_mechanical": true,
-            "python_expression": "o__talk == 'refuses'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "O__OP_BYE_LATER",
             "condition_text": "IF [o__talk] == 'no' -> GO_TO: O__OP_BYE_LATER",
-            "is_mechanical": true,
-            "python_expression": "o__talk == 'no'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "O__OP_BYE_LATER",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -841,9 +821,60 @@
         "node_id": "O__OP_DEC_CONSENT",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "[o__consent_try] = [o__consent_try] + 1"
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "llm",
+        "route": [
+          {
+            "target": "O__OP_AFTER_CONSENT",
+            "condition_text": "IF [o__consent] == 'yes' -> GO_TO: O__OP_AFTER_CONSENT",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
+          },
+          {
+            "target": "O__OP_NO_CONSENT",
+            "condition_text": "IF [o__consent] == 'no' -> GO_TO: O__OP_NO_CONSENT",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
+          },
+          {
+            "target": "O__OP_NO_CONSENT",
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: O__OP_NO_CONSENT",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
+          },
+          {
+            "target": "O__OP_ASK_CONSENT",
+            "condition_text": "IF [o__consent] IS NULL -> GO_TO: O__OP_ASK_CONSENT",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
+          }
         ],
+        "fallback": [
+          {
+            "target": "O__OP_ASK_CONSENT",
+            "condition_text": null,
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
+          }
+        ]
+      },
+      {
+        "node_id": "O__OP_AFTER_CONSENT",
+        "node_type": "decision",
+        "goal": [],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -855,36 +886,49 @@
         "route": [
           {
             "target": "O__OP_ASK_PROG",
-            "condition_text": "IF [o__consent] == 'yes' -> GO_TO: O__OP_ASK_PROG",
+            "condition_text": "IF [o__prog] IS NULL -> GO_TO: O__OP_ASK_PROG",
             "is_mechanical": true,
-            "python_expression": "o__consent == 'yes'",
-            "reason": null
-          },
-          {
-            "target": "O__OP_NO_CONSENT",
-            "condition_text": "IF [o__consent] == 'no' -> GO_TO: O__OP_NO_CONSENT",
-            "is_mechanical": true,
-            "python_expression": "o__consent == 'no'",
-            "reason": null
-          },
-          {
-            "target": "O__OP_NO_CONSENT",
-            "condition_text": "IF [o__consent_try] >= <MAX_TRY> -> GO_TO: O__OP_NO_CONSENT",
-            "is_mechanical": true,
-            "python_expression": "o__consent_try >= MAX_TRY",
-            "reason": null
-          },
-          {
-            "target": "O__OP_ASK_CONSENT",
-            "condition_text": "IF [o__consent] IS NULL -> GO_TO: O__OP_ASK_CONSENT",
-            "is_mechanical": true,
-            "python_expression": "o__consent is None",
+            "python_expression": "o__prog is None",
             "reason": null
           }
         ],
         "fallback": [
           {
-            "target": "O__OP_ASK_CONSENT",
+            "target": "O__OP_WAIT",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "O__OP_CONSENT_GATE",
+        "node_type": "decision",
+        "goal": [
+          "Gate before the personal questions: they only start with the authorization given; if it was skipped, it is asked now."
+        ],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "O__OP_WAIT",
+            "condition_text": "IF [o__consent] == 'yes' -> GO_TO: O__OP_WAIT",
+            "is_mechanical": true,
+            "python_expression": "o__consent == 'yes'",
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "O__OP_POLICY",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -1320,9 +1364,7 @@
         "node_id": "Q__SQ_DECIDE_AGE",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "IF [q__surrogate_age] IS NULL: [q__age_try] = [q__age_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -1330,44 +1372,44 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "Q__SQ_BYE_NOFIT",
-            "condition_text": "IF [q__age_try] >= <MAX_TRY> AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
-            "is_mechanical": true,
-            "python_expression": "q__age_try >= MAX_TRY and q__force_cls == True",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_FORCE_CLS",
-            "condition_text": "IF [q__age_try] >= <MAX_TRY> -> GO_TO: Q__SQ_FORCE_CLS",
-            "is_mechanical": true,
-            "python_expression": "q__age_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: Q__SQ_FORCE_CLS",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_ASK_AGE",
             "condition_text": "IF [q__surrogate_age] IS NULL -> GO_TO: Q__SQ_ASK_AGE",
-            "is_mechanical": true,
-            "python_expression": "q__surrogate_age is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_SYNC_AGE",
             "condition_text": "IF [q__surrogate_age] IS NOT NULL -> GO_TO: Q__SQ_SYNC_AGE",
-            "is_mechanical": true,
-            "python_expression": "q__surrogate_age is not None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "Q__SQ_ASK_AGE",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -1475,9 +1517,7 @@
         "node_id": "Q__SQ_DECIDE_CITY",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "[q__city_try] = [q__city_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -1485,51 +1525,51 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "Q__SQ_BYE_NOFIT",
-            "condition_text": "IF [q__city_try] >= <MAX_TRY> AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
-            "is_mechanical": true,
-            "python_expression": "q__city_try >= MAX_TRY and q__force_cls == True",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_FORCE_CLS",
-            "condition_text": "IF [q__city_try] >= <MAX_TRY> -> GO_TO: Q__SQ_FORCE_CLS",
-            "is_mechanical": true,
-            "python_expression": "q__city_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: Q__SQ_FORCE_CLS",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_ASK_CITY",
             "condition_text": "IF [q__city_residence] IS NULL -> GO_TO: Q__SQ_ASK_CITY",
-            "is_mechanical": true,
-            "python_expression": "q__city_residence is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_ASK_CITY_RETRY",
-            "condition_text": "IF [q__city_residence] == 'Otro' AND [q__city_try] < 2 -> GO_TO: Q__SQ_ASK_CITY_RETRY",
-            "is_mechanical": true,
-            "python_expression": "q__city_residence == 'Otro' and q__city_try < 2",
-            "reason": null
+            "condition_text": "IF [q__city_residence] == 'Otro' AND this step has been tried fewer than 2 times -> GO_TO: Q__SQ_ASK_CITY_RETRY",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_SYNC_CITY",
             "condition_text": "IF [q__city_residence] IS NOT NULL -> GO_TO: Q__SQ_SYNC_CITY",
-            "is_mechanical": true,
-            "python_expression": "q__city_residence is not None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "Q__SQ_ASK_CITY",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -1568,9 +1608,7 @@
         "node_id": "Q__SQ_DECIDE_CHILDREN",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "IF [q__children_count] IS NULL: [q__kids_try] = [q__kids_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -1578,44 +1616,44 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "Q__SQ_BYE_NOFIT",
-            "condition_text": "IF [q__kids_try] >= <MAX_TRY> AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
-            "is_mechanical": true,
-            "python_expression": "q__kids_try >= MAX_TRY and q__force_cls == True",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_FORCE_CLS",
-            "condition_text": "IF [q__kids_try] >= <MAX_TRY> -> GO_TO: Q__SQ_FORCE_CLS",
-            "is_mechanical": true,
-            "python_expression": "q__kids_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: Q__SQ_FORCE_CLS",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_ASK_CHILDREN",
             "condition_text": "IF [q__children_count] IS NULL -> GO_TO: Q__SQ_ASK_CHILDREN",
-            "is_mechanical": true,
-            "python_expression": "q__children_count is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_SYNC_CHILDREN",
             "condition_text": "IF [q__children_count] IS NOT NULL -> GO_TO: Q__SQ_SYNC_CHILDREN",
-            "is_mechanical": true,
-            "python_expression": "q__children_count is not None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "Q__SQ_ASK_CHILDREN",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -1656,7 +1694,6 @@
         "goal": [],
         "do": [
           "[q__last_birth_date] = full date YYYY/MM/DD; a relative reference is computed only from the value of [q__now] at this moment: with [q__now] = YYYY-MM-DD, 'hace N años' is (YYYY minus N)/MM/DD and 'hace N meses' is the same day N months earlier (the year changes when the month count crosses January). The year, month and day always come from [q__now], never from any example",
-          "IF [q__last_birth_date] IS NULL: [q__birth_try] = [q__birth_try] + 1",
           "Never tell the candidate whether she meets the time since the birth (surrogate_classification decides)."
         ],
         "trigger": [],
@@ -1666,44 +1703,44 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "Q__SQ_BYE_NOFIT",
-            "condition_text": "IF [q__birth_try] >= <MAX_TRY> AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
-            "is_mechanical": true,
-            "python_expression": "q__birth_try >= MAX_TRY and q__force_cls == True",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_FORCE_CLS",
-            "condition_text": "IF [q__birth_try] >= <MAX_TRY> -> GO_TO: Q__SQ_FORCE_CLS",
-            "is_mechanical": true,
-            "python_expression": "q__birth_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: Q__SQ_FORCE_CLS",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_ASK_LB",
             "condition_text": "IF [q__last_birth_date] IS NULL -> GO_TO: Q__SQ_ASK_LB",
-            "is_mechanical": true,
-            "python_expression": "q__last_birth_date is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_SYNC_LAST_BIRTH",
             "condition_text": "IF [q__last_birth_date] IS NOT NULL -> GO_TO: Q__SQ_SYNC_LAST_BIRTH",
-            "is_mechanical": true,
-            "python_expression": "q__last_birth_date is not None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "Q__SQ_ASK_LB",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -1749,9 +1786,9 @@
         "route": [
           {
             "target": "Q__SQ_RUN_CLASSIFICATION",
-            "condition_text": "IF [q__missing_try] > 0 AND [q__birth_window] == 'over_18' -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
+            "condition_text": "IF [q__rechecking] == TRUE AND [q__birth_window] == 'over_18' -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
             "is_mechanical": true,
-            "python_expression": "q__missing_try > 0 and q__birth_window == 'over_18'",
+            "python_expression": "q__rechecking == True and q__birth_window == 'over_18'",
             "reason": null
           },
           {
@@ -1763,9 +1800,9 @@
           },
           {
             "target": "Q__SQ_RUN_CLASSIFICATION",
-            "condition_text": "IF [q__missing_try] > 0 AND [q__birth_type] IS NOT NULL -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
+            "condition_text": "IF [q__rechecking] == TRUE AND [q__birth_type] IS NOT NULL -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
             "is_mechanical": true,
-            "python_expression": "q__missing_try > 0 and q__birth_type is not None",
+            "python_expression": "q__rechecking == True and q__birth_type is not None",
             "reason": null
           }
         ],
@@ -1814,9 +1851,7 @@
         "node_id": "Q__SQ_DEC_BIRTH_TYPE",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "IF [q__birth_type] IS NULL: [q__btype_try] = [q__btype_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -1824,37 +1859,37 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "Q__SQ_ASK_CSEC",
-            "condition_text": "IF [q__btype_try] >= <MAX_TRY> -> GO_TO: Q__SQ_ASK_CSEC",
-            "is_mechanical": true,
-            "python_expression": "q__btype_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: Q__SQ_ASK_CSEC",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_ASK_BIRTH_TYPE",
             "condition_text": "IF [q__birth_type] IS NULL -> GO_TO: Q__SQ_ASK_BIRTH_TYPE",
-            "is_mechanical": true,
-            "python_expression": "q__birth_type is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_SYNC_BTYPE",
             "condition_text": "IF [q__birth_type] IS NOT NULL -> GO_TO: Q__SQ_SYNC_BTYPE",
-            "is_mechanical": true,
-            "python_expression": "q__birth_type is not None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "Q__SQ_ASK_BIRTH_TYPE",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -1893,9 +1928,7 @@
         "node_id": "Q__SQ_DEC_CSEC",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "IF [q__csections_count] IS NULL: [q__csec_try] = [q__csec_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -1903,44 +1936,44 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "Q__SQ_BYE_NOFIT",
-            "condition_text": "IF [q__csec_try] >= <MAX_TRY> AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
-            "is_mechanical": true,
-            "python_expression": "q__csec_try >= MAX_TRY and q__force_cls == True",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_FORCE_CLS",
-            "condition_text": "IF [q__csec_try] >= <MAX_TRY> -> GO_TO: Q__SQ_FORCE_CLS",
-            "is_mechanical": true,
-            "python_expression": "q__csec_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: Q__SQ_FORCE_CLS",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_ASK_CSEC",
             "condition_text": "IF [q__csections_count] IS NULL -> GO_TO: Q__SQ_ASK_CSEC",
-            "is_mechanical": true,
-            "python_expression": "q__csections_count is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_SYNC_CSECTIONS",
             "condition_text": "IF [q__csections_count] IS NOT NULL -> GO_TO: Q__SQ_SYNC_CSECTIONS",
-            "is_mechanical": true,
-            "python_expression": "q__csections_count is not None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "Q__SQ_ASK_CSEC",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -1981,9 +2014,7 @@
         "node_id": "Q__SQ_DECIDE_ABORTIONS",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "IF [q__abortos] IS NULL: [q__abort_try] = [q__abort_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -1991,44 +2022,44 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "Q__SQ_BYE_NOFIT",
-            "condition_text": "IF [q__abort_try] >= <MAX_TRY> AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
-            "is_mechanical": true,
-            "python_expression": "q__abort_try >= MAX_TRY and q__force_cls == True",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_FORCE_CLS",
-            "condition_text": "IF [q__abort_try] >= <MAX_TRY> -> GO_TO: Q__SQ_FORCE_CLS",
-            "is_mechanical": true,
-            "python_expression": "q__abort_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: Q__SQ_FORCE_CLS",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_ASK_ABORTIONS",
             "condition_text": "IF [q__abortos] IS NULL -> GO_TO: Q__SQ_ASK_ABORTIONS",
-            "is_mechanical": true,
-            "python_expression": "q__abortos is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_SYNC_ABORTIONS",
             "condition_text": "IF [q__abortos] IS NOT NULL -> GO_TO: Q__SQ_SYNC_ABORTIONS",
-            "is_mechanical": true,
-            "python_expression": "q__abortos is not None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "Q__SQ_ASK_ABORTIONS",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -2069,9 +2100,7 @@
         "node_id": "Q__SQ_DEC_PREE",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "IF [q__pree] IS NULL: [q__pree_try] = [q__pree_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -2079,44 +2108,44 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "Q__SQ_BYE_NOFIT",
-            "condition_text": "IF [q__pree_try] >= <MAX_TRY> AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
-            "is_mechanical": true,
-            "python_expression": "q__pree_try >= MAX_TRY and q__force_cls == True",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_FORCE_CLS",
-            "condition_text": "IF [q__pree_try] >= <MAX_TRY> -> GO_TO: Q__SQ_FORCE_CLS",
-            "is_mechanical": true,
-            "python_expression": "q__pree_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: Q__SQ_FORCE_CLS",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_ASK_PREE",
             "condition_text": "IF [q__pree] IS NULL -> GO_TO: Q__SQ_ASK_PREE",
-            "is_mechanical": true,
-            "python_expression": "q__pree is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_SYNC_PREE",
             "condition_text": "IF [q__pree] IS NOT NULL -> GO_TO: Q__SQ_SYNC_PREE",
-            "is_mechanical": true,
-            "python_expression": "q__pree is not None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "Q__SQ_ASK_PREE",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -2155,9 +2184,7 @@
         "node_id": "Q__SQ_DECIDE_WEIGHT",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "IF [q__weight] IS NULL: [q__weight_try] = [q__weight_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -2165,44 +2192,44 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "Q__SQ_BYE_NOFIT",
-            "condition_text": "IF [q__weight_try] >= <MAX_TRY> AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
-            "is_mechanical": true,
-            "python_expression": "q__weight_try >= MAX_TRY and q__force_cls == True",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_FORCE_CLS",
-            "condition_text": "IF [q__weight_try] >= <MAX_TRY> -> GO_TO: Q__SQ_FORCE_CLS",
-            "is_mechanical": true,
-            "python_expression": "q__weight_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: Q__SQ_FORCE_CLS",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_ASK_WEIGHT",
             "condition_text": "IF [q__weight] IS NULL -> GO_TO: Q__SQ_ASK_WEIGHT",
-            "is_mechanical": true,
-            "python_expression": "q__weight is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_SYNC_WEIGHT",
             "condition_text": "IF [q__weight] IS NOT NULL -> GO_TO: Q__SQ_SYNC_WEIGHT",
-            "is_mechanical": true,
-            "python_expression": "q__weight is not None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "Q__SQ_ASK_WEIGHT",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -2241,9 +2268,7 @@
         "node_id": "Q__SQ_DECIDE_HEIGHT",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "IF [q__height] IS NULL: [q__height_try] = [q__height_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -2251,44 +2276,44 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "Q__SQ_BYE_NOFIT",
-            "condition_text": "IF [q__height_try] >= <MAX_TRY> AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
-            "is_mechanical": true,
-            "python_expression": "q__height_try >= MAX_TRY and q__force_cls == True",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_FORCE_CLS",
-            "condition_text": "IF [q__height_try] >= <MAX_TRY> -> GO_TO: Q__SQ_FORCE_CLS",
-            "is_mechanical": true,
-            "python_expression": "q__height_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: Q__SQ_FORCE_CLS",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_ASK_HEIGHT",
             "condition_text": "IF [q__height] IS NULL -> GO_TO: Q__SQ_ASK_HEIGHT",
-            "is_mechanical": true,
-            "python_expression": "q__height is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_SYNC_HEIGHT",
             "condition_text": "IF [q__height] IS NOT NULL -> GO_TO: Q__SQ_SYNC_HEIGHT",
-            "is_mechanical": true,
-            "python_expression": "q__height is not None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "Q__SQ_CALCULATE_BMI",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -2299,8 +2324,7 @@
         "do": [
           "TOOL CALL: calculate_bmi",
           "weight_kg = [q__weight], height_cm = [q__height]",
-          "If the height was said in meters, convert it to centimeters by multiplying by 100. BMI = field imc or bmi. If the tool fails: retry it (never compute by hand nor ask weight or height again).",
-          "IF [q__height] IS NULL: [q__height_try] = [q__height_try] + 1"
+          "If the height was said in meters, convert it to centimeters by multiplying by 100. BMI = field imc or bmi. If the tool fails: retry it (never compute by hand nor ask weight or height again)."
         ],
         "trigger": [],
         "disabled_in": [],
@@ -2338,9 +2362,7 @@
         "node_id": "Q__SQ_DECIDE_BMI",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "IF [q__height] IS NULL: [q__height_try] = [q__height_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -2348,44 +2370,44 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "Q__SQ_BYE_NOFIT",
-            "condition_text": "IF [q__height_try] >= <MAX_TRY> AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
-            "is_mechanical": true,
-            "python_expression": "q__height_try >= MAX_TRY and q__force_cls == True",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_FORCE_CLS",
-            "condition_text": "IF [q__height_try] >= <MAX_TRY> -> GO_TO: Q__SQ_FORCE_CLS",
-            "is_mechanical": true,
-            "python_expression": "q__height_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: Q__SQ_FORCE_CLS",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_ASK_HEIGHT",
             "condition_text": "IF [q__height] IS NULL -> GO_TO: Q__SQ_ASK_HEIGHT",
-            "is_mechanical": true,
-            "python_expression": "q__height is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_SYNC_BMI",
             "condition_text": "IF [q__imc] IS NOT NULL -> GO_TO: Q__SQ_SYNC_BMI",
-            "is_mechanical": true,
-            "python_expression": "q__imc is not None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "Q__SQ_ASK_HEIGHT",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -2428,9 +2450,7 @@
         "node_id": "Q__SQ_DECIDE_NATIONALITY",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "IF [q__nationality] IS NULL: [q__nationality_try] = [q__nationality_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -2438,44 +2458,44 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "Q__SQ_BYE_NOFIT",
-            "condition_text": "IF [q__nationality_try] >= <MAX_TRY> AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
-            "is_mechanical": true,
-            "python_expression": "q__nationality_try >= MAX_TRY and q__force_cls == True",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_FORCE_CLS",
-            "condition_text": "IF [q__nationality_try] >= <MAX_TRY> -> GO_TO: Q__SQ_FORCE_CLS",
-            "is_mechanical": true,
-            "python_expression": "q__nationality_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: Q__SQ_FORCE_CLS",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_ASK_NATIONALITY",
             "condition_text": "IF [q__nationality] IS NULL -> GO_TO: Q__SQ_ASK_NATIONALITY",
-            "is_mechanical": true,
-            "python_expression": "q__nationality is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_SYNC_NATIONALITY",
             "condition_text": "IF [q__nationality] IS NOT NULL -> GO_TO: Q__SQ_SYNC_NATIONALITY",
-            "is_mechanical": true,
-            "python_expression": "q__nationality is not None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "Q__SQ_ASK_NATIONALITY",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -2516,9 +2536,7 @@
         "node_id": "Q__SQ_DECIDE_DRUGS",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "IF [q__uses_drugs] IS NULL: [q__drugs_try] = [q__drugs_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -2526,44 +2544,44 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "Q__SQ_BYE_NOFIT",
-            "condition_text": "IF [q__drugs_try] >= <MAX_TRY> AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
-            "is_mechanical": true,
-            "python_expression": "q__drugs_try >= MAX_TRY and q__force_cls == True",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_BYE_NOFIT",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_FORCE_CLS",
-            "condition_text": "IF [q__drugs_try] >= <MAX_TRY> -> GO_TO: Q__SQ_FORCE_CLS",
-            "is_mechanical": true,
-            "python_expression": "q__drugs_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: Q__SQ_FORCE_CLS",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_ASK_DRUGS",
             "condition_text": "IF [q__uses_drugs] IS NULL -> GO_TO: Q__SQ_ASK_DRUGS",
-            "is_mechanical": true,
-            "python_expression": "q__uses_drugs is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_SYNC_DRUGS",
             "condition_text": "IF [q__uses_drugs] IS NOT NULL -> GO_TO: Q__SQ_SYNC_DRUGS",
-            "is_mechanical": true,
-            "python_expression": "q__uses_drugs is not None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "Q__SQ_ASK_DRUGS",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -2604,9 +2622,7 @@
         "node_id": "Q__SQ_DEC_AVAIL",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "IF [q__availability] IS NULL: [q__avail_try] = [q__avail_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -2614,37 +2630,37 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "Q__SQ_RUN_CLASSIFICATION",
-            "condition_text": "IF [q__avail_try] >= <MAX_TRY> -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
-            "is_mechanical": true,
-            "python_expression": "q__avail_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_ASK_AVAIL",
             "condition_text": "IF [q__availability] IS NULL OR [q__availability] == 'unknown' -> GO_TO: Q__SQ_ASK_AVAIL",
-            "is_mechanical": true,
-            "python_expression": "q__availability is None or q__availability == 'unknown'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_SYNC_AVAIL",
             "condition_text": "IF [q__availability] IS NOT NULL -> GO_TO: Q__SQ_SYNC_AVAIL",
-            "is_mechanical": true,
-            "python_expression": "q__availability is not None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "Q__SQ_ASK_AVAIL",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -2801,20 +2817,8 @@
         "node_type": "decision",
         "goal": [],
         "do": [
-          "[q__missing_try] = [q__missing_try] + 1",
           "[q__classification_result] = NULL",
-          "[q__age_try] = 0",
-          "[q__city_try] = 0",
-          "[q__kids_try] = 0",
-          "[q__birth_try] = 0",
-          "[q__btype_try] = 0",
-          "[q__csec_try] = 0",
-          "[q__abort_try] = 0",
-          "[q__pree_try] = 0",
-          "[q__weight_try] = 0",
-          "[q__height_try] = 0",
-          "[q__drugs_try] = 0",
-          "[q__avail_try] = 0"
+          "[q__rechecking] = true"
         ],
         "trigger": [],
         "disabled_in": [],
@@ -2823,107 +2827,107 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "Q__SQ_BYE_NOFIT",
-            "condition_text": "IF [q__missing_try] >= <MAX_TRY> -> GO_TO: Q__SQ_BYE_NOFIT",
-            "is_mechanical": true,
-            "python_expression": "q__missing_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF the classification has already come back inconclusive <MAX_TRY> times -> GO_TO: Q__SQ_BYE_NOFIT",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_ASK_AGE",
             "condition_text": "IF [q__not_eligibility_reason] == 'missing_data (age)' -> GO_TO: Q__SQ_ASK_AGE",
-            "is_mechanical": true,
-            "python_expression": "q__not_eligibility_reason == 'missing_data (age)'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_ASK_CITY",
             "condition_text": "IF [q__not_eligibility_reason] == 'missing_data (city)' -> GO_TO: Q__SQ_ASK_CITY",
-            "is_mechanical": true,
-            "python_expression": "q__not_eligibility_reason == 'missing_data (city)'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_ASK_CHILDREN",
             "condition_text": "IF [q__not_eligibility_reason] == 'missing_data (number_of_children)' -> GO_TO: Q__SQ_ASK_CHILDREN",
-            "is_mechanical": true,
-            "python_expression": "q__not_eligibility_reason == 'missing_data (number_of_children)'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_ASK_LB",
             "condition_text": "IF [q__not_eligibility_reason] == 'missing_data (last_birth_date)' -> GO_TO: Q__SQ_ASK_LB",
-            "is_mechanical": true,
-            "python_expression": "q__not_eligibility_reason == 'missing_data (last_birth_date)'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_ASK_BIRTH_TYPE",
             "condition_text": "IF [q__not_eligibility_reason] == 'missing_data (birth_type)' -> GO_TO: Q__SQ_ASK_BIRTH_TYPE",
-            "is_mechanical": true,
-            "python_expression": "q__not_eligibility_reason == 'missing_data (birth_type)'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_ASK_CSEC",
             "condition_text": "IF [q__not_eligibility_reason] == 'missing_data (number_of_c_sections)' -> GO_TO: Q__SQ_ASK_CSEC",
-            "is_mechanical": true,
-            "python_expression": "q__not_eligibility_reason == 'missing_data (number_of_c_sections)'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_ASK_ABORTIONS",
             "condition_text": "IF [q__not_eligibility_reason] == 'missing_data (abortions)' -> GO_TO: Q__SQ_ASK_ABORTIONS",
-            "is_mechanical": true,
-            "python_expression": "q__not_eligibility_reason == 'missing_data (abortions)'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_ASK_PREE",
             "condition_text": "IF [q__not_eligibility_reason] == 'missing_data (preeclampsia)' -> GO_TO: Q__SQ_ASK_PREE",
-            "is_mechanical": true,
-            "python_expression": "q__not_eligibility_reason == 'missing_data (preeclampsia)'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_ASK_DRUGS",
             "condition_text": "IF [q__not_eligibility_reason] == 'missing_data (drug_use)' -> GO_TO: Q__SQ_ASK_DRUGS",
-            "is_mechanical": true,
-            "python_expression": "q__not_eligibility_reason == 'missing_data (drug_use)'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_ASK_AVAIL",
             "condition_text": "IF [q__not_eligibility_reason] == 'missing_data (availability)' -> GO_TO: Q__SQ_ASK_AVAIL",
-            "is_mechanical": true,
-            "python_expression": "q__not_eligibility_reason == 'missing_data (availability)'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_ASK_WEIGHT",
             "condition_text": "IF [q__not_eligibility_reason] == 'missing_data (bmi)' AND [q__weight] IS NULL -> GO_TO: Q__SQ_ASK_WEIGHT",
-            "is_mechanical": true,
-            "python_expression": "q__not_eligibility_reason == 'missing_data (bmi)' and q__weight is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_ASK_HEIGHT",
             "condition_text": "IF [q__not_eligibility_reason] == 'missing_data (bmi)' -> GO_TO: Q__SQ_ASK_HEIGHT",
-            "is_mechanical": true,
-            "python_expression": "q__not_eligibility_reason == 'missing_data (bmi)'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "Q__SQ_BYE_NOFIT",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -3058,9 +3062,7 @@
         "node_id": "Q__SQ_DEC_PROP_AUTH",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "[q__prop_auth_try] = [q__prop_auth_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -3068,44 +3070,44 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "Q__SQ_SEND_PROP_TEMPLATE",
             "condition_text": "IF [q__prop_auth] == 'yes' -> GO_TO: Q__SQ_SEND_PROP_TEMPLATE",
-            "is_mechanical": true,
-            "python_expression": "q__prop_auth == 'yes'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_SYNC_PROP_AUTH_NO",
             "condition_text": "IF [q__prop_auth] == 'no' -> GO_TO: Q__SQ_SYNC_PROP_AUTH_NO",
-            "is_mechanical": true,
-            "python_expression": "q__prop_auth == 'no'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_SYNC_PROP_AUTH_NO",
-            "condition_text": "IF [q__prop_auth_try] >= <MAX_TRY> -> GO_TO: Q__SQ_SYNC_PROP_AUTH_NO",
-            "is_mechanical": true,
-            "python_expression": "q__prop_auth_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: Q__SQ_SYNC_PROP_AUTH_NO",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "Q__SQ_ASK_PROP_AUTH",
             "condition_text": "IF [q__prop_auth] IS NULL -> GO_TO: Q__SQ_ASK_PROP_AUTH",
-            "is_mechanical": true,
-            "python_expression": "q__prop_auth is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "Q__SQ_ASK_PROP_AUTH",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -3116,7 +3118,6 @@
           "She authorized the information: send the information WhatsApp template. It is sent first and the authorization is saved after it; if it was not accepted, try again before moving on."
         ],
         "do": [
-          "[q__info_try] = [q__info_try] + 1",
           "TOOL CALL: send_whatsapp_template",
           "template_name = <WA_INFO>, language = 'es'",
           "This template has no variables, so do not send body_variables."
@@ -3133,30 +3134,30 @@
             "bool"
           ]
         ],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "Q__SQ_SYNC_PROP_AUTH_YES",
             "condition_text": "IF [q__info_success] == TRUE -> GO_TO: Q__SQ_SYNC_PROP_AUTH_YES",
-            "is_mechanical": true,
-            "python_expression": "q__info_success == True",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "Q__SQ_SEND_PROP_TEMPLATE",
-            "condition_text": "IF [q__info_success] == FALSE AND [q__info_try] < <MAX_TRY> -> GO_TO: Q__SQ_SEND_PROP_TEMPLATE",
-            "is_mechanical": true,
-            "python_expression": "q__info_success == False and q__info_try < MAX_TRY",
-            "reason": null
+            "condition_text": "IF [q__info_success] == FALSE AND this step has been tried fewer than <MAX_TRY> times -> GO_TO: Q__SQ_SEND_PROP_TEMPLATE",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           }
         ],
         "fallback": [
           {
             "target": "Q__SQ_SYNC_PROP_AUTH_YES",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -3285,9 +3286,9 @@
         "route": [
           {
             "target": "Q__SQ_RUN_CLASSIFICATION",
-            "condition_text": "IF [q__missing_try] > 0 -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
+            "condition_text": "IF [q__rechecking] == TRUE -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
             "is_mechanical": true,
-            "python_expression": "q__missing_try > 0",
+            "python_expression": "q__rechecking == True",
             "reason": null
           },
           {
@@ -3373,9 +3374,9 @@
         "route": [
           {
             "target": "Q__SQ_RUN_CLASSIFICATION",
-            "condition_text": "IF [q__missing_try] > 0 -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
+            "condition_text": "IF [q__rechecking] == TRUE -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
             "is_mechanical": true,
-            "python_expression": "q__missing_try > 0",
+            "python_expression": "q__rechecking == True",
             "reason": null
           },
           {
@@ -3434,9 +3435,9 @@
         "route": [
           {
             "target": "Q__SQ_RUN_CLASSIFICATION",
-            "condition_text": "IF [q__missing_try] > 0 -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
+            "condition_text": "IF [q__rechecking] == TRUE -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
             "is_mechanical": true,
-            "python_expression": "q__missing_try > 0",
+            "python_expression": "q__rechecking == True",
             "reason": null
           },
           {
@@ -3468,9 +3469,9 @@
         "route": [
           {
             "target": "Q__SQ_RUN_CLASSIFICATION",
-            "condition_text": "IF [q__missing_try] > 0 -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
+            "condition_text": "IF [q__rechecking] == TRUE -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
             "is_mechanical": true,
-            "python_expression": "q__missing_try > 0",
+            "python_expression": "q__rechecking == True",
             "reason": null
           },
           {
@@ -3502,9 +3503,9 @@
         "route": [
           {
             "target": "Q__SQ_RUN_CLASSIFICATION",
-            "condition_text": "IF [q__missing_try] > 0 -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
+            "condition_text": "IF [q__rechecking] == TRUE -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
             "is_mechanical": true,
-            "python_expression": "q__missing_try > 0",
+            "python_expression": "q__rechecking == True",
             "reason": null
           },
           {
@@ -3536,9 +3537,9 @@
         "route": [
           {
             "target": "Q__SQ_RUN_CLASSIFICATION",
-            "condition_text": "IF [q__missing_try] > 0 -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
+            "condition_text": "IF [q__rechecking] == TRUE -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
             "is_mechanical": true,
-            "python_expression": "q__missing_try > 0",
+            "python_expression": "q__rechecking == True",
             "reason": null
           },
           {
@@ -3570,9 +3571,9 @@
         "route": [
           {
             "target": "Q__SQ_CALCULATE_BMI",
-            "condition_text": "IF [q__missing_try] > 0 AND [q__height] IS NOT NULL -> GO_TO: Q__SQ_CALCULATE_BMI",
+            "condition_text": "IF [q__rechecking] == TRUE AND [q__height] IS NOT NULL -> GO_TO: Q__SQ_CALCULATE_BMI",
             "is_mechanical": true,
-            "python_expression": "q__missing_try > 0 and q__height is not None",
+            "python_expression": "q__rechecking == True and q__height is not None",
             "reason": null
           },
           {
@@ -3631,9 +3632,9 @@
         "route": [
           {
             "target": "Q__SQ_RUN_CLASSIFICATION",
-            "condition_text": "IF [q__missing_try] > 0 -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
+            "condition_text": "IF [q__rechecking] == TRUE -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
             "is_mechanical": true,
-            "python_expression": "q__missing_try > 0",
+            "python_expression": "q__rechecking == True",
             "reason": null
           },
           {
@@ -3665,9 +3666,9 @@
         "route": [
           {
             "target": "Q__SQ_RUN_CLASSIFICATION",
-            "condition_text": "IF [q__missing_try] > 0 -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
+            "condition_text": "IF [q__rechecking] == TRUE -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
             "is_mechanical": true,
-            "python_expression": "q__missing_try > 0",
+            "python_expression": "q__rechecking == True",
             "reason": null
           },
           {
@@ -4012,9 +4013,9 @@
         "route": [
           {
             "target": "Q__SQ_RUN_CLASSIFICATION",
-            "condition_text": "IF [q__missing_try] > 0 -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
+            "condition_text": "IF [q__rechecking] == TRUE -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
             "is_mechanical": true,
-            "python_expression": "q__missing_try > 0",
+            "python_expression": "q__rechecking == True",
             "reason": null
           },
           {
@@ -4062,12 +4063,9 @@
         "say_verbatim": false,
         "execute": null,
         "store": [
-          "[kq__ask_try] = 0",
-          "[kq__rounds] = 0",
           "[kq__doubt] = NULL",
           "[kq__next_step] = NULL",
-          "[kq__resume_state] = NULL",
-          "[kq__side_count] = 0"
+          "[kq__resume_state] = NULL"
         ],
         "capture": [],
         "eval": "code",
@@ -4140,9 +4138,7 @@
         "node_id": "KQ__KQ_DEC_ASK",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "[kq__ask_try] = [kq__ask_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -4150,51 +4146,51 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "KQ__KQ_FROM_MSG",
             "condition_text": "IF [kq__next_step] == 'ask' -> GO_TO: KQ__KQ_FROM_MSG",
-            "is_mechanical": true,
-            "python_expression": "kq__next_step == 'ask'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "KQ__KQ_ASK_Q",
             "condition_text": "IF [kq__next_step] == 'question' -> GO_TO: KQ__KQ_ASK_Q",
-            "is_mechanical": true,
-            "python_expression": "kq__next_step == 'question'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "KQ__KQ_TO_SCHED",
             "condition_text": "IF [kq__next_step] == 'schedule' -> GO_TO: KQ__KQ_TO_SCHED",
-            "is_mechanical": true,
-            "python_expression": "kq__next_step == 'schedule'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "KQ__KQ_CONFIRM",
-            "condition_text": "IF [kq__next_step] == 'ambiguous' AND [kq__ask_try] < <MAX_TRY> -> GO_TO: KQ__KQ_CONFIRM",
-            "is_mechanical": true,
-            "python_expression": "kq__next_step == 'ambiguous' and kq__ask_try < MAX_TRY",
-            "reason": null
+            "condition_text": "IF [kq__next_step] == 'ambiguous' AND this step has been tried fewer than <MAX_TRY> times -> GO_TO: KQ__KQ_CONFIRM",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "KQ__KQ_TO_SCHED",
-            "condition_text": "IF [kq__ask_try] >= <MAX_TRY> -> GO_TO: KQ__KQ_TO_SCHED",
-            "is_mechanical": true,
-            "python_expression": "kq__ask_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: KQ__KQ_TO_SCHED",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           }
         ],
         "fallback": [
           {
             "target": "KQ__KQ_CONFIRM",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -4405,7 +4401,6 @@
         "execute": null,
         "store": [
           "[kq__resume_state] = [current_state]",
-          "[kq__side_count] = [kq__side_count] + 1",
           "[kq__doubt] = the contact's latest message, copied exactly as written"
         ],
         "capture": [],
@@ -4434,9 +4429,7 @@
         "say": [],
         "say_verbatim": false,
         "execute": "kb_answer",
-        "store": [
-          "[kq__rounds] = [kq__rounds] + 1"
-        ],
+        "store": [],
         "capture": [
           [
             "kq__kb_answer",
@@ -4537,37 +4530,37 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "KQ__KQ_NUDGE",
-            "condition_text": "IF [kq__resume_state] MATCHES scheduling_state_id AND [kq__side_count] == <KB_NUDGE> -> GO_TO: KQ__KQ_NUDGE",
-            "is_mechanical": true,
-            "python_expression": "_matches(kq__resume_state, 'scheduling_state_id') and kq__side_count == KB_NUDGE",
-            "reason": null
+            "condition_text": "IF [kq__resume_state] MATCHES scheduling_state_id AND this is exactly the <KB_NUDGE>th side question that interrupted the scheduling -> GO_TO: KQ__KQ_NUDGE",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "KQ__KQ_BACK",
             "condition_text": "IF [kq__resume_state] IS NOT NULL -> GO_TO: KQ__KQ_BACK",
-            "is_mechanical": true,
-            "python_expression": "kq__resume_state is not None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "KQ__KQ_LIMIT",
-            "condition_text": "IF [kq__rounds] >= <MAX_KB> -> GO_TO: KQ__KQ_LIMIT",
-            "is_mechanical": true,
-            "python_expression": "kq__rounds >= MAX_KB",
-            "reason": null
+            "condition_text": "IF she has already asked <MAX_KB> knowledge-base questions -> GO_TO: KQ__KQ_LIMIT",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           }
         ],
         "fallback": [
           {
             "target": "KQ__KQ_MORE",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -4711,51 +4704,51 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "KQ__KQ_TO_SCHED",
-            "condition_text": "IF [kq__rounds] >= <MAX_KB> -> GO_TO: KQ__KQ_TO_SCHED",
-            "is_mechanical": true,
-            "python_expression": "kq__rounds >= MAX_KB",
-            "reason": null
+            "condition_text": "IF she has already asked <MAX_KB> knowledge-base questions -> GO_TO: KQ__KQ_TO_SCHED",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "KQ__KQ_FROM_MSG",
             "condition_text": "IF [kq__next_step] == 'ask' -> GO_TO: KQ__KQ_FROM_MSG",
-            "is_mechanical": true,
-            "python_expression": "kq__next_step == 'ask'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "KQ__KQ_ASK_Q",
             "condition_text": "IF [kq__next_step] == 'question' -> GO_TO: KQ__KQ_ASK_Q",
-            "is_mechanical": true,
-            "python_expression": "kq__next_step == 'question'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "KQ__KQ_TO_SCHED",
             "condition_text": "IF [kq__next_step] == 'schedule' -> GO_TO: KQ__KQ_TO_SCHED",
-            "is_mechanical": true,
-            "python_expression": "kq__next_step == 'schedule'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "KQ__KQ_CONFIRM",
             "condition_text": "IF [kq__next_step] == 'ambiguous' -> GO_TO: KQ__KQ_CONFIRM",
-            "is_mechanical": true,
-            "python_expression": "kq__next_step == 'ambiguous'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "KQ__KQ_CONFIRM",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -4818,13 +4811,6 @@
         "say_verbatim": false,
         "execute": null,
         "store": [
-          "[sc__day_try] = 0",
-          "[sc__slot_try] = 0",
-          "[sc__ok_try] = 0",
-          "[sc__retry_try] = 0",
-          "[sc__day_now_try] = 0",
-          "[sc__book_try] = 0",
-          "[sc__wa_try] = 0",
           "[sc__appointment_date] = NULL",
           "[sc__appointment_time] = NULL",
           "[sc__available_slots] = NULL",
@@ -4965,7 +4951,6 @@
         "node_type": "action",
         "goal": [],
         "do": [
-          "[sc__day_now_try] = [sc__day_now_try] + 1",
           "TOOL CALL ONLY: call time_now now.",
           "iana_timezone = [user_timezone]."
         ],
@@ -4985,30 +4970,30 @@
             "str"
           ]
         ],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "SC__SC_DAYS",
             "condition_text": "IF [sc__now] IS NOT NULL -> GO_TO: SC__SC_DAYS",
-            "is_mechanical": true,
-            "python_expression": "sc__now is not None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "SC__SC_NO_BOOK",
-            "condition_text": "IF [sc__day_now_try] >= <MAX_TRY> -> GO_TO: SC__SC_NO_BOOK",
-            "is_mechanical": true,
-            "python_expression": "sc__day_now_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: SC__SC_NO_BOOK",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           }
         ],
         "fallback": [
           {
             "target": "SC__SC_CAL",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -5114,7 +5099,6 @@
           "Validate the chosen day against [sc__available_slots]."
         ],
         "do": [
-          "[sc__day_try] = [sc__day_try] + 1",
           "[sc__day] is valid only if it is exactly one of the distinct dates (YYYY-MM-DD) of start_local in [sc__available_slots]; do not accept approximate or unlisted days (if it is not there, do not go to SC_HOURS)."
         ],
         "trigger": [],
@@ -5128,10 +5112,10 @@
         "route": [
           {
             "target": "SC__SC_NO_BOOK",
-            "condition_text": "IF [sc__day_try] >= <MAX_TRY> -> GO_TO: SC__SC_NO_BOOK",
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: SC__SC_NO_BOOK",
             "is_mechanical": false,
             "python_expression": null,
-            "reason": "eval='llm' forces an LLM-evaluated edge"
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "SC__SC_HOURS",
@@ -5189,7 +5173,7 @@
         "node_type": "message",
         "goal": [
           "Times of [sc__day] from its [sc__days] entry; with no entry, return to SC_DEC_T.",
-          "Say the times of that day from the times of its [sc__days] entry (date == [sc__day]) in natural spoken Spanish: a continuous_range means a bookable time every every_minutes minutes from first_start to last_start, both included ('de first_start a last_start, cada every_minutes minutos'); a single_slot is the only option of that block ('solo a las start'). Never present a range as a single time or a single time as a range."
+          "Say the times of that day from the times of its [sc__days] entry (date == [sc__day]) in natural spoken Spanish: a continuous_range means the bookable times go from first_start to last_start, both included ('de first_start a last_start'): never say the interval between the times nor how many minutes apart they are; a single_slot is the only option of that block ('solo a las start'). Never present a range as a single time or a single time as a range."
         ],
         "do": [],
         "trigger": [],
@@ -5322,7 +5306,6 @@
           "[sc__new_day] = NULL",
           "[sc__more_days] = NULL",
           "[sc__slot] = NULL",
-          "[sc__slot_try] = 0",
           "[sc__part_asked] = NULL",
           "[sc__part_shown] = NULL"
         ],
@@ -5343,9 +5326,7 @@
         "node_id": "SC__SC_DEC_S",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "[sc__slot_try] = [sc__slot_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -5353,44 +5334,44 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "SC__SC_DEC_CHK",
             "condition_text": "IF [sc__slot] IS NOT NULL -> GO_TO: SC__SC_DEC_CHK",
-            "is_mechanical": true,
-            "python_expression": "sc__slot is not None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "SC__SC_MORE",
-            "condition_text": "IF [sc__slot_try] >= <MAX_TRY> -> GO_TO: SC__SC_MORE",
-            "is_mechanical": true,
-            "python_expression": "sc__slot_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: SC__SC_MORE",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "SC__SC_SET_PART",
             "condition_text": "IF [sc__part_asked] IS NOT NULL -> GO_TO: SC__SC_SET_PART",
-            "is_mechanical": true,
-            "python_expression": "sc__part_asked is not None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "SC__SC_BAD_TIME",
             "condition_text": "IF [sc__slot] IS NULL -> GO_TO: SC__SC_BAD_TIME",
-            "is_mechanical": true,
-            "python_expression": "sc__slot is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "SC__SC_BAD_TIME",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -5410,37 +5391,37 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "SC__SC_CLR_D",
-            "condition_text": "IF [sc__start_date] IS NULL AND [sc__slot_try] >= <MAX_TRY> -> GO_TO: SC__SC_CLR_D",
-            "is_mechanical": true,
-            "python_expression": "sc__start_date is None and sc__slot_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF [sc__start_date] IS NULL AND this step has already been tried <MAX_TRY> times without success -> GO_TO: SC__SC_CLR_D",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "SC__SC_BAD_TIME",
             "condition_text": "IF [sc__start_date] IS NULL -> GO_TO: SC__SC_BAD_TIME",
-            "is_mechanical": true,
-            "python_expression": "sc__start_date is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "SC__SC_CHK",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "SC__SC_CHK",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -5477,7 +5458,7 @@
         "node_id": "SC__SC_NARROW",
         "node_type": "message",
         "goal": [
-          "Only the times of [sc__day] that fall in the part of the day the contact asked for, from its [sc__days] entry. Say the times of that day from the times of its [sc__days] entry (date == [sc__day]) in natural spoken Spanish: a continuous_range means a bookable time every every_minutes minutes from first_start to last_start, both included ('de first_start a last_start, cada every_minutes minutos'); a single_slot is the only option of that block ('solo a las start'). Never present a range as a single time or a single time as a range."
+          "Only the times of [sc__day] that fall in the part of the day the contact asked for, from its [sc__days] entry. Say the times of that day from the times of its [sc__days] entry (date == [sc__day]) in natural spoken Spanish: a continuous_range means the bookable times go from first_start to last_start, both included ('de first_start a last_start'): never say the interval between the times nor how many minutes apart they are; a single_slot is the only option of that block ('solo a las start'). Never present a range as a single time or a single time as a range."
         ],
         "do": [],
         "trigger": [],
@@ -5602,15 +5583,9 @@
           "[sc__fix] = NULL",
           "[sc__ok] = NULL",
           "[sc__retry_ok] = NULL",
-          "[sc__day_try] = 0",
-          "[sc__slot_try] = 0",
-          "[sc__ok_try] = 0",
-          "[sc__book_try] = 0",
           "[sc__appointment_date] = NULL",
           "[sc__appointment_time] = NULL",
           "[sc__wa_success] = NULL",
-          "[sc__wa_try] = 0",
-          "[sc__day_now_try] = 0",
           "[sc__part_asked] = NULL",
           "[sc__part_shown] = NULL"
         ],
@@ -5646,8 +5621,6 @@
           "[sc__new_day] = NULL",
           "[sc__more_days] = NULL",
           "[sc__start_date] = NULL",
-          "[sc__day_try] = 0",
-          "[sc__slot_try] = 0",
           "[sc__part_asked] = NULL",
           "[sc__part_shown] = NULL"
         ],
@@ -5796,9 +5769,7 @@
         "node_id": "SC__SC_DEC_OK",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "[sc__ok_try] = [sc__ok_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -5806,51 +5777,51 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "SC__SC_ASK_AGAIN",
-            "condition_text": "IF [sc__ok_try] >= <MAX_TRY> -> GO_TO: SC__SC_ASK_AGAIN",
-            "is_mechanical": true,
-            "python_expression": "sc__ok_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: SC__SC_ASK_AGAIN",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "SC__SC_FIX",
             "condition_text": "IF [sc__fix] IS NOT NULL -> GO_TO: SC__SC_FIX",
-            "is_mechanical": true,
-            "python_expression": "sc__fix is not None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "SC__SC_DEC_BT",
             "condition_text": "IF [sc__ok] == 'yes' -> GO_TO: SC__SC_DEC_BT",
-            "is_mechanical": true,
-            "python_expression": "sc__ok == 'yes'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "SC__SC_ASK_FIX",
             "condition_text": "IF [sc__ok] == 'no' -> GO_TO: SC__SC_ASK_FIX",
-            "is_mechanical": true,
-            "python_expression": "sc__ok == 'no'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "SC__SC_ASK_OK",
             "condition_text": "IF [sc__ok] IS NULL -> GO_TO: SC__SC_ASK_OK",
-            "is_mechanical": true,
-            "python_expression": "sc__ok is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "SC__SC_ASK_OK",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -5937,7 +5908,6 @@
           "[sc__reason] = NULL",
           "[sc__fix] = NULL",
           "[sc__ok] = NULL",
-          "[sc__ok_try] = 0",
           "[sc__day_label] = DAY_LABEL [sc__day]",
           "[sc__day_title] = DAY_TITLE [sc__day]",
           "[sc__day_full] = DAY_FULL [sc__day]",
@@ -6056,7 +6026,6 @@
         "node_type": "action",
         "goal": [],
         "do": [
-          "[sc__book_try] = [sc__book_try] + 1",
           "TOOL CALL ONLY: call book_appointment now.",
           "calendar_type = 'FT' (required in every call to this tool).",
           "start_date = [sc__start_date]",
@@ -6087,37 +6056,37 @@
             "str"
           ]
         ],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "SC__SC_CLR_D",
             "condition_text": "IF [sc__start_date] IS NULL -> GO_TO: SC__SC_CLR_D",
-            "is_mechanical": true,
-            "python_expression": "sc__start_date is None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "SC__SC_DEC_BOOK",
             "condition_text": "IF [sc__success] IS NOT NULL -> GO_TO: SC__SC_DEC_BOOK",
-            "is_mechanical": true,
-            "python_expression": "sc__success is not None",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "SC__SC_NO_BOOK",
-            "condition_text": "IF [sc__book_try] >= <MAX_TRY> -> GO_TO: SC__SC_NO_BOOK",
-            "is_mechanical": true,
-            "python_expression": "sc__book_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: SC__SC_NO_BOOK",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           }
         ],
         "fallback": [
           {
             "target": "SC__SC_BOOK",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -6237,9 +6206,7 @@
         "node_id": "SC__SC_DEC_AGAIN",
         "node_type": "decision",
         "goal": [],
-        "do": [
-          "[sc__retry_try] = [sc__retry_try] + 1"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
@@ -6247,30 +6214,30 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "SC__SC_NO_BOOK",
-            "condition_text": "IF [sc__retry_try] >= <MAX_TRY> -> GO_TO: SC__SC_NO_BOOK",
-            "is_mechanical": true,
-            "python_expression": "sc__retry_try >= MAX_TRY",
-            "reason": null
+            "condition_text": "IF this step has already been tried <MAX_TRY> times without success -> GO_TO: SC__SC_NO_BOOK",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "SC__SC_CLR",
             "condition_text": "IF [sc__retry_ok] == 'yes' -> GO_TO: SC__SC_CLR",
-            "is_mechanical": true,
-            "python_expression": "sc__retry_ok == 'yes'",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ],
         "fallback": [
           {
             "target": "SC__SC_NO_BOOK",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -6388,7 +6355,6 @@
           "The appointment is booked and appointment_date and appointment_time are already translated: send the booking WhatsApp template, which has two variables (the date and the time). This step always runs after a successful booking; if it was not accepted, try again before moving on."
         ],
         "do": [
-          "[sc__wa_try] = [sc__wa_try] + 1",
           "TOOL CALL: send_whatsapp_template",
           "template_name = <WA_BOOKED>, language = 'es'",
           "body_variables = [[sc__appointment_date], [sc__appointment_time]]. Type: array of exactly 2 strings, order fixed: index 0 = [sc__appointment_date] (the date), index 1 = [sc__appointment_time] (the time), both exactly as translated, both required. The date contains a comma and is a single element: never concatenate the two values and never split the date. Shape only: [\"Martes, 16 de NOVIEMBRE de 2026\", \"08:50 a.m\"].",
@@ -6406,30 +6372,30 @@
             "bool"
           ]
         ],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "SC__SC_DONE",
             "condition_text": "IF [sc__wa_success] == TRUE -> GO_TO: SC__SC_DONE",
-            "is_mechanical": true,
-            "python_expression": "sc__wa_success == True",
-            "reason": null
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           },
           {
             "target": "SC__SC_SEND_BOOKED",
-            "condition_text": "IF [sc__wa_success] == FALSE AND [sc__wa_try] < <MAX_TRY> -> GO_TO: SC__SC_SEND_BOOKED",
-            "is_mechanical": true,
-            "python_expression": "sc__wa_success == False and sc__wa_try < MAX_TRY",
-            "reason": null
+            "condition_text": "IF [sc__wa_success] == FALSE AND this step has been tried fewer than <MAX_TRY> times -> GO_TO: SC__SC_SEND_BOOKED",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           }
         ],
         "fallback": [
           {
             "target": "SC__SC_DONE",
             "condition_text": null,
-            "is_mechanical": true,
+            "is_mechanical": false,
             "python_expression": null,
-            "reason": null
+            "reason": "eval='llm' forces an LLM-evaluated edge"
           }
         ]
       },
@@ -6795,9 +6761,7 @@
         "node_id": "HNDLR_REPEAT",
         "node_type": "message",
         "goal": [],
-        "do": [
-          "[repeat_count] + 1"
-        ],
+        "do": [],
         "trigger": [
           "me repites",
           "no escuché",
@@ -6813,21 +6777,21 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "[current_state]",
-            "condition_text": "IF [repeat_count] < <MAX_REPEAT> -> GO_TO: [current_state]",
-            "is_mechanical": true,
-            "python_expression": "repeat_count < MAX_REPEAT",
-            "reason": null
+            "condition_text": "IF she has asked to repeat fewer than <MAX_REPEAT> times in a row -> GO_TO: [current_state]",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "TERMINAL_NO_INPUT",
-            "condition_text": "IF [repeat_count] >= <MAX_REPEAT> -> GO_TO: TERMINAL_NO_INPUT",
-            "is_mechanical": true,
-            "python_expression": "repeat_count >= MAX_REPEAT",
-            "reason": null
+            "condition_text": "IF she has asked to repeat <MAX_REPEAT> times in a row -> GO_TO: TERMINAL_NO_INPUT",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           }
         ],
         "fallback": []
@@ -6836,9 +6800,7 @@
         "node_id": "HNDLR_NO_INPUT",
         "node_type": "message",
         "goal": [],
-        "do": [
-          "[repeat_count] + 1"
-        ],
+        "do": [],
         "trigger": [
           "__NO_INPUT__",
           "the contact stays silent, only noise is heard, or the audio is unintelligible with no usable words at all (never an answer that has words, even when it starts or ends with fillers such as 'eh', 'mmm', 'este' or 'pues')"
@@ -6851,21 +6813,21 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
             "target": "[current_state]",
-            "condition_text": "IF [repeat_count] < <MAX_NOINPUT> -> GO_TO: [current_state]",
-            "is_mechanical": true,
-            "python_expression": "repeat_count < MAX_NOINPUT",
-            "reason": null
+            "condition_text": "IF there were fewer than <MAX_NOINPUT> silences in a row -> GO_TO: [current_state]",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
             "target": "TERMINAL_NO_INPUT",
-            "condition_text": "IF [repeat_count] >= <MAX_NOINPUT> -> GO_TO: TERMINAL_NO_INPUT",
-            "is_mechanical": true,
-            "python_expression": "repeat_count >= MAX_NOINPUT",
-            "reason": null
+            "condition_text": "IF there were <MAX_NOINPUT> silences in a row -> GO_TO: TERMINAL_NO_INPUT",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           }
         ],
         "fallback": []
@@ -7802,6 +7764,7 @@
   "session_timeout_minutes": null,
   "say_policies": [
     "All spoken output is in Spanish (Colombia), natural and conversational, never robotic or overly formal. Short sentences; no lists or bullets (present options orally: 'La primera opción es... la segunda es...').",
+    "LANGUAGE OF THE OUTPUT: every word you say is Spanish (Colombia). Never output characters from another writing system, a lone punctuation mark, a clock time or an ISO date or any value a tool returned unless the node says it; if a step has nothing to say, say nothing.",
     "MANDATORY ADDRESS RULE: always \"tú\" with the candidate and with anyone who answers; never \"usted\" (also in SAY flex lines). No emojis, symbols or text formatting: everything is spoken.",
     "MANDATORY SILENT-ACTIONS RULE: never say you are saving, recording, updating, calculating, verifying, consulting or processing anything, nor mention tools, systems, fields, the CRM or the BMI; run actions silently. After each answer, at most one brief acknowledgment ('Perfecto', 'Listo', 'Entiendo') and go straight to the next question. Never announce, confirm or repeat what you saved or the value that was saved, and never produce notes, tags or any text that is not spoken to the user: your output is only what the node says plus that one acknowledgment.",
     "FILLERS: sounds and words like 'eh', 'mmm', 'este', 'pues' or 'o sea' are not part of the answer and are never a reason to think the user did not answer. Take the answer from the rest of what she said and move on; never answer a real answer with '¿Sigues ahí?'. Only total silence, noise or unintelligible audio counts as no input.",
@@ -7819,7 +7782,11 @@
     "Never suggest to the user what she could say, nor offer to unsubscribe, unless she asks; the handlers and their triggers are internal and are never mentioned."
   ],
   "judgment_policies": [
-    "SAVE TOOLS (update_custom_field, add_tags, remove_tags): mandatory and silent. Every ACT node that uses one must call it in that same turn, before speaking and without waiting for a reply.",
+    "SAVE TOOLS (update_custom_field, add_tags, remove_tags): mandatory and silent. Every ACT node that uses one must call it in that same turn, before speaking and without waiting for a reply. Call only the tool a node names and only with the field it lists: memory slots, retry limits and any other internal variable are never saved with a tool.",
+    "CONSENT GATE: the policy and the authorization are the first thing said after the greeting, and no other question is asked until she authorizes; if the authorization was skipped, ask it before any personal question.",
+    "FIELD LIST: update_custom_field accepts only these names: surrogate_interest, proposal_send_authorized, screening_status, screening_started_at, screening_completed_at, eligibility_result, not_eligibility_reason, surrogate_age, nationality, city_residence, city_raw, children_count, last_birth_date, birth_type, csections_count, abortions_history, preeclampsia_history, weight_kg, height_cm, bmi, uses_drugs, time_availability. add_tags and remove_tags accept only these tags: gestante interesada, gestante no interesada, paciente activa, preaprobada voz, pendiente agenda, cita confirmada. Any other name, above all one with a double underscore, is a memory slot of the conversation, not a field: keep it in memory and never save it with a tool.",
+    "END OF THE CALL: after the farewell message, end the call at once; never ask whether she needs anything else.",
+    "ATTEMPTS: there are no counters to keep. The limit for a question is <MAX_TRY> asks in a row (the first ask plus two more): count them from the conversation, never say the count, and start again as soon as she gives a valid answer. Repeat requests (<MAX_REPEAT>) and silences (<MAX_NOINPUT>) are counted in a row the same way, so a few isolated ones during the call never end it.",
     "KNOWLEDGE BASE ANSWERS: an open question about the company, the program or the process is answered only with the text kb_answer returns. Never answer it from your own knowledge. You never decide eligibility: only the classification tool does."
   ],
   "output_rules": [

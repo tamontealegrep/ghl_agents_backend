@@ -62,13 +62,24 @@ def test_the_up_front_contract_keeps_the_no_without_changing_the_interest(slug):
     assert "O__OP_BYE_LATER" in _targets(nodes[decision])
 
 
-def test_voice_asks_the_authorization_after_the_policy():
-    """Voice says the policy and then asks for the authorization; a no ends the call."""
+def test_voice_says_the_policy_and_then_asks_the_authorization():
+    """Voice says the policy (literal), then asks the authorization (literal question); a no ends the call."""
     nodes = _nodes(VOICE)
+    assert "Política de Privacidad" in _text(nodes["O__OP_POLICY"])
     assert "O__OP_ASK_CONSENT" in _targets(nodes["O__OP_POLICY"])
-    assert "autorización" in _text(nodes["O__OP_ASK_CONSENT"])
+    assert "¿Nos das tu autorización para continuar?" in _text(nodes["O__OP_ASK_CONSENT"])
     assert "O__OP_NO_CONSENT" in _targets(nodes["O__OP_DEC_CONSENT"])
-    assert "O__OP_ASK_PROG" in _targets(nodes["O__OP_DEC_CONSENT"])
+    assert "O__OP_AFTER_CONSENT" in _targets(nodes["O__OP_DEC_CONSENT"])
+    assert "O__OP_ASK_PROG" in _targets(nodes["O__OP_AFTER_CONSENT"])
+
+
+def test_voice_gate_asks_the_authorization_when_it_was_skipped():
+    """No personal question starts without the authorization: the gate sends back to the question."""
+    nodes = _nodes(VOICE)
+    assert "O__OP_WAIT" in _targets(nodes["O__OP_CONSENT_GATE"])
+    assert "O__OP_POLICY" in _targets(nodes["O__OP_CONSENT_GATE"])
+    assert "O__OP_CONSENT_GATE" in _targets(nodes["O__OP_DEC_START"])
+    assert "O__OP_CONSENT_GATE" in _targets(nodes["O__OP_DEC_TALK"])
 
 
 def test_identification_asks_the_authorization_before_the_document():
@@ -163,11 +174,12 @@ def test_the_city_retry_is_one_short_open_question():
     assert "<CITIES>" not in " ".join(_nodes(TEXT)["Q__SQ_ASK_CITY_RETRY"]["say"])
 
 
-@pytest.mark.parametrize("slug", [TEXT, VOICE])
-def test_an_unknown_city_is_asked_once_more_and_then_goes_on(slug):
-    """Every pass counts as a try, so a city that is not covered cannot loop between the retry and the check."""
-    decision = "Q__SQ_DEC_CITY" if slug == TEXT else "Q__SQ_DECIDE_CITY"
-    assert _nodes(slug)[decision]["do"] == ["[q__city_try] = [q__city_try] + 1"]
+def test_an_unknown_city_is_asked_once_more_and_then_goes_on():
+    """Text counts every pass as a try; voice has no counters and the retry is limited to two asks by a plain condition."""
+    assert _nodes(TEXT)["Q__SQ_DEC_CITY"]["do"] == ["[q__city_try] = [q__city_try] + 1"]
+    voice = _nodes(VOICE)["Q__SQ_DECIDE_CITY"]
+    assert voice["do"] == [] and voice["eval"] == "llm"
+    assert any("this step has been tried fewer than 2 times" in str(r.get("condition_text")) for r in voice["route"])
 
 
 @pytest.mark.parametrize(("slug", "node_id", "date_slot", "time_slot"), [
@@ -257,5 +269,68 @@ def test_voice_asks_the_candidate_to_wait_before_the_questions_start():
     wait = nodes["O__OP_WAIT"]
     assert wait["say"] == ["Un momento, por favor."] and wait["say_verbatim"] is True
     assert _targets(wait) == {"O__OP_TO_Q"}
-    assert "O__OP_WAIT" in _targets(nodes["O__OP_DEC_TALK"]) and "O__OP_WAIT" in _targets(nodes["O__OP_DEC_START"])
+    assert "O__OP_CONSENT_GATE" in _targets(nodes["O__OP_DEC_TALK"]) and "O__OP_CONSENT_GATE" in _targets(nodes["O__OP_DEC_START"])
     assert "O__OP_TO_Q" not in _targets(nodes["O__OP_DEC_TALK"])
+
+
+def test_the_voice_agent_has_no_counters_for_the_model_to_keep():
+    """The retry counters were taken for fields to save and spoken: the limits are plain conditions now."""
+    nodes = _nodes(VOICE)
+    arithmetic = [
+        (node_id, line)
+        for node_id, node in nodes.items()
+        for line in [*(node.get("do") or []), *(node.get("store") or [])]
+        if "] + 1" in line or line.endswith("= 0'") or "_try]" in line
+    ]
+    assert arithmetic == []
+    graph = (BUNDLES / VOICE / "graph.json").read_text(encoding="utf-8")
+    assert "repeat_count" not in graph and "_try]" not in graph
+
+
+def test_the_voice_rules_keep_internal_variables_out_of_the_tools():
+    """Only the nodes that list a field call update_custom_field, and the attempts are counted from the conversation."""
+    graph = json.loads((BUNDLES / VOICE / "graph.json").read_text(encoding="utf-8"))
+    policies = " ".join([*graph["say_policies"], *graph["judgment_policies"]])
+    assert "memory slots, retry limits and any other internal variable are never saved with a tool" in policies
+    assert "there are no counters to keep" in policies
+
+
+def test_repeats_and_silences_are_counted_in_a_row_so_isolated_ones_never_end_the_call():
+    """The no-input handlers end the call only after a run of repeats or silences, not after a few over the whole call."""
+    handlers = {h["node_id"]: h for h in json.loads((BUNDLES / VOICE / "graph.json").read_text(encoding="utf-8"))["global_router"]["handlers"]}
+    for node_id in ("HNDLR_REPEAT", "HNDLR_NO_INPUT"):
+        text = " ".join(str(r.get("condition_text")) for r in handlers[node_id]["route"])
+        assert "in a row" in text and "repeat_count" not in text
+
+
+def _fields_and_tags_saved_by_the_voice_nodes():
+    import re
+
+    fields, tags = set(), set()
+    for node in _nodes(VOICE).values():
+        do = " ".join(node.get("do") or [])
+        if node.get("execute") == "update_custom_field":
+            fields.update(re.findall(r"name = '([a-z_]+)'", do))
+        if node.get("execute") in ("add_tags", "remove_tags"):
+            tags.update(re.findall(r"tags = \['([^']+)'\]", do))
+    return fields, tags
+
+
+def test_the_voice_field_list_is_exactly_what_its_nodes_save():
+    """The closed list of fields and tags in the policies is the one the nodes use, so a slot can never pass for a field."""
+    import re
+
+    graph = json.loads((BUNDLES / VOICE / "graph.json").read_text(encoding="utf-8"))
+    policy = next(p for p in [*graph["say_policies"], *graph["judgment_policies"]] if p.startswith("FIELD LIST:"))
+    listed_fields = set(re.search(r"accepts only these names: (.*?)\. add_tags", policy).group(1).split(", "))
+    listed_tags = set(re.search(r"only these tags: (.*?)\. Any other", policy).group(1).split(", "))
+    fields, tags = _fields_and_tags_saved_by_the_voice_nodes()
+    assert listed_fields == fields
+    assert listed_tags == tags
+
+
+def test_voice_never_says_the_interval_between_the_times():
+    """The times are offered from the first to the last, without 'cada diez minutos' (it would reveal how long the slots are)."""
+    graph = (BUNDLES / VOICE / "graph.json").read_text(encoding="utf-8")
+    assert "cada every_minutes" not in graph
+    assert "never say the interval between the times" in graph
