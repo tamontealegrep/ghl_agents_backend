@@ -249,3 +249,13 @@ def test_the_bmi_node_has_no_height_value_to_copy():
     do = " ".join(_nodes(VOICE)["Q__SQ_CALCULATE_BMI"]["do"])
     assert "160" not in do and "1.60" not in do
     assert "multiplying by 100" in do
+
+
+def test_voice_asks_the_candidate_to_wait_before_the_questions_start():
+    """After she agrees to the questions, the agent says one moment: the next steps run several tools before the first question."""
+    nodes = _nodes(VOICE)
+    wait = nodes["O__OP_WAIT"]
+    assert wait["say"] == ["Un momento, por favor."] and wait["say_verbatim"] is True
+    assert _targets(wait) == {"O__OP_TO_Q"}
+    assert "O__OP_WAIT" in _targets(nodes["O__OP_DEC_TALK"]) and "O__OP_WAIT" in _targets(nodes["O__OP_DEC_START"])
+    assert "O__OP_TO_Q" not in _targets(nodes["O__OP_DEC_TALK"])
