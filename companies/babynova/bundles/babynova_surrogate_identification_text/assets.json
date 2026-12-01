@@ -10,51 +10,6 @@
     "outputs": []
   },
   {
-    "name": "time_now",
-    "description": "Authorized tool for getting the real current date and time in the given timezone. Its response is the flow's only authorized time reference.",
-    "notes": [
-      "MANDATORY EXECUTION TRIGGER: when a node declares EXECUTE: time_now, call it as the first action of the turn — imperative, no exception.",
-      "ABSOLUTE EXECUTION RULE: FORBIDDEN to deduce, estimate, or assume the current date or time from the model's knowledge, training, or conversational context. Do not speak or route before capturing the 'now' field.",
-      "ARGUMENT RULE: iana_timezone is an IANA continent/city identifier (e.g. America/Bogota, Europe/Madrid, America/Sao_Paulo). Send whatever the flow fixes; never use abbreviations (EST, COT, BRT).",
-      "SOURCE OF TRUTH RULE: use the 'now' field as the only authorized time reference. To normalize a relative date ('8 months ago', 'last year'), compute it from 'now'.",
-      "POST-EXECUTION RULE: if 'now' comes back null or 'errors' is not null, call the tool again before continuing."
-    ],
-    "inputs": [
-      {
-        "name": "iana_timezone",
-        "required": true,
-        "description": "IANA identifier of the timezone the current time is wanted in (continent/city). Examples: America/Bogota, Europe/Madrid, America/Sao_Paulo."
-      }
-    ],
-    "outputs": [
-      {
-        "name": "success",
-        "required": true,
-        "description": "Boolean: the query ran successfully."
-      },
-      {
-        "name": "iana_timezone",
-        "required": true,
-        "description": "Echo of the IANA timezone identifier used."
-      },
-      {
-        "name": "now",
-        "required": true,
-        "description": "Current date and time in the given timezone, ISO 8601 with offset. Example: 2026-08-28T18:18:28.935329-05:00. null on error."
-      },
-      {
-        "name": "calendar",
-        "required": false,
-        "description": "The next 21 days starting today in the given timezone, as 'YYYY-MM-DD Weekday' entries separated by commas (e.g. '2026-10-27 Tuesday, 2026-10-28 Wednesday'). Use it to resolve weekday names and relative days ('Wednesday', 'tomorrow') to a calendar date. null on error."
-      },
-      {
-        "name": "errors",
-        "required": true,
-        "description": "Error message if the query failed. null on success."
-      }
-    ]
-  },
-  {
     "name": "send_whatsapp_template",
     "description": "Envía a un contacto de GoHighLevel una plantilla de WhatsApp aprobada.",
     "notes": [

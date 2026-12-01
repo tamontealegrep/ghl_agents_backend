@@ -464,14 +464,12 @@
           "[i__has_active_affiliation] = NULL",
           "[i__affiliations] = NULL",
           "[i__errors] = NULL",
-          "[i__now] = NULL",
           "[i__surrogate_age] = NULL",
           "[i__nationality] = NULL",
           "[i__city_residence] = NULL",
           "[i__city_raw] = NULL",
           "[i__children_count] = NULL",
           "[i__last_birth_date] = NULL",
-          "[i__birth_window] = NULL",
           "[i__birth_type] = NULL",
           "[i__csections_count] = NULL",
           "[i__abortos] = NULL",
@@ -497,7 +495,7 @@
         "eval": "code",
         "route": [
           {
-            "target": "I__ID_TIME_START",
+            "target": "I__ID_DOC_READ",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -505,47 +503,6 @@
           }
         ],
         "fallback": []
-      },
-      {
-        "node_id": "I__ID_TIME_START",
-        "node_type": "action",
-        "goal": [
-          "Capture the current date and time, used to work out how long ago the last birth was."
-        ],
-        "do": [
-          "iana_timezone = 'America/Bogota'"
-        ],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [],
-        "say_verbatim": false,
-        "execute": "time_now",
-        "store": [],
-        "capture": [
-          [
-            "i__now",
-            "str"
-          ]
-        ],
-        "eval": "code",
-        "route": [
-          {
-            "target": "I__ID_DOC_READ",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ],
-        "fallback": [
-          {
-            "target": "I__ID_DOC_READ",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ]
       },
       {
         "node_id": "I__ID_DOC_READ",
@@ -620,8 +577,7 @@
           "[i__city_residence] = the city_residence field of [custom_fields] and [i__city_raw] = the city_raw field; NULL both when city_residence is Otro (she is asked again) or absent",
           "[i__children_count] = the children_count field of [custom_fields] as a number",
           "[i__last_birth_date] = the last_birth_date field of [custom_fields], copied exactly as it is (YYYY/MM/DD)",
-          "[i__birth_window] = 'under_12' when less than 12 whole months have passed between [i__last_birth_date] and [i__now]; '12_to_18' when 12 or more but less than 18 whole months have passed; 'over_18' when 18 or more whole months have passed; NULL when [i__last_birth_date] is NULL",
-          "[i__birth_type] = the birth_type field of [custom_fields] (csection or natural), only when [i__birth_window] is under_12 or 12_to_18",
+          "[i__birth_type] = the birth_type field of [custom_fields], copied exactly as it is",
           "[i__csections_count] = the csections_count field of [custom_fields] as a number",
           "[i__abortos] = the abortions_history field of [custom_fields] only when it is yes or no (NULL when it is unknown or absent)",
           "[i__pree] = the preeclampsia_history field of [custom_fields] only when it is yes or no (NULL when it is unknown or absent)",
@@ -1998,6 +1954,7 @@
         "do": [
           "[i__no_try] = [i__no_try] + 1",
           "template_name = <WA_REJECT>, language = 'es'",
+          "This template has no variables, so do not send body_variables.",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],
@@ -2076,6 +2033,7 @@
         "do": [
           "[i__ok_try] = [i__ok_try] + 1",
           "template_name = <WA_ACCEPT>, language = 'es'",
+          "This template has no variables, so do not send body_variables.",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],
@@ -2916,63 +2874,6 @@
       "notes": [
         "This is always the last tool executed in any terminal flow.",
         "Make sure all required updates have been completed before end_call."
-      ]
-    },
-    {
-      "name": "time_now",
-      "description": "Authorized tool for getting the real current date and time in the given timezone. Its response is the flow's only authorized time reference.",
-      "inputs": [
-        {
-          "name": "iana_timezone",
-          "required": true,
-          "description": "IANA identifier of the timezone the current time is wanted in (continent/city). Examples: America/Bogota, Europe/Madrid, America/Sao_Paulo.",
-          "type_expr": "str",
-          "examples": []
-        }
-      ],
-      "outputs": [
-        {
-          "name": "success",
-          "required": true,
-          "description": "Boolean: the query ran successfully.",
-          "type_expr": "bool",
-          "examples": []
-        },
-        {
-          "name": "iana_timezone",
-          "required": true,
-          "description": "Echo of the IANA timezone identifier used.",
-          "type_expr": "str",
-          "examples": []
-        },
-        {
-          "name": "now",
-          "required": true,
-          "description": "Current date and time in the given timezone, ISO 8601 with offset. Example: 2026-08-28T18:18:28.935329-05:00. null on error.",
-          "type_expr": "str",
-          "examples": []
-        },
-        {
-          "name": "calendar",
-          "required": false,
-          "description": "The next 21 days starting today in the given timezone, as 'YYYY-MM-DD Weekday' entries separated by commas (e.g. '2026-10-27 Tuesday, 2026-10-28 Wednesday'). Use it to resolve weekday names and relative days ('Wednesday', 'tomorrow') to a calendar date. null on error.",
-          "type_expr": "str",
-          "examples": []
-        },
-        {
-          "name": "errors",
-          "required": true,
-          "description": "Error message if the query failed. null on success.",
-          "type_expr": "str",
-          "examples": []
-        }
-      ],
-      "notes": [
-        "MANDATORY EXECUTION TRIGGER: when a node declares EXECUTE: time_now, call it as the first action of the turn — imperative, no exception.",
-        "ABSOLUTE EXECUTION RULE: FORBIDDEN to deduce, estimate, or assume the current date or time from the model's knowledge, training, or conversational context. Do not speak or route before capturing the 'now' field.",
-        "ARGUMENT RULE: iana_timezone is an IANA continent/city identifier (e.g. America/Bogota, Europe/Madrid, America/Sao_Paulo). Send whatever the flow fixes; never use abbreviations (EST, COT, BRT).",
-        "SOURCE OF TRUTH RULE: use the 'now' field as the only authorized time reference. To normalize a relative date ('8 months ago', 'last year'), compute it from 'now'.",
-        "POST-EXECUTION RULE: if 'now' comes back null or 'errors' is not null, call the tool again before continuing."
       ]
     },
     {
