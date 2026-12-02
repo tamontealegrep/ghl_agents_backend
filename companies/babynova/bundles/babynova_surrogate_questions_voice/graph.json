@@ -7746,7 +7746,7 @@
   "constants": {
     "AGENT": "Sofia",
     "COMPANY": "BabyNova",
-    "APPT_MIN": "10",
+    "APPT_MIN": "20",
     "APPT_ADDRESS": "carrera dieciséis número ochenta y ocho, ochenta y uno, edificio nueve mil dieciséis, consultorios seiscientos seis y seiscientos siete, localidad de Chapinero, cerca de la estación Virrey de TransMilenio, en Bogotá",
     "PREQUAL_MIN": "cinco",
     "MAX_TRY": "3",
