@@ -42,5 +42,9 @@ templates:
 
   - name: sofia_compensations
     language: es
+    category: MARKETING
     body: |-
       De acuerdo con lo conversado durante la llamada, a continuación, te enviaremos el paso a paso del proceso de compensaciones 📋. Por favor, léelo detenidamente para que tengas claridad sobre el procedimiento y puedas seguir correctamente cada una de las indicaciones ✨.
+    header_document:
+      url: https://files.leadconnectorhq.com/file/6b102aaf6583b3e214cbcb4c/infografia-compensacion-pg.pdf
+      filename: Infografia compensación PG.pdf

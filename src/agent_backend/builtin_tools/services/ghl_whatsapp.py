@@ -6,7 +6,7 @@ from typing import Any
 from urllib.parse import unquote, urlparse
 
 from agent_backend.builtin_tools.services.ghl_http import ghl_call
-from agent_backend.builtin_tools.services.whatsapp_templates import visible_message
+from agent_backend.builtin_tools.services.whatsapp_templates import header_document, template_category, visible_message
 
 MEDIA_TYPES = ("image", "video", "audio", "document")
 """The kinds of file GHL's ``whatsapp.media.type`` accepts."""
@@ -98,7 +98,7 @@ async def send_whatsapp_template_service(
     location_id: str | None = None,
     body_variables: Any = None,
     header_variables: Any = None,
-    category: str = "UTILITY",
+    category: str | None = None,
     from_number_id: str | None = None,
     to_number: str | None = None,
     templates_file: Path | None = None,
@@ -120,8 +120,10 @@ async def send_whatsapp_template_service(
         language: Language code of that template (``es``, ``en_US``, ``pt_BR``).
         location_id: GHL location (sub-account) of the contact: it picks the token that owns it.
         body_variables: Values of the body variables, in order (a list, a JSON list or a comma separated text).
-        header_variables: Values of the header variables, in order; usually none.
-        category: Category of the template (``UTILITY``, ``MARKETING``, ``AUTHENTICATION``).
+        header_variables: Values of the header variables, in order; usually none. A template whose header is a
+            document takes it from ``header_document`` in the company's ``whatsapp_templates.yaml``.
+        category: Category of the template (``UTILITY``, ``MARKETING``, ``AUTHENTICATION``); the one in the company's
+            ``whatsapp_templates.yaml`` when missing, else ``UTILITY``.
         from_number_id: Id of the WhatsApp number to send from (``whatsapp.fromNumberId``); GHL's default when missing.
         to_number: The contact's WhatsApp number in international format; GHL's own record when missing.
         templates_file: The company's ``whatsapp_templates.yaml``, with the text each template shows in the chat.
@@ -136,14 +138,18 @@ async def send_whatsapp_template_service(
     if not (language or "").strip():
         return {"success": False, "errors": "language is required"}
     body_values = normalize_variables(body_variables)
+    header_values: list[Any] = normalize_variables(header_variables)
+    document = header_document(template_name, language, templates_file)
+    if document and not header_values:
+        header_values = [{"type": "document", "document": {k: v for k, v in document.items() if v}}]
     whatsapp: dict[str, Any] = {
         "type": "template",
         "template": {
             "name": template_name.strip(),
             "lang": language.strip(),
-            "category": (category or "UTILITY").strip().upper(),
+            "category": (category or template_category(template_name, language, templates_file) or "UTILITY").strip().upper(),
         },
-        "placeholders": {"header": normalize_variables(header_variables), "body": body_values},
+        "placeholders": {"header": header_values, "body": body_values},
     }
     if from_number_id and from_number_id.strip():
         whatsapp["fromNumberId"] = from_number_id.strip()
