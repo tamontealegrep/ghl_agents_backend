@@ -18,27 +18,48 @@ from agent_backend.timezones import (
 from ..core.config import BUSINESS_TZ, load_slots_config
 
 
-def get_day_window_hours(weekday: int, day: int) -> tuple[int, int, int, int] | None:
-    """Ventana de atenciÃ³n (hora_ini, min_ini, hora_fin, min_fin) para ese dÃ­a de la semana, o None si no hay atenciÃ³n."""
-    config = load_slots_config().get("windows", {})
-    entry = config.get(weekday)
+Window = tuple[int, int, int, int]
+
+
+def as_windows(raw) -> list[Window]:
+    """Normalize the hours of a day to a list of windows ``(start_hour, start_minute, end_hour, end_minute)``.
+
+    Accepts ``None`` (closed), one window of four numbers, or a list of windows (a day with separate parts, for
+    example a morning and an afternoon).
+    """
+    if not raw:
+        return []
+    items = list(raw)
+    if all(isinstance(item, int) for item in items):
+        return [tuple(items)]  # type: ignore[list-item]
+    return [tuple(item) for item in items]  # type: ignore[misc]
+
+
+def get_day_windows(weekday: int, day: int) -> list[Window]:
+    """Opening windows of that weekday, in order; an empty list when closed.
+
+    In ``slots.yaml`` a day is one window ``[h, m, h, m]``, a list of windows, or a dictionary with ``weeks`` (the
+    weeks of the month it applies to: 1 = days 1 to 7) and ``window`` or ``windows``.
+    """
+    entry = load_slots_config().get("windows", {}).get(weekday)
     if not entry:
-        return None
+        return []
 
-    # Soporte para configuraciÃ³n flexible (especialmente sÃ¡bados)
+    # Flexible configuration (mostly Saturdays)
     if isinstance(entry, dict):
-        weeks = entry.get("weeks", [])
-        window = entry.get("window")
-        if not window:
-            return None
-
-        # Calcula si es la 1Âª, 2Âª, 3Âª, 4Âª o 5Âª semana (ocurrencia del dÃ­a en el mes)
+        # Occurrence of the weekday in the month: 1st, 2nd, 3rd, 4th or 5th
         nth_week = (day - 1) // 7 + 1
-        if nth_week not in weeks:
-            return None
-        return tuple(window)
+        if nth_week not in entry.get("weeks", []):
+            return []
+        return as_windows(entry.get("windows") or entry.get("window"))
 
-    return tuple(entry)
+    return as_windows(entry)
+
+
+def get_day_window_hours(weekday: int, day: int) -> Window | None:
+    """First opening window of the day (start_hour, start_minute, end_hour, end_minute), or None when closed."""
+    windows = get_day_windows(weekday, day)
+    return windows[0] if windows else None
 
 
 def is_lunch_break(slot_start: datetime, slot_end: datetime) -> bool:
@@ -92,9 +113,9 @@ def get_candidate_days_list(start: datetime, end: datetime, window_fn=None) -> l
         key = get_date_key_in_tz(cursor, BUSINESS_TZ)
         y, m, d = (int(x) for x in key.split("-"))
         weekday = get_weekday_in_tz(cursor, BUSINESS_TZ)
-        window = (window_fn or get_day_window_hours)(weekday, d)
-        if window and not is_holiday(y, m, d):
-            days.append({"year": y, "month": m, "day": d, "window": window})
+        windows = as_windows((window_fn or get_day_windows)(weekday, d))
+        if windows and not is_holiday(y, m, d):
+            days.append({"year": y, "month": m, "day": d, "window": windows[0], "windows": windows})
         cursor = add_days(cursor, 1)
 
     return days
@@ -124,7 +145,7 @@ def compute_available_slots(
         duration_minutes: Appointment length.
         user_tz: IANA timezone for the ``*_local`` fields.
         busy_events: Existing appointments as ``(start, end)`` pairs.
-        window_fn: Opening window per weekday; defaults to ``slots.yaml``.
+        window_fn: Opening windows per weekday (one window or a list of them); defaults to ``slots.yaml``.
         lunch_fn: Lunch-break test; defaults to ``slots.yaml``.
         interval_minutes: Minimum distance between slot starts; 0 or less means back to back.
         pre_buffer_minutes: Free time kept before each existing appointment.
@@ -143,33 +164,34 @@ def compute_available_slots(
     step = max(duration_minutes, interval_minutes)
 
     for c in candidate_days:
-        sh, sm_, eh, em_ = c["window"]
-        day_open = build_business_instant(c["year"], c["month"], c["day"], sh, sm_, BUSINESS_TZ)
-        day_close = build_business_instant(c["year"], c["month"], c["day"], eh, em_, BUSINESS_TZ)
+        for sh, sm_, eh, em_ in c["windows"]:
+            # Each window starts its own grid of slots (a day may have a morning and an afternoon window).
+            day_open = build_business_instant(c["year"], c["month"], c["day"], sh, sm_, BUSINESS_TZ)
+            day_close = build_business_instant(c["year"], c["month"], c["day"], eh, em_, BUSINESS_TZ)
 
-        cursor = day_open
-        while cursor + timedelta(minutes=duration_minutes) <= day_close:
-            slot_start = cursor
-            slot_end = slot_start + timedelta(minutes=duration_minutes)
+            cursor = day_open
+            while cursor + timedelta(minutes=duration_minutes) <= day_close:
+                slot_start = cursor
+                slot_end = slot_start + timedelta(minutes=duration_minutes)
 
-            blocked = conflicts_with_busy(
-                slot_start, slot_end, busy_events, pre_buffer_minutes, post_buffer_minutes
-            )
-            lunch = (lunch_fn or is_lunch_break)(slot_start, slot_end)
-            enough_notice = (
-                slot_start >= earliest
-                if earliest is not None
-                else valid_advance(slot_start, processing_day_key)
-            )
-
-            if not blocked and not lunch and enough_notice:
-                result_slots.append(
-                    Slot(
-                        start_co=format_iso_with_offset(slot_start, BUSINESS_TZ),
-                        start_local=format_iso_with_offset(slot_start, user_tz),
-                    )
+                blocked = conflicts_with_busy(
+                    slot_start, slot_end, busy_events, pre_buffer_minutes, post_buffer_minutes
+                )
+                lunch = (lunch_fn or is_lunch_break)(slot_start, slot_end)
+                enough_notice = (
+                    slot_start >= earliest
+                    if earliest is not None
+                    else valid_advance(slot_start, processing_day_key)
                 )
 
-            cursor = cursor + timedelta(minutes=step)
+                if not blocked and not lunch and enough_notice:
+                    result_slots.append(
+                        Slot(
+                            start_co=format_iso_with_offset(slot_start, BUSINESS_TZ),
+                            start_local=format_iso_with_offset(slot_start, user_tz),
+                        )
+                    )
+
+                cursor = cursor + timedelta(minutes=step)
 
     return result_slots

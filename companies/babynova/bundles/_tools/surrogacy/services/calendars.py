@@ -178,7 +178,7 @@ class ConfiguredSlots:
 class FtHours:
     """Opening hours of the FT calendar: ``config/slots.yaml``."""
 
-    window = staticmethod(slot_calculator.get_day_window_hours)
+    window = staticmethod(slot_calculator.get_day_windows)
     is_lunch = staticmethod(slot_calculator.is_lunch_break)
     is_holiday = staticmethod(slot_calculator.is_holiday)
 

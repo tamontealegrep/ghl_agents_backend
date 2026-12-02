@@ -114,6 +114,20 @@ def test_ft_slots_use_ft_hours_and_calendar(ghl):
     assert _starts(body) == ["08:00"]  # 11:40-12:10 ends after closing, 13:00 is outside the window
 
 
+def test_a_day_with_a_morning_and_an_afternoon_window(ghl, monkeypatch):
+    """A day written as two windows offers the slots of both and none between them."""
+    monkeypatch.setattr(
+        calendars_service.FtHours, "window", staticmethod(lambda weekday, day: [(7, 0, 12, 0), (14, 0, 17, 0)])
+    )
+    monday = _day(1)
+    ghl["free"] = [_at(monday, 6, 40), _at(monday, 7), _at(monday, 11, 30), _at(monday, 11, 40), _at(monday, 12), _at(monday, 13, 30)]
+    ghl["free"] += [_at(monday, 14), _at(monday, 16, 30), _at(monday, 16, 40), _at(monday, 17)]
+
+    body = client.post("/api/v1/get-available-slots-ghl", json={"calendar_type": "FT"}).json()
+
+    assert _starts(body) == ["07:00", "11:30", "14:00", "16:30"]  # 11:40 and 16:40 end after their window closes
+
+
 def test_configured_calendar_default_hours(ghl):
     """A configured calendar uses the default hours of calendars.yaml."""
     thursday = _day(4)  # FT is closed on Thursdays; the default hours for new calendars are Monday to Friday
