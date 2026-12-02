@@ -284,7 +284,7 @@ tool_contracts:
       - "ARGUMENT RULE: birth_type (cesarea or natural) is only needed when the last birth was less than 18 months ago; otherwise it can be empty."
       - "ARGUMENT RULE: voice is true only in a voice call. With voice true the document and the EPS are not evaluated (document_type and eps_active_affiliation are ignored) and the best verdict is Pre-approved; with voice false or empty the full classification runs."
       - "ARGUMENT RULE: document_type is cedula_ciudadania, ppt or other. Only the first two are accepted. Ignored when voice is true."
-      - "RULES: age 18-38; allowed city; 1 to 4 children; last birth at least 18 months ago after a C-section or 12 months after a natural birth; at most 2 C-sections; preeclampsia rejects; abortions are only recorded; BMI 18.5-29.9; CC or PPT; active EPS affiliation; no drug use; time available for appointments."
+      - "RULES: age 19-37; allowed city; 1 to 3 children; last birth at least 18 months ago after a C-section or 12 months after a natural birth; at most 2 C-sections; preeclampsia rejects; abortions are only recorded; BMI 18.0-29.9; CC or PPT; active EPS affiliation; no drug use; time available for appointments."
       - "SOURCE OF TRUTH RULE: use result as the only verdict. Nationality is recorded but never rejects."
     inputs:
       - name: age

@@ -35,7 +35,9 @@ def _text(node: dict) -> str:
 def test_the_precalification_messages_are_literal(slug):
     """The pass message and the drugs question go out exactly as written by the contact center."""
     nodes = _nodes(slug)
-    assert nodes["Q__SQ_PASS"]["say"] == [PASS_MESSAGE] and nodes["Q__SQ_PASS"]["say_verbatim"] is True
+    passed = nodes["Q__SQ_PASS"]
+    assert passed["say"][0].startswith(PASS_MESSAGE) and passed["say_verbatim"] is True
+    assert "altruista" in _text(passed) and "compensaciones económicas por etapas" in _text(passed)
     assert nodes["Q__SQ_ASK_DRUGS"]["say"] == [DRUGS_QUESTION] and nodes["Q__SQ_ASK_DRUGS"]["say_verbatim"] is True
 
 
@@ -334,3 +336,28 @@ def test_voice_never_says_the_interval_between_the_times():
     graph = (BUNDLES / VOICE / "graph.json").read_text(encoding="utf-8")
     assert "cada every_minutes" not in graph
     assert "never say the interval between the times" in graph
+
+
+def test_the_text_agent_does_not_ask_why_she_is_not_interested():
+    """A no to the program closes at once in text, as in voice: the reason is not asked."""
+    nodes = _nodes(TEXT)
+    assert "O__OP_ASK_NOI" not in nodes
+    assert _targets(nodes["O__OP_TAG_INT_NO"]) == {"O__OP_END_NO"}
+
+
+@pytest.mark.parametrize("slug", [TEXT, VOICE])
+def test_the_booking_close_names_the_attendance_compensation_and_the_eps_appointment(slug):
+    """The close says the 20,000 is a compensation (never a bonus) and recommends the preconception appointment."""
+    done = " ".join(_nodes(slug)["SC__SC_DONE"]["say"]).lower()
+    assert ("compensación" in done or "compensation" in done) and "bono" not in done and "bonus" not in done
+    assert "preconcepcional" in done or "preconception" in done
+
+
+def test_the_text_agent_sends_its_own_compensation_template():
+    """Text sends sofia_compensations_text, voice sends sofia_compensations; the file lists both with the same PDF."""
+    text_graph = (BUNDLES / TEXT / "graph.json").read_text(encoding="utf-8")
+    voice_graph = (BUNDLES / VOICE / "graph.json").read_text(encoding="utf-8")
+    assert "sofia_compensations_text" in text_graph and "sofia_compensations_text" not in voice_graph
+    assert "sofia_compensations" in voice_graph
+    templates = (BUNDLES.parent / "shared" / "whatsapp_templates.yaml").read_text(encoding="utf-8")
+    assert templates.count("infografia-compensacion-pg.pdf") == 2

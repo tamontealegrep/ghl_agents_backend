@@ -5,7 +5,7 @@ No sabe nada de HTTP. Endpoint /surrogate-classification.
 
 Cambios respecto a la version 1:
   - Se elimina la regla de EPS.
-  - La edad fuera de 18-38 siempre devuelve 'Rejected (Age)' (en la v1 los
+  - La edad fuera de 19-37 siempre devuelve 'Rejected (Age)' (en la v1 los
     menores de 18 devolvian 'Rejected (Timing)').
   - Ultimo parto: depende del tipo de parto. Cesarea con menos de 18 meses o
     parto natural con menos de 12 meses -> 'Rejected (Timing)'.
@@ -43,12 +43,12 @@ ALLOWED_CITIES = {
     "SIBATE",
 }
 
-MIN_AGE = 18
-MAX_AGE = 38
+MIN_AGE = 19
+MAX_AGE = 37
 MIN_CHILDREN = 1
-MAX_CHILDREN = 4
+MAX_CHILDREN = 3
 MAX_C_SECTIONS = 2
-MIN_BMI = 18.5
+MIN_BMI = 18.0
 MAX_BMI = 29.9
 
 # Meses minimos entre el ultimo parto y hoy, segun el tipo de parto.
