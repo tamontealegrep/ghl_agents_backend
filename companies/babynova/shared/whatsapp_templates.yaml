@@ -40,6 +40,15 @@ templates:
 
       Estaremos atentos para ayudarte cuando tengas tu EPS activa. ¡Muchas gracias por tu comprensión! 🙏
 
+  - name: sofia_compensations_text
+    language: es
+    category: MARKETING
+    body: |-
+      A continuación, te compartimos el paso a paso del proceso de compensaciones 📋. Por favor, léelo detenidamente para que tengas claridad sobre el procedimiento y puedas seguir correctamente cada una de las indicaciones ✨.
+    header_document:
+      url: https://files.leadconnectorhq.com/file/6b102aaf6583b3e214cbcb4c/infografia-compensacion-pg.pdf
+      filename: Infografia compensación PG.pdf
+
   - name: sofia_compensations
     language: es
     category: MARKETING

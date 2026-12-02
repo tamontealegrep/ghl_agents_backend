@@ -949,7 +949,7 @@
         "eval": "code",
         "route": [
           {
-            "target": "O__OP_ASK_NOI",
+            "target": "O__OP_END_NO",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -958,7 +958,7 @@
         ],
         "fallback": [
           {
-            "target": "O__OP_ASK_NOI",
+            "target": "O__OP_END_NO",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -1185,41 +1185,6 @@
         "route": [
           {
             "target": "Q__SQ_START",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ],
-        "fallback": []
-      },
-      {
-        "node_id": "O__OP_ASK_NOI",
-        "node_type": "question",
-        "goal": [
-          "Accept the no with respect and ask, without arguing, what is behind it. She is free not to answer."
-        ],
-        "do": [],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [
-          "Understood, thank you for being honest with me. If you do not mind sharing it, what is behind your decision?"
-        ],
-        "say_verbatim": false,
-        "execute": null,
-        "store": [
-          "[o__no_interest_why] = [o__no_interest_why]"
-        ],
-        "capture": [
-          [
-            "o__no_interest_why",
-            "free_text"
-          ]
-        ],
-        "eval": "code",
-        "route": [
-          {
-            "target": "O__OP_END_NO",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -4877,13 +4842,13 @@
         "node_id": "Q__SQ_PASS",
         "node_type": "message",
         "goal": [
-          "She meets the initial criteria. Say it with warmth, exactly as written."
+          "She meets the initial criteria and the program has compensations. Say it with warmth, exactly as written, in this same message."
         ],
         "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "¡Muchas gracias por compartir tu información! De acuerdo con las respuestas que nos indicaste, cumples con los criterios de precalificación inicial para continuar con el proceso."
+          "¡Muchas gracias por compartir tu información! De acuerdo con las respuestas que nos indicaste, cumples con los criterios de precalificación inicial para continuar con el proceso. También queremos contarte que el programa de portadora gestante es de forma altruista, pero incluye acompañamiento médico, legal y asesoría antes, durante y después del embarazo, con compensaciones económicas por etapas, en virtud de todo lo que implica el embarazo y el posparto."
         ],
         "say_verbatim": true,
         "execute": null,
@@ -8067,13 +8032,13 @@
         "node_id": "SC__SC_DONE",
         "node_type": "message",
         "goal": [
-          "Confirm the scheduled appointment only after book_appointment returns success == true."
+          "Confirm the scheduled appointment only after book_appointment returns success == true. Include in this same message the attendance compensation and the EPS recommendation; always call the $20,000 a compensation, never a bonus."
         ],
         "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Perfect, your appointment is scheduled for [sc__day_label] at [sc__slot] (Colombia time). We will see you at <APPT_ADDRESS>."
+          "Perfect, your appointment is scheduled for [sc__day_label] at [sc__slot] (Colombia time). We will see you at <APPT_ADDRESS>. If you arrive 15 minutes early, for attending you will receive a compensation of $20,000 COP; the details will reach you on WhatsApp. We also recommend that you start requesting your preconception appointment through your EPS."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -9011,7 +8976,7 @@
           "qué edad debo tener"
         ],
         "say": [
-          "For this initial pre-qualification the required age range is between 18 and 38 years."
+          "For this initial pre-qualification the required age range is between 19 and 37 years."
         ],
         "say_verbatim": false,
         "resume_to": "[current_state]"
@@ -10428,7 +10393,7 @@
     "KB_NUDGE": "2",
     "DATA_LAW": "Política de Privacidad y Protección de Datos Personales de Novafem S.A.S, que se da en cumplimiento de lo dispuesto por el artículo 15 de la Constitución Política de 1991, así como por la Ley 1581 de 2012, el Decreto 1377 de 2013 y el Decreto 886 de 2014. Que puedes encontrar en https://www.babynovaclinic.com/wp-content/uploads/2026/05/PO-GJ-02-Politica-de-Privacidad-y-Uso-de-Datos-Novafem-V2-27052025.pdf",
     "CITIES": "Bogotá, Soacha, Zipaquirá, Chía, Mosquera, Funza, Cajicá, Madrid, La Calera, Cota, Facatativá y Sibaté",
-    "WA_INFO": "sofia_compensations",
+    "WA_INFO": "sofia_compensations_text",
     "WA_BOOKED": "sofia_booking"
   },
   "session_timeout_minutes": 10080,

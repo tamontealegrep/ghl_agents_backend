@@ -3009,7 +3009,7 @@
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "¡Muchas gracias por compartir tu información! De acuerdo con las respuestas que nos indicaste, cumples con los criterios de precalificación inicial para continuar con el proceso."
+          "¡Muchas gracias por compartir tu información! De acuerdo con las respuestas que nos indicaste, cumples con los criterios de precalificación inicial para continuar con el proceso. También queremos contarte que el programa de portadora gestante es de forma altruista, pero incluye acompañamiento médico, legal y asesoría antes, durante y después del embarazo, con compensaciones económicas por etapas, en virtud de todo lo que implica el embarazo y el posparto."
         ],
         "say_verbatim": true,
         "execute": null,
@@ -6402,12 +6402,14 @@
       {
         "node_id": "SC__SC_DONE",
         "node_type": "message",
-        "goal": [],
+        "goal": [
+          "Confirm the appointment, and in this same turn say the attendance compensation and the EPS recommendation; always call the twenty thousand pesos a compensation (compensación), never a bonus (bono)."
+        ],
         "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Perfecto, tu cita quedó agendada para el [sc__day_label] a las [sc__slot], hora de Colombia. Te esperamos en <APPT_ADDRESS>."
+          "Listo, tu cita quedó para el [sc__day_label] a las [sc__slot]. Te esperamos en <APPT_ADDRESS>; si llegas 15 minutos antes, recibes una compensación de veinte mil pesos. Y pide tu cita preconcepcional por tu EPS."
         ],
         "say_verbatim": false,
         "execute": null,

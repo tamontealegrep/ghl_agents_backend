@@ -50,14 +50,14 @@ def test_empty_payload_is_inconclusive():
     assert classify({}) == "Inconclusive"
 
 
-@pytest.mark.parametrize("age", ["17", "39", "45"])
-def test_age_outside_18_to_38_rejected(valid, age):
-    """An age outside 18 to 38 is rejected."""
+@pytest.mark.parametrize("age", ["18", "38", "45"])
+def test_age_outside_19_to_37_rejected(valid, age):
+    """An age outside 19 to 37 is rejected."""
     valid["age"] = age
     assert classify(valid) == "Rejected (Age)"
 
 
-@pytest.mark.parametrize("age", ["18", "38"])
+@pytest.mark.parametrize("age", ["19", "37"])
 def test_age_limits_are_accepted(valid, age):
     """The limit ages are accepted."""
     valid["age"] = age
@@ -70,7 +70,7 @@ def test_city_outside_the_list_is_rejected(valid):
     assert classify(valid) == "Rejected (City)"
 
 
-@pytest.mark.parametrize("children", ["0", "5"])
+@pytest.mark.parametrize("children", ["0", "4", "5"])
 def test_children_out_of_range_is_rejected(valid, children):
     """A number of children out of range is rejected."""
     valid["number_of_children"] = children
@@ -166,7 +166,7 @@ def test_preeclampsia_history_is_rejected(valid):
 # --- Resto de criterios ----------------------------------------------------
 
 
-@pytest.mark.parametrize("bmi", ["18.4", "30"])
+@pytest.mark.parametrize("bmi", ["17.9", "30"])
 def test_bmi_out_of_range_is_rejected(valid, bmi):
     """A BMI out of range is rejected."""
     valid["bmi"] = bmi
@@ -346,3 +346,17 @@ def test_voice_still_reports_the_missing_data(valid):
 def test_pre_approved_eligibility_fields():
     """Pre-approved is saved to GoHighLevel as 'pre-approved', with no rejection reason."""
     assert eligibility_fields("Pre-approved") == ("pre-approved", "none")
+
+
+@pytest.mark.parametrize("bmi", ["18.0", "29.9"])
+def test_bmi_limits_are_accepted(valid, bmi):
+    """The limit BMI values (18.0 and 29.9) are accepted."""
+    valid["bmi"] = bmi
+    assert classify(valid) == "Approved"
+
+
+@pytest.mark.parametrize("children", ["1", "3"])
+def test_children_limits_are_accepted(valid, children):
+    """One and three children are accepted."""
+    valid["number_of_children"] = children
+    assert classify(valid) == "Approved"

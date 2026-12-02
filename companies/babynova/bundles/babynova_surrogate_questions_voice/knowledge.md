@@ -31,14 +31,14 @@ The final selection criteria are determined in the full medical and psychologica
 
 The pre-qualification checks these basic criteria:
 
-- Age: between 18 and 38 years old.
+- Age: between 19 and 37 years old.
 - Residence: live in one of the enabled municipalities: Bogotá, Soacha, Zipaquirá, Chía, Mosquera, Funza, Cajicá, Madrid, La Calera, Cota, Facatativá and Sibaté.
-- Children: have between one and four children born alive.
+- Children: have between one and three children born alive.
 - Last birth: enough time must have passed since the last birth. After a C-section, at least 18 months. After a natural birth, at least 12 months.
 - C-sections: no more than two C-sections.
 - Abortions: having had an abortion does not exclude a candidate by itself. The information is recorded for the medical evaluation.
 - Preeclampsia: a history of preeclampsia excludes the candidate from the process.
-- Body mass index (BMI): within the accepted range, calculated from weight and height.
+- Body mass index (BMI): between 18.0 and 29.9, calculated from weight and height.
 - Psychoactive substances: the candidate must not use them.
 - Time: the candidate must have time available to attend the medical appointments.
 - Identity document: only the Cédula de Ciudadanía (CC) or the Permiso por Protección Temporal (PPT) are accepted.
@@ -59,7 +59,7 @@ The information shared in the conversation is confidential and is used only to m
 
 ## Contact and hours
 
-BabyNova attends Monday to Friday from 7:00 am to 4:00 pm and Saturdays from 8:00 to 11:00 am (Colombia time). The candidate can write to the clinic's WhatsApp 310 609 9979, to the email contacto@babynovaclinic.com or through the website babynovaclinic.com.
+Appointments are scheduled on Mondays, Tuesdays (morning and afternoon), Thursdays, Fridays and the first Saturday of each month, never on Wednesdays or Sundays, and never for the next day (Colombia time); when scheduling, the assistant only offers the dates and times that are available. The candidate can write to the clinic's WhatsApp 310 609 9979, to the email contacto@babynovaclinic.com or through the website babynovaclinic.com.
 
 ## Taking part is voluntary
 
