@@ -293,6 +293,14 @@ def test_ghl_min_notice_sets_search_start(world):
     assert abs((asked - datetime.now(UTC) - timedelta(days=3)).total_seconds()) < 60
 
 
+def test_no_min_notice_in_ghl_uses_the_company_rule(world):
+    """A GHL calendar with no minimum notice (empty or 0) leaves the search start to the company's own rule."""
+    world.calendar["allowBookingAfter"] = 0
+    world.client.post("/get-available-slots-ghl", json={"calendar_type": "FT"})
+    asked = world.calls["free"]["start"]
+    assert abs((asked - datetime.now(UTC) - timedelta(days=1)).total_seconds()) < 60  # the test company's rule: +1 day
+
+
 def test_date_range_over_ghl_limit_rejected(world):
     """A date range above GHL's limit is rejected."""
     world.env["XX_DATE_RANGE_DAYS_FT"] = "45"

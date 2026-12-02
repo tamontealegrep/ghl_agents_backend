@@ -63,7 +63,7 @@ def test_empty_variables_use_ghl_values():
         0,
         15,
     )
-    assert (schedule.min_notice_minutes, schedule.date_range_days) == (0, 14)
+    assert (schedule.min_notice_minutes, schedule.date_range_days) == (None, 14)  # no notice in GHL: the company's rule
     assert schedule.from_ghl == {
         "duration_minutes",
         "pre_buffer_minutes",
