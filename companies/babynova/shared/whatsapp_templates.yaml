@@ -23,8 +23,8 @@ templates:
       ✅ Apertura de historia clínica y firma de consentimiento informado.
       ✅ Valoración médica y revisión física. Ecografía transvaginal (puedes asistir durante tu periodo menstrual). Espacio para resolver tus inquietudes.
       Los procedimientos estarán sujetos al criterio médico.
-      🎁 ¡BONO DE $20.000!
-      Por llegar 15 minutos antes podrás reclamar tu bono, según las condiciones del beneficio.
+      🎁 ¡Compensación de $20.000! 
+      Por llegar 15 minutos antes podrás reclamar tu compensación
       📌 Recuerda traer: 🪪Documento de identidad. 💉 Carnet de vacunación (si lo tienes).
 
       ¡Te esperamos! Queremos que tengas una experiencia tranquila, segura y agradable con nosotros.
@@ -39,3 +39,8 @@ templates:
       Por el momento, no será posible confirmar tu cita, por lo que esta quedará cancelada.
 
       Estaremos atentos para ayudarte cuando tengas tu EPS activa. ¡Muchas gracias por tu comprensión! 🙏
+
+  - name: sofia_compensations
+    language: es
+    body: |-
+      De acuerdo con lo conversado durante la llamada, a continuación, te enviaremos el paso a paso del proceso de compensaciones 📋. Por favor, léelo detenidamente para que tengas claridad sobre el procedimiento y puedas seguir correctamente cada una de las indicaciones ✨.
