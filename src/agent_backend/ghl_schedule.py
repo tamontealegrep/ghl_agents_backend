@@ -125,7 +125,8 @@ def schedule_from_calendar(calendar: Mapping[str, Any], tool: CalendarSettings) 
         interval_minutes=tool.interval_minutes,
         pre_buffer_minutes=pick("pre_buffer_minutes"),
         post_buffer_minutes=pick("post_buffer_minutes"),
-        min_notice_minutes=pick("min_notice_minutes"),
+        # 0 (or empty) means no notice was configured: the company's own rule applies (None), not "book from now".
+        min_notice_minutes=pick("min_notice_minutes") or None,
         date_range_days=pick("date_range_days"),
         from_ghl=frozenset(taken),
     )
