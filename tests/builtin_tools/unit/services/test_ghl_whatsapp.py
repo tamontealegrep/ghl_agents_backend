@@ -356,10 +356,10 @@ def test_a_missing_or_broken_file_never_fails_the_send(ghl, tmp_path):
 
 def test_the_company_files_are_valid():
     """Both company files exist and every template in them has a name, a language and a text."""
-    from agent_backend.builtin_tools.services.whatsapp_templates import _bodies
+    from agent_backend.builtin_tools.services.whatsapp_templates import _load
 
-    assert _bodies(BABYNOVA_FILE)[("sofia_booking", "es")].count("{{") == 2
-    assert _bodies(FAMILY_AIMS_FILE) == {}
+    assert _load(BABYNOVA_FILE)[0][("sofia_booking", "es")].count("{{") == 2
+    assert _load(FAMILY_AIMS_FILE)[0] == {}
 
 
 def test_the_company_file_sits_in_its_shared_folder(tmp_path, monkeypatch):
@@ -410,3 +410,36 @@ def test_the_backend_of_each_company_reads_its_own_file(ghl, monkeypatch, compan
 
     assert response.status_code == 200 and response.json()["success"] is True
     assert expected in _sent(ghl)[1]["message"]
+
+
+def test_a_template_with_a_document_header_sends_the_document_and_its_category(ghl):
+    """sofia_compensations is approved with a PDF in its header: every send carries it, as a marketing template."""
+    asyncio.run(send_whatsapp_template_service("c", "sofia_compensations", "es", "loc1", templates_file=BABYNOVA_FILE))
+
+    whatsapp = _sent(ghl)[1]["whatsapp"]
+    assert whatsapp["template"] == {"name": "sofia_compensations", "lang": "es", "category": "MARKETING"}
+    assert whatsapp["placeholders"] == {
+        "header": [
+            {
+                "type": "document",
+                "document": {
+                    "link": "https://files.leadconnectorhq.com/file/6b102aaf6583b3e214cbcb4c/infografia-compensacion-pg.pdf",
+                    "filename": "Infografia compensación PG.pdf",
+                },
+            }
+        ],
+        "body": [],
+    }
+
+
+def test_a_template_without_a_document_header_keeps_an_empty_header(ghl):
+    """A template with no header file sends none, and an explicit category wins over the file's."""
+    asyncio.run(
+        send_whatsapp_template_service(
+            "c", "sofia_booking", "es", body_variables=["a", "b"], category="utility", templates_file=BABYNOVA_FILE
+        )
+    )
+
+    whatsapp = _sent(ghl)[1]["whatsapp"]
+    assert whatsapp["placeholders"]["header"] == []
+    assert whatsapp["template"]["category"] == "UTILITY"

@@ -16,7 +16,10 @@ class GhlSendWhatsappTemplate(BaseModel):
     header_variables: list[str] | str | None = Field(
         None, alias="headerVariables", description="Valores de las variables del encabezado, en orden (casi nunca hay)"
     )
-    category: str = Field("UTILITY", description="Categoría de la plantilla: UTILITY, MARKETING o AUTHENTICATION")
+    category: str | None = Field(
+        None,
+        description="Categoría de la plantilla: UTILITY, MARKETING o AUTHENTICATION; si falta se usa la del archivo de plantillas de la compañía, o UTILITY",
+    )
     from_number_id: str | None = Field(
         None, alias="fromNumberId", description="ID del número de WhatsApp remitente; si falta, el predeterminado"
     )

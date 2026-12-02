@@ -7055,7 +7055,7 @@
         {
           "name": "category",
           "required": false,
-          "description": "Categoría de la plantilla: UTILITY (por defecto), MARKETING o AUTHENTICATION.",
+          "description": "Categoría de la plantilla: UTILITY, MARKETING o AUTHENTICATION. Si falta, el backend usa la registrada para esa plantilla (sofia_compensations es MARKETING y lleva su PDF en el encabezado), o UTILITY.",
           "type_expr": "str",
           "examples": []
         },
