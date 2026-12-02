@@ -130,8 +130,8 @@ def test_a_day_with_a_morning_and_an_afternoon_window(ghl, monkeypatch):
 
 def test_configured_calendar_default_hours(ghl):
     """A configured calendar uses the default hours of calendars.yaml."""
-    thursday = _day(4)  # FT is closed on Thursdays; the default hours for new calendars are Monday to Friday
-    ghl["free"] = [_at(thursday, 9), _at(thursday, 12, 10)]
+    wednesday = _day(3)  # FT is closed on Wednesdays; the default hours for new calendars are Monday to Friday
+    ghl["free"] = [_at(wednesday, 9), _at(wednesday, 12, 10)]
 
     body = client.post("/api/v1/get-available-slots-ghl", json={"calendar_type": "control"}).json()
 

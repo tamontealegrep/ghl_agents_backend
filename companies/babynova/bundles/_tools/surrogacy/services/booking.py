@@ -31,7 +31,7 @@ def is_valid_business_hour(weekday: int, hour: int, minute: int) -> bool:
     """Validate Colombia business hours.
 
     Weekday uses project convention (0=Sunday ... 6=Saturday, see utils/timezones.py).
-    Sunday closed; Mon-Fri 07:00-18:00; Saturday 08:00-13:00.
+    Sunday closed; Mon-Fri 07:00-18:00; Saturday 07:00-13:00.
     """
     if weekday == 0:  # Sunday
         return False
@@ -42,7 +42,7 @@ def is_valid_business_hour(weekday: int, hour: int, minute: int) -> bool:
             return False
         return True
     if weekday == 6:  # Saturday
-        if hour < 8:
+        if hour < 7:
             return False
         if hour > 13 or (hour == 13 and minute > 0):
             return False

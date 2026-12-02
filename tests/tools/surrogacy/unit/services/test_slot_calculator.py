@@ -25,19 +25,24 @@ def test_window_monday():
     assert get_day_window_hours(1, 10) == (7, 0, 12, 0)
 
 
-def test_window_wednesday():
-    """Wednesday's window is 07:00 to 13:00."""
-    assert get_day_window_hours(3, 10) == (7, 0, 13, 0)
+def test_window_tuesday_has_a_morning_and_an_afternoon():
+    """Tuesday is open 07:00 to 12:00 and 14:00 to 17:00 (last appointments 11:40 and 16:40)."""
+    assert get_day_windows(2, 10) == [(7, 0, 12, 0), (14, 0, 17, 0)]
+
+
+def test_window_thursday():
+    """Thursday's window is 07:00 to 12:00."""
+    assert get_day_window_hours(4, 10) == (7, 0, 12, 0)
 
 
 def test_window_friday():
-    """Friday's window is 14:00 to 17:00."""
-    assert get_day_window_hours(5, 10) == (14, 0, 17, 0)
+    """Friday's window is 13:00 to 18:00: with 20-minute slots the last appointment is at 17:40."""
+    assert get_day_window_hours(5, 10) == (13, 0, 18, 0)
 
 
 def test_window_first_saturday():
-    """The first Saturday of the month is open 08:00 to 12:00."""
-    assert get_day_window_hours(6, 7) == (8, 0, 12, 0)
+    """The first Saturday of the month is open 07:00 to 12:00."""
+    assert get_day_window_hours(6, 7) == (7, 0, 12, 0)
 
 
 def test_window_later_saturday_closed():
@@ -45,9 +50,9 @@ def test_window_later_saturday_closed():
     assert get_day_window_hours(6, 8) is None
 
 
-@pytest.mark.parametrize("weekday", [0, 2, 4])
+@pytest.mark.parametrize("weekday", [0, 3])
 def test_window_other_days_closed(weekday):
-    """The other days are closed."""
+    """Sunday and Wednesday are closed."""
     assert get_day_window_hours(weekday, 15) is None
 
 
@@ -125,7 +130,7 @@ def test_candidate_days_business_only():
     start = build_business_instant(2026, 8, 24, 0, 0, BOGOTA)  # Lunes
     end = build_business_instant(2026, 8, 30, 23, 59, BOGOTA)  # Domingo
     days = get_candidate_days_list(start, end)
-    assert [d["day"] for d in days] == [24, 26, 28]  # Lunes, Miercoles, Viernes
+    assert [d["day"] for d in days] == [24, 25, 27, 28]  # Lunes, Martes, Jueves, Viernes
 
 
 def test_candidate_days_exclude_holiday():
@@ -141,7 +146,7 @@ def test_candidate_days_first_saturday():
     start = build_business_instant(2026, 8, 1, 0, 0, BOGOTA)  # Sabado, dia 1
     end = build_business_instant(2026, 8, 1, 23, 59, BOGOTA)
     days = get_candidate_days_list(start, end)
-    assert days == [{"year": 2026, "month": 8, "day": 1, "window": (8, 0, 12, 0), "windows": [(8, 0, 12, 0)]}]
+    assert days == [{"year": 2026, "month": 8, "day": 1, "window": (7, 0, 12, 0), "windows": [(7, 0, 12, 0)]}]
 
 
 # ---------------------------------------------------------------------------

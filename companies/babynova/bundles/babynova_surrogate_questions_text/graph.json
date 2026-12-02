@@ -10417,7 +10417,7 @@
   "constants": {
     "AGENT": "Sofia",
     "COMPANY": "BabyNova",
-    "APPT_MIN": "10",
+    "APPT_MIN": "20",
     "APPT_ADDRESS": "Cra. 16 #88-81, Localidad de Chapinero. Edificio 9016, consultorios 606-607 (cerca de la estación de TransMilenio Virrey)",
     "PREQUAL_MIN": "5",
     "MAX_TRY": "3",

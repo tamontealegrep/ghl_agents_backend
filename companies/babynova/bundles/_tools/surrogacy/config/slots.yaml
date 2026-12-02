@@ -19,12 +19,16 @@ holidays:
   - "2026-12-25"
 
 windows:
-  1: [7, 0, 12, 0] # Lunes
-  3: [7, 0, 13, 0] # Miércoles
-  5: [14, 0, 17, 0] # Viernes
+  # Appointments are 20 minutes; the last start of a window is its end minus 20 minutes.
+  1: [7, 0, 12, 0] # Lunes: ultima cita 11:40
+  2: # Martes: ultimas citas 11:40 y 16:40
+    - [7, 0, 12, 0]
+    - [14, 0, 17, 0]
+  4: [7, 0, 12, 0] # Jueves: ultima cita 11:40
+  5: [13, 0, 18, 0] # Viernes: ultima cita 17:40 (miercoles y domingo sin atencion)
   6:
-    weeks: [1] # Primero del mes. Puedes usar [1, 2, 3, 4, 5]
-    window: [8, 0, 12, 0]
+    weeks: [1] # Primer sabado del mes
+    window: [7, 0, 12, 0] # ultima cita 11:40
 
 lunch_break:
   start_hour: 13

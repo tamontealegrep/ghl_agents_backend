@@ -57,7 +57,7 @@ def test_bad_hours_raise():
 
 def test_configured_booking_matches_ft():
     """Configured booking hours match the FT rules for every minute of the week."""
-    hours = {d: [7, 0, 18, 0] for d in (1, 2, 3, 4, 5)} | {6: [8, 0, 13, 0]}
+    hours = {d: [7, 0, 18, 0] for d in (1, 2, 3, 4, 5)} | {6: [7, 0, 13, 0]}
     configured = ConfiguredBooking("X", {"hours": hours})
     for weekday in range(7):
         for hour in range(24):

@@ -83,7 +83,7 @@ def test_saturday_valid_at_edges():
 
 def test_saturday_invalid_outside_edges():
     """Saturday times before opening or after closing are invalid."""
-    assert is_valid_business_hour(6, 7, 59) is False
+    assert is_valid_business_hour(6, 6, 59) is False
     assert is_valid_business_hour(6, 13, 1) is False
 
 
