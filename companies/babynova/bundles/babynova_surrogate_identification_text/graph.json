@@ -1155,7 +1155,7 @@
         "node_id": "I__ID_DEC_EPS",
         "node_type": "decision",
         "goal": [
-          "The EPS decides: yes confirms the appointment, no cancels it, unknown (the lookup could not be done) leaves the appointment as it is for the team to review."
+          "The EPS decides: yes confirms the appointment; no, or unknown (the lookup could not be done), rejects her and cancels the appointment."
         ],
         "do": [],
         "trigger": [],
@@ -1184,7 +1184,7 @@
         ],
         "fallback": [
           {
-            "target": "I__ID_BYE_REVIEW",
+            "target": "I__ID_SET_REASON_EPS",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -1878,7 +1878,7 @@
         "node_id": "I__ID_MSG_EPS_CANCELLED",
         "node_type": "message",
         "goal": [
-          "Her EPS is not active: say that it is not possible to continue with the process because she does not appear in the system with an active EPS, remind her that having an active EPS (contributory or subsidized) is mandatory to continue, and that her appointment is cancelled. Do not repeat any data returned by the lookup."
+          "Her EPS is not active (or could not be verified): say that it is not possible to continue with the process because she does not appear in the system with an active EPS, remind her that having an active EPS (contributory or subsidized) is mandatory to continue, and that her appointment is cancelled. Do not repeat any data returned by the lookup."
         ],
         "do": [],
         "trigger": [],
@@ -1913,34 +1913,6 @@
         "disabled_in": [],
         "say": [
           "We cannot continue with the process because you do not appear in the system with an active EPS, and having an active EPS (contributory or subsidized) is mandatory to continue. The team will review your appointment."
-        ],
-        "say_verbatim": false,
-        "execute": null,
-        "store": [],
-        "capture": [],
-        "eval": "code",
-        "route": [
-          {
-            "target": "I__ID_END",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ],
-        "fallback": []
-      },
-      {
-        "node_id": "I__ID_BYE_REVIEW",
-        "node_type": "message",
-        "goal": [
-          "Close politely when the affiliation could not be verified (a technical failure or an unclear result): this is not a rejection, nothing is promised and the appointment already scheduled stays as it is."
-        ],
-        "do": [],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [
-          "Thank you for the information you shared. Your appointment stays as scheduled, and the team will go over your information there. Have a great day!"
         ],
         "say_verbatim": false,
         "execute": null,

@@ -81,7 +81,8 @@ def test_the_eps_lookup_is_saved_and_decides(nodes):
         assert f"name = '{field}'" in _do(nodes[node_id])
     decision = nodes["I__ID_DEC_EPS"]
     assert "I__ID_SYNC_ELIGIBILITY_OK" in _targets(decision) and "I__ID_SET_REASON_EPS" in _targets(decision)
-    assert decision["fallback"][0]["target"] == "I__ID_BYE_REVIEW"  # unknown: the appointment stays for the team
+    assert decision["fallback"][0]["target"] == "I__ID_SET_REASON_EPS"  # unknown counts as no: she is rejected
+    assert "I__ID_BYE_REVIEW" not in nodes
 
 
 def test_an_active_eps_swaps_the_preapproved_tag_for_the_approved_one_and_confirms_the_appointment(nodes):
