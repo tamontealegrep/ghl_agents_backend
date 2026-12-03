@@ -3279,6 +3279,170 @@
         ]
       },
       {
+        "node_id": "Q__SQ_APPLY_CORRECTION",
+        "node_type": "registration",
+        "goal": [],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [
+          "[q__fixed_field] = NULL",
+          "[q__rechecking] = true",
+          "[q__classification_result] = NULL",
+          "If the latest message corrects the age, set [q__surrogate_age] to the corrected age as a number and [q__fixed_field] to 'age'.",
+          "If the latest message corrects the nationality, set [q__nationality] to the corrected nationality as an ISO 3166-1 alpha-3 code and [q__fixed_field] to 'nationality'.",
+          "If the latest message corrects the city or municipality of residence, set [q__city_raw] and [q__city_residence] to the corrected place as said and [q__fixed_field] to 'city'.",
+          "If the latest message corrects the number of children, set [q__children_count] to the corrected number and [q__fixed_field] to 'children'.",
+          "If the latest message corrects the date of the last birth, set [q__last_birth_date], [q__birth_window] and [q__birth_type] to null and [q__fixed_field] to 'birth'.",
+          "If the latest message corrects the type of the last birth, set [q__birth_type] to 'csection' or 'natural' and [q__fixed_field] to 'birth_type'.",
+          "If the latest message corrects the number of c-sections, set [q__csections_count] to the corrected number and [q__fixed_field] to 'csections'.",
+          "If the latest message corrects whether she has had abortions, set [q__abortos] to 'yes' or 'no' and [q__fixed_field] to 'abortions'.",
+          "If the latest message corrects whether she has had preeclampsia, set [q__pree] to 'yes' or 'no' and [q__fixed_field] to 'preeclampsia'.",
+          "If the latest message corrects the weight, set [q__weight] to the corrected weight in kilograms as a number, [q__imc] to null and [q__fixed_field] to 'weight'.",
+          "If the latest message corrects the height, set [q__height] to the corrected height in centimeters as a number, [q__imc] to null and [q__fixed_field] to 'height'.",
+          "If the latest message corrects whether she uses psychoactive substances, set [q__uses_drugs] to 'yes' or 'no' and [q__fixed_field] to 'drugs'.",
+          "If the latest message corrects whether she has time for the medical appointments, set [q__availability] to 'yes' or 'no' and [q__fixed_field] to 'availability'."
+        ],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "Q__SQ_DEC_CORRECTION",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "Q__SQ_DEC_CORRECTION",
+        "node_type": "decision",
+        "goal": [],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "Q__SQ_SYNC_AGE",
+            "condition_text": "IF [q__fixed_field] == 'age' -> GO_TO: Q__SQ_SYNC_AGE",
+            "is_mechanical": true,
+            "python_expression": "q__fixed_field == 'age'",
+            "reason": null
+          },
+          {
+            "target": "Q__SQ_SYNC_NATIONALITY",
+            "condition_text": "IF [q__fixed_field] == 'nationality' -> GO_TO: Q__SQ_SYNC_NATIONALITY",
+            "is_mechanical": true,
+            "python_expression": "q__fixed_field == 'nationality'",
+            "reason": null
+          },
+          {
+            "target": "Q__SQ_NORM_CITY",
+            "condition_text": "IF [q__fixed_field] == 'city' -> GO_TO: Q__SQ_NORM_CITY",
+            "is_mechanical": true,
+            "python_expression": "q__fixed_field == 'city'",
+            "reason": null
+          },
+          {
+            "target": "Q__SQ_SYNC_CHILDREN",
+            "condition_text": "IF [q__fixed_field] == 'children' -> GO_TO: Q__SQ_SYNC_CHILDREN",
+            "is_mechanical": true,
+            "python_expression": "q__fixed_field == 'children'",
+            "reason": null
+          },
+          {
+            "target": "Q__SQ_ASK_LB",
+            "condition_text": "IF [q__fixed_field] == 'birth' -> GO_TO: Q__SQ_ASK_LB",
+            "is_mechanical": true,
+            "python_expression": "q__fixed_field == 'birth'",
+            "reason": null
+          },
+          {
+            "target": "Q__SQ_SYNC_BTYPE",
+            "condition_text": "IF [q__fixed_field] == 'birth_type' -> GO_TO: Q__SQ_SYNC_BTYPE",
+            "is_mechanical": true,
+            "python_expression": "q__fixed_field == 'birth_type'",
+            "reason": null
+          },
+          {
+            "target": "Q__SQ_SYNC_CSECTIONS",
+            "condition_text": "IF [q__fixed_field] == 'csections' -> GO_TO: Q__SQ_SYNC_CSECTIONS",
+            "is_mechanical": true,
+            "python_expression": "q__fixed_field == 'csections'",
+            "reason": null
+          },
+          {
+            "target": "Q__SQ_SYNC_ABORTIONS",
+            "condition_text": "IF [q__fixed_field] == 'abortions' -> GO_TO: Q__SQ_SYNC_ABORTIONS",
+            "is_mechanical": true,
+            "python_expression": "q__fixed_field == 'abortions'",
+            "reason": null
+          },
+          {
+            "target": "Q__SQ_SYNC_PREE",
+            "condition_text": "IF [q__fixed_field] == 'preeclampsia' -> GO_TO: Q__SQ_SYNC_PREE",
+            "is_mechanical": true,
+            "python_expression": "q__fixed_field == 'preeclampsia'",
+            "reason": null
+          },
+          {
+            "target": "Q__SQ_SYNC_WEIGHT",
+            "condition_text": "IF [q__fixed_field] == 'weight' -> GO_TO: Q__SQ_SYNC_WEIGHT",
+            "is_mechanical": true,
+            "python_expression": "q__fixed_field == 'weight'",
+            "reason": null
+          },
+          {
+            "target": "Q__SQ_ASK_WEIGHT",
+            "condition_text": "IF [q__fixed_field] == 'height' AND [q__weight] IS NULL -> GO_TO: Q__SQ_ASK_WEIGHT",
+            "is_mechanical": true,
+            "python_expression": "q__fixed_field == 'height' and q__weight is None",
+            "reason": null
+          },
+          {
+            "target": "Q__SQ_SYNC_HEIGHT",
+            "condition_text": "IF [q__fixed_field] == 'height' -> GO_TO: Q__SQ_SYNC_HEIGHT",
+            "is_mechanical": true,
+            "python_expression": "q__fixed_field == 'height'",
+            "reason": null
+          },
+          {
+            "target": "Q__SQ_SYNC_DRUGS",
+            "condition_text": "IF [q__fixed_field] == 'drugs' -> GO_TO: Q__SQ_SYNC_DRUGS",
+            "is_mechanical": true,
+            "python_expression": "q__fixed_field == 'drugs'",
+            "reason": null
+          },
+          {
+            "target": "Q__SQ_SYNC_AVAIL",
+            "condition_text": "IF [q__fixed_field] == 'availability' -> GO_TO: Q__SQ_SYNC_AVAIL",
+            "is_mechanical": true,
+            "python_expression": "q__fixed_field == 'availability'",
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "Q__SQ_RUN_CLASSIFICATION",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
         "node_id": "Q__SQ_BYE_NOFIT",
         "node_type": "message",
         "goal": [],
@@ -3355,6 +3519,13 @@
         "capture": [],
         "eval": "code",
         "route": [
+          {
+            "target": "Q__SQ_RUN_CLASSIFICATION",
+            "condition_text": "IF [q__rechecking] == TRUE -> GO_TO: Q__SQ_RUN_CLASSIFICATION",
+            "is_mechanical": true,
+            "python_expression": "q__rechecking == True",
+            "reason": null
+          },
           {
             "target": "Q__SQ_ASK_CITY",
             "condition_text": null,
@@ -6867,6 +7038,144 @@
             "is_mechanical": false,
             "python_expression": null,
             "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "HNDLR_CORRECTION",
+        "node_type": "message",
+        "goal": [],
+        "do": [],
+        "trigger": [
+          "perdón, en realidad",
+          "me equivoqué",
+          "corrijo",
+          "quiero corregir un dato",
+          "antes dije",
+          "mejor dicho",
+          "te dije mal",
+          "the contact corrects an answer she gave earlier (age, nationality, city, children, last birth, C-sections, abortions, preeclampsia, weight, height, drugs, availability); never a new answer to the question just asked"
+        ],
+        "disabled_in": [],
+        "say": [
+          "Claro, lo corrijo."
+        ],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "Q__SQ_APPLY_CORRECTION",
+            "condition_text": "IF [q__surrogate_age] IS NOT NULL -> GO_TO: Q__SQ_APPLY_CORRECTION",
+            "is_mechanical": true,
+            "python_expression": "q__surrogate_age is not None",
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "[current_state]",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "HNDLR_EMERGENCY",
+        "node_type": "message",
+        "goal": [],
+        "do": [],
+        "trigger": [
+          "emergencia",
+          "urgencias",
+          "auxilio",
+          "me siento muy mal",
+          "the contact describes a medical emergency or says she needs urgent help right now"
+        ],
+        "disabled_in": [],
+        "say": [
+          "Si es una emergencia, acude de inmediato a un servicio de urgencias o llama a tu línea de emergencias. Voy a terminar esta llamada por tu seguridad."
+        ],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "CALL_END",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "HNDLR_LEGAL_ADVICE",
+        "node_type": "message",
+        "goal": [],
+        "do": [],
+        "trigger": [
+          "asesoría legal",
+          "consejo legal",
+          "redacta un contrato",
+          "cláusulas legales",
+          "garantía legal"
+        ],
+        "disabled_in": [],
+        "say": [
+          "En esta llamada no damos asesoría legal detallada. Si avanzas, el equipo indicado revisará contigo los aspectos legales."
+        ],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "[current_state]",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "HNDLR_PAYMENTS_DATA",
+        "node_type": "message",
+        "goal": [],
+        "do": [],
+        "trigger": [
+          "número de cuenta",
+          "transferencia bancaria",
+          "datos bancarios",
+          "the contact offers or asks for bank details or a payment to be made in this call (never a question about the compensation or the program)"
+        ],
+        "disabled_in": [],
+        "say": [
+          "En esta llamada no manejamos pagos ni pedimos datos bancarios. Podemos seguir con la precalificación."
+        ],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "[current_state]",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
           }
         ],
         "fallback": []
