@@ -84,39 +84,7 @@ def test_voice_gate_asks_the_authorization_when_it_was_skipped():
     assert "O__OP_CONSENT_GATE" in _targets(nodes["O__OP_DEC_TALK"])
 
 
-def test_identification_asks_the_authorization_before_the_document():
-    """The identification agent asks for the data authorization before it asks for the document type."""
-    nodes = _nodes(IDENT)
-    assert "O__OP_ASK_CONSENT" in _targets(nodes["O__OP_GET_CRM"])
-    assert "I__ID_START" in {t for t in _targets(nodes["O__OP_TO_ID"])}
-    assert "O__OP_TO_ID" in _targets(nodes["O__OP_DEC_CONSENT"])
-
-
-def test_identification_sends_templates_instead_of_text():
-    """EPS active: confirmation line, then the template. EPS not active: find, cancel, remove the tags, then the template."""
-    nodes = _nodes(IDENT)
-    assert nodes["I__ID_SEND_OK"]["execute"] == "send_whatsapp_template"
-    assert nodes["I__ID_SEND_NO"]["execute"] == "send_whatsapp_template"
-    assert "template_name = <WA_ACCEPT>, language = 'es'" in nodes["I__ID_SEND_OK"]["do"]
-    assert "template_name = <WA_REJECT>, language = 'es'" in nodes["I__ID_SEND_NO"]["do"]
-    assert "I__ID_SEND_OK" in _targets(nodes["I__ID_BYE_OK"])
-    chain = ["I__ID_FIND_APPT", "I__ID_PICK_APPT", "I__ID_DEC_APPT", "I__ID_CANCEL_APPT", "I__ID_TAG_CITA_RM", "I__ID_SEND_NO"]
-    assert nodes["I__ID_FIND_APPT"]["execute"] == "find_appointment"
-    assert nodes["I__ID_CANCEL_APPT"]["execute"] == "cancel_appointment"
-    for before, after in zip(chain, chain[1:], strict=False):
-        assert after in _targets(nodes[before]), (before, after)
-
-
-def test_the_appointment_is_cancelled_only_for_an_eps_rejection():
-    """A rejection by document type does not cancel anything, and a failed cancel never says it was cancelled."""
-    nodes = _nodes(IDENT)
-    assert "I__ID_FIND_APPT" in _targets(nodes["I__ID_DEC_EPS"])
-    assert "I__ID_BYE_NOFIT" in nodes["I__ID_DEC_EPS"]["fallback"][0]["target"]
-    assert nodes["I__ID_CANCEL_APPT"]["fallback"][0]["target"] == "I__ID_BYE_NOFIT"
-    assert "I__ID_SEND_NO" not in _targets(nodes["I__ID_CANCEL_APPT"])
-
-
-@pytest.mark.parametrize("slug", [TEXT, VOICE, IDENT])
+@pytest.mark.parametrize("slug", [TEXT, VOICE])
 def test_the_address_is_the_one_of_the_contact_center(slug):
     """Every agent uses the address of the document: building 9016, offices 606-607."""
     assets = (BUNDLES / slug / "graph.json").read_text(encoding="utf-8").lower()
@@ -200,8 +168,6 @@ def test_the_booking_template_node_spells_out_its_arguments(slug, node_id, date_
 @pytest.mark.parametrize(("slug", "node_id"), [
     (TEXT, "Q__SQ_SEND_INFO"),
     (VOICE, "Q__SQ_SEND_PROP_TEMPLATE"),
-    (IDENT, "I__ID_SEND_OK"),
-    (IDENT, "I__ID_SEND_NO"),
 ])
 def test_templates_without_variables_say_so(slug, node_id):
     """The nodes that send a template with no variables say that no body_variables are sent."""
@@ -382,6 +348,20 @@ def test_the_tags_carry_the_sofia_prefix(slug):
     import re
 
     graph = (BUNDLES / slug / "graph.json").read_text(encoding="utf-8")
-    old = ["'gestante interesada'", "'paciente activa'", "'cita confirmada'", "'pendiente agenda'", "'preaprobada voz'"]
+    old = ["'gestante interesada'", "'paciente activa'", "'cita confirmada'", "'cita agendada'", "'pendiente agenda'", "'preaprobada voz'"]
     assert not [tag for tag in old if tag in graph]
-    assert re.search(r"sofia - cita confirmada", graph) and re.search(r"sofia - pendiente agenda", graph)
+    assert re.search(r"sofia - (cita agendada|cita confirmada)", graph) and re.search(r"sofia - pendiente agenda", graph)
+
+
+def test_voice_only_schedules_the_appointment_it_does_not_confirm_it():
+    """Voice adds 'sofia - cita agendada': the appointment is confirmed later, when identification verifies the EPS."""
+    node = _nodes(VOICE)["SC__SC_TAG_SET"]
+    assert node["execute"] == "add_tags" and "tags = ['sofia - cita agendada']" in " ".join(node["do"])
+    assert "cita confirmada" not in (BUNDLES / VOICE / "graph.json").read_text(encoding="utf-8")
+
+
+def test_text_confirms_the_appointment_at_once_because_the_eps_was_already_verified():
+    """Text asks for the document and checks the EPS before booking, so it adds 'sofia - cita confirmada' directly."""
+    node = _nodes(TEXT)["SC__SC_TAG_SET"]
+    assert node["execute"] == "add_tags" and "tags = ['sofia - cita confirmada']" in " ".join(node["do"])
+    assert "cita agendada" not in (BUNDLES / TEXT / "graph.json").read_text(encoding="utf-8")

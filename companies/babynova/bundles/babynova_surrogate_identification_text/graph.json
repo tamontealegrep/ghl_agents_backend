@@ -93,267 +93,13 @@
         "say_verbatim": false,
         "execute": null,
         "store": [
-          "[user_timezone] = 'America/Bogota'",
-          "[o__consent_try] = 0"
+          "[user_timezone] = 'America/Bogota'"
         ],
-        "capture": [],
-        "eval": "code",
-        "route": [
-          {
-            "target": "O__OP_HAS_NAME",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ],
-        "fallback": []
-      },
-      {
-        "node_id": "O__OP_HAS_NAME",
-        "node_type": "decision",
-        "goal": [
-          "Check if the contact's name exists in the CRM."
-        ],
-        "do": [],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [],
-        "say_verbatim": false,
-        "execute": null,
-        "store": [],
-        "capture": [],
-        "eval": "llm",
-        "route": [
-          {
-            "target": "O__OP_GREET_NAME",
-            "condition_text": "IF {{contact.first_name}} IS NOT NULL AND {{contact.first_name}} != '{{contact.first_name}}' -> GO_TO: O__OP_GREET_NAME",
-            "is_mechanical": false,
-            "python_expression": null,
-            "reason": "disallowed syntax: Set"
-          }
-        ],
-        "fallback": [
-          {
-            "target": "O__OP_GREET",
-            "condition_text": null,
-            "is_mechanical": false,
-            "python_expression": null,
-            "reason": "eval='llm' forces an LLM-evaluated edge"
-          }
-        ]
-      },
-      {
-        "node_id": "O__OP_GREET_NAME",
-        "node_type": "message",
-        "goal": [
-          "Greet the candidate by her first name ({{contact.first_name}}), introduce yourself as the virtual assistant of <COMPANY> and remind her that an appointment at <COMPANY> was just scheduled for her by phone, within the Portadoras de Vida program. Say that to complete the registration you only need to confirm her identity document."
-        ],
-        "do": [],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [
-          "Hi {{contact.first_name}}, I am <AGENT>, a virtual assistant of <COMPANY>. I am writing to you because we have just scheduled your appointment at <COMPANY> by phone, within the Portadoras de Vida program. To complete your registration I only need to confirm your identity document."
-        ],
-        "say_verbatim": false,
-        "execute": null,
-        "store": [],
-        "capture": [],
-        "eval": "code",
-        "route": [
-          {
-            "target": "O__OP_GET_CRM",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ],
-        "fallback": []
-      },
-      {
-        "node_id": "O__OP_GREET",
-        "node_type": "message",
-        "goal": [
-          "Greet the candidate, introduce yourself as the virtual assistant of <COMPANY> and remind her that an appointment at <COMPANY> was just scheduled for her by phone, within the Portadoras de Vida program. Say that to complete the registration you only need to confirm her identity document."
-        ],
-        "do": [],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [
-          "Hi, I am <AGENT>, a virtual assistant of <COMPANY>. I am writing to you because we have just scheduled your appointment at <COMPANY> by phone, within the Portadoras de Vida program. To complete your registration I only need to confirm your identity document."
-        ],
-        "say_verbatim": false,
-        "execute": null,
-        "store": [],
-        "capture": [],
-        "eval": "code",
-        "route": [
-          {
-            "target": "O__OP_GET_CRM",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ],
-        "fallback": []
-      },
-      {
-        "node_id": "O__OP_GET_CRM",
-        "node_type": "action",
-        "goal": [
-          "Read what the contact already has in the CRM so nothing she already answered is asked again. Silent: say nothing about it."
-        ],
-        "do": [
-          "TOOL CALL: call get_contact.",
-          "contact_id = [contact.contact_id]",
-          "location_id = [contact.location_id]"
-        ],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [],
-        "say_verbatim": false,
-        "execute": "get_contact",
-        "store": [],
-        "capture": [
-          [
-            "custom_fields",
-            "str"
-          ]
-        ],
-        "eval": "code",
-        "route": [
-          {
-            "target": "O__OP_ASK_CONSENT",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ],
-        "fallback": [
-          {
-            "target": "O__OP_ASK_CONSENT",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ]
-      },
-      {
-        "node_id": "O__OP_ASK_CONSENT",
-        "node_type": "question",
-        "goal": [
-          "Present the personal data processing policy and obtain authorization before asking for the identity document.",
-          "Mention the policy reference and its link exactly as written in <DATA_LAW>; never shorten or rewrite the link.",
-          "She decides, and not authorizing is a valid answer."
-        ],
-        "do": [],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [
-          "Before we start, I want to be transparent about your data. By continuing this conversation you accept our <DATA_LAW>. Do you authorize us to continue?"
-        ],
-        "say_verbatim": false,
-        "execute": null,
-        "store": [
-          "[o__consent] = [o__consent]"
-        ],
-        "capture": [
-          [
-            "o__consent",
-            "Literal[yes, no]"
-          ]
-        ],
-        "eval": "code",
-        "route": [
-          {
-            "target": "O__OP_DEC_CONSENT",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ],
-        "fallback": []
-      },
-      {
-        "node_id": "O__OP_DEC_CONSENT",
-        "node_type": "decision",
-        "goal": [],
-        "do": [
-          "[o__consent_try] = [o__consent_try] + 1"
-        ],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [],
-        "say_verbatim": false,
-        "execute": null,
-        "store": [],
         "capture": [],
         "eval": "code",
         "route": [
           {
             "target": "O__OP_TO_ID",
-            "condition_text": "IF [o__consent] == 'yes' -> GO_TO: O__OP_TO_ID",
-            "is_mechanical": true,
-            "python_expression": "o__consent == 'yes'",
-            "reason": null
-          },
-          {
-            "target": "O__OP_NO_CONSENT",
-            "condition_text": "IF [o__consent] == 'no' -> GO_TO: O__OP_NO_CONSENT",
-            "is_mechanical": true,
-            "python_expression": "o__consent == 'no'",
-            "reason": null
-          },
-          {
-            "target": "O__OP_END_NO",
-            "condition_text": "IF [o__consent_try] >= <MAX_TRY> -> GO_TO: O__OP_END_NO",
-            "is_mechanical": true,
-            "python_expression": "o__consent_try >= MAX_TRY",
-            "reason": null
-          },
-          {
-            "target": "O__OP_ASK_CONSENT",
-            "condition_text": "IF [o__consent] IS NULL -> GO_TO: O__OP_ASK_CONSENT",
-            "is_mechanical": true,
-            "python_expression": "o__consent is None",
-            "reason": null
-          }
-        ],
-        "fallback": [
-          {
-            "target": "O__OP_ASK_CONSENT",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ]
-      },
-      {
-        "node_id": "O__OP_NO_CONSENT",
-        "node_type": "message",
-        "goal": [
-          "Inform the contact that, without the data authorization, the conversation cannot continue. No pressure."
-        ],
-        "do": [],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [
-          "I completely understand. Without that authorization we cannot continue with your registration, but the door stays open if you change your mind."
-        ],
-        "say_verbatim": false,
-        "execute": null,
-        "store": [],
-        "capture": [],
-        "eval": "code",
-        "route": [
-          {
-            "target": "O__OP_END_NO",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -449,13 +195,12 @@
         "say_verbatim": false,
         "execute": null,
         "store": [
-          "[i__doc_type_raw] = NULL",
           "[i__doc_type] = NULL",
           "[i__doc_number] = NULL",
           "[i__doc_number_new] = NULL",
-          "[i__doc_num_len] = NULL",
-          "[i__doc_num_ok] = NULL",
           "[i__doc_label] = NULL",
+          "[i__valid] = NULL",
+          "[i__normalized_number] = NULL",
           "[i__eps_active_affiliation] = NULL",
           "[i__eps_name] = NULL",
           "[i__eps_regime] = NULL",
@@ -464,38 +209,19 @@
           "[i__has_active_affiliation] = NULL",
           "[i__affiliations] = NULL",
           "[i__errors] = NULL",
-          "[i__surrogate_age] = NULL",
-          "[i__nationality] = NULL",
-          "[i__city_residence] = NULL",
-          "[i__city_raw] = NULL",
-          "[i__children_count] = NULL",
-          "[i__last_birth_date] = NULL",
-          "[i__birth_type] = NULL",
-          "[i__csections_count] = NULL",
-          "[i__abortos] = NULL",
-          "[i__pree] = NULL",
-          "[i__weight] = NULL",
-          "[i__height] = NULL",
-          "[i__imc] = NULL",
-          "[i__uses_drugs] = NULL",
-          "[i__availability] = NULL",
-          "[i__result] = NULL",
-          "[i__eligibility_result] = NULL",
-          "[i__not_eligibility_reason] = NULL",
           "[i__appointments] = NULL",
           "[i__appt_event_id] = NULL",
-          "[i__ok_try] = 0",
-          "[i__no_try] = 0",
+          "[i__reject_reason] = NULL",
+          "[i__appt_cancelled] = 'no'",
           "[i__doc_type_try] = 0",
           "[i__doc_num_try] = 0",
-          "[i__fmt_try] = 0",
           "[i__adres_try] = 0"
         ],
         "capture": [],
         "eval": "code",
         "route": [
           {
-            "target": "I__ID_DOC_READ",
+            "target": "I__ID_READ_FIRST",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -505,113 +231,11 @@
         "fallback": []
       },
       {
-        "node_id": "I__ID_DOC_READ",
-        "node_type": "registration",
-        "goal": [],
-        "do": [],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [],
-        "say_verbatim": false,
-        "execute": null,
-        "store": [
-          "[i__doc_type_raw] = {{contact.document_type}}",
-          "[i__doc_number] = {{contact.document_number}}"
-        ],
-        "capture": [],
-        "eval": "code",
-        "route": [
-          {
-            "target": "I__ID_DOC_NORM",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ],
-        "fallback": []
-      },
-      {
-        "node_id": "I__ID_DOC_NORM",
-        "node_type": "registration",
-        "goal": [],
-        "do": [],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [],
-        "say_verbatim": false,
-        "execute": null,
-        "store": [
-          "[i__doc_type] = [i__doc_type_raw] normalized to exactly one of: cedula_ciudadania (CC, cédula, cédula de ciudadanía), ppt (PPT, permiso por protección temporal) or other (any other document, such as a passport or a cédula de extranjería); NULL when [i__doc_type_raw] is empty"
-        ],
-        "capture": [],
-        "eval": "code",
-        "route": [
-          {
-            "target": "I__ID_PRELOAD",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ],
-        "fallback": []
-      },
-      {
-        "node_id": "I__ID_PRELOAD",
-        "node_type": "registration",
-        "goal": [
-          "Reuse what the candidate already answered in a previous conversation so it is not asked again. [custom_fields] holds the custom fields the CRM already has for her (field name -> value). Copy a value only when the field is present there with a real value; otherwise leave the slot as it is (NULL). Never invent, estimate or correct a value, and never say anything about this to the candidate. The EPS affiliation is never copied from the CRM: it changes over time, so check_adres always runs again once the document type and number are known."
-        ],
-        "do": [],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [],
-        "say_verbatim": false,
-        "execute": null,
-        "store": [
-          "[i__doc_type] = the document_type field of [custom_fields] when [i__doc_type] is still NULL and that field is cedula_ciudadania, ppt or other",
-          "[i__doc_number] = the document_number field of [custom_fields] when [i__doc_number] is still NULL",
-          "[i__surrogate_age] = the surrogate_age field of [custom_fields] as a number",
-          "[i__nationality] = the nationality field of [custom_fields] (an ISO 3166-1 alpha-3 code); NULL when it is UNKNOWN",
-          "[i__city_residence] = the city_residence field of [custom_fields] and [i__city_raw] = the city_raw field; NULL both when city_residence is Otro (she is asked again) or absent",
-          "[i__children_count] = the children_count field of [custom_fields] as a number",
-          "[i__last_birth_date] = the last_birth_date field of [custom_fields], copied exactly as it is (YYYY/MM/DD)",
-          "[i__birth_type] = the birth_type field of [custom_fields], copied exactly as it is",
-          "[i__csections_count] = the csections_count field of [custom_fields] as a number",
-          "[i__abortos] = the abortions_history field of [custom_fields] only when it is yes or no (NULL when it is unknown or absent)",
-          "[i__pree] = the preeclampsia_history field of [custom_fields] only when it is yes or no (NULL when it is unknown or absent)",
-          "[i__weight] = the weight_kg field of [custom_fields] as a number",
-          "[i__height] = the height_cm field of [custom_fields] as a number",
-          "[i__imc] = the bmi field of [custom_fields] as a number, only when both [i__weight] and [i__height] were copied; otherwise NULL",
-          "[i__uses_drugs] = the uses_drugs field of [custom_fields] only when it is yes or no (NULL when it is unknown or absent)",
-          "[i__availability] = the time_availability field of [custom_fields] only when it is yes or no (NULL when it is unknown or absent)"
-        ],
-        "capture": [],
-        "eval": "code",
-        "route": [
-          {
-            "target": "I__ID_FIND_MISSING",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ],
-        "fallback": [
-          {
-            "target": "I__ID_FIND_MISSING",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ]
-      },
-      {
-        "node_id": "I__ID_FIND_MISSING",
+        "node_id": "I__ID_READ_FIRST",
         "node_type": "decision",
-        "goal": [],
+        "goal": [
+          "Her first message is the answer to the template the platform sent (it asked for the document type with three buttons: Cédula de ciudadanía, PPT, Otro). Read which one she chose; do not greet and do not repeat the question."
+        ],
         "do": [],
         "trigger": [],
         "disabled_in": [],
@@ -620,59 +244,123 @@
         "execute": null,
         "store": [],
         "capture": [],
-        "eval": "code",
+        "eval": "llm",
         "route": [
           {
-            "target": "I__ID_ASK_DOC_TYPE",
-            "condition_text": "IF [i__doc_type] IS NULL -> GO_TO: I__ID_ASK_DOC_TYPE",
-            "is_mechanical": true,
-            "python_expression": "i__doc_type is None",
-            "reason": null
+            "target": "I__ID_SET_CC",
+            "condition_text": "IF her message chooses the cédula de ciudadanía (for example 'Cédula de ciudadanía', 'CC' or 'cédula') -> GO_TO: I__ID_SET_CC",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
-            "target": "I__ID_DOC_LABEL",
-            "condition_text": "IF [i__doc_type] != 'other' AND [i__doc_number] IS NULL AND [i__doc_num_try] < <MAX_TRY> -> GO_TO: I__ID_DOC_LABEL",
-            "is_mechanical": true,
-            "python_expression": "i__doc_type != 'other' and i__doc_number is None and i__doc_num_try < MAX_TRY",
-            "reason": null
+            "target": "I__ID_SET_PPT",
+            "condition_text": "IF her message chooses the PPT (permiso por protección temporal) -> GO_TO: I__ID_SET_PPT",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           },
           {
-            "target": "I__ID_BYE_INCOMPLETE",
-            "condition_text": "IF [i__doc_type] != 'other' AND [i__doc_number] IS NULL -> GO_TO: I__ID_BYE_INCOMPLETE",
-            "is_mechanical": true,
-            "python_expression": "i__doc_type != 'other' and i__doc_number is None",
-            "reason": null
-          },
-          {
-            "target": "I__ID_CHECK_ADRES",
-            "condition_text": "IF [i__doc_type] != 'other' AND [i__eps_active_affiliation] IS NULL AND [i__doc_number] IS NOT NULL -> GO_TO: I__ID_CHECK_ADRES",
-            "is_mechanical": true,
-            "python_expression": "i__doc_type != 'other' and i__eps_active_affiliation is None and i__doc_number is not None",
-            "reason": null
-          },
-          {
-            "target": "I__ID_SET_EPS_UNKNOWN",
-            "condition_text": "IF [i__eps_active_affiliation] IS NULL -> GO_TO: I__ID_SET_EPS_UNKNOWN",
-            "is_mechanical": true,
-            "python_expression": "i__eps_active_affiliation is None",
-            "reason": null
+            "target": "I__ID_SET_OTHER",
+            "condition_text": "IF her message chooses 'Otro' or names any other document (passport, cédula de extranjería, tarjeta de identidad, registro civil...) -> GO_TO: I__ID_SET_OTHER",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
           }
         ],
         "fallback": [
           {
-            "target": "I__ID_RUN_CLASSIFICATION",
+            "target": "I__ID_ASK_DOC_TYPE",
+            "condition_text": null,
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
+          }
+        ]
+      },
+      {
+        "node_id": "I__ID_SET_CC",
+        "node_type": "registration",
+        "goal": [],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [
+          "[i__doc_type] = 'cedula_ciudadania'"
+        ],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "I__ID_SYNC_DOC_TYPE",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
             "reason": null
           }
-        ]
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "I__ID_SET_PPT",
+        "node_type": "registration",
+        "goal": [],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [
+          "[i__doc_type] = 'ppt'"
+        ],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "I__ID_SYNC_DOC_TYPE",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "I__ID_SET_OTHER",
+        "node_type": "registration",
+        "goal": [],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [
+          "[i__doc_type] = 'other'"
+        ],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "I__ID_SYNC_DOC_TYPE",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
       },
       {
         "node_id": "I__ID_ASK_DOC_TYPE",
         "node_type": "question",
         "goal": [
-          "Ask which identity document the candidate has: cédula de ciudadanía, permiso por protección temporal (PPT) or another document.",
+          "Only when her first message did not say which document she has: ask which identity document she has, cédula de ciudadanía, permiso por protección temporal (PPT) or another document.",
           "Map the answer to exactly one of: cedula_ciudadania, ppt, other. A bare 'cédula' or 'CC' is cedula_ciudadania. A passport, a cédula de extranjería or any other document is other."
         ],
         "do": [],
@@ -767,14 +455,56 @@
         "eval": "code",
         "route": [
           {
-            "target": "I__ID_FIND_MISSING",
+            "target": "I__ID_DEC_DOC_TYPE_VALID",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
             "reason": null
           }
         ],
-        "fallback": []
+        "fallback": [
+          {
+            "target": "I__ID_DEC_DOC_TYPE_VALID",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "I__ID_DEC_DOC_TYPE_VALID",
+        "node_type": "decision",
+        "goal": [
+          "Only the cédula de ciudadanía and the PPT are accepted; any other document means the appointment is cancelled."
+        ],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "I__ID_SET_REASON_DOC",
+            "condition_text": "IF [i__doc_type] == 'other' -> GO_TO: I__ID_SET_REASON_DOC",
+            "is_mechanical": true,
+            "python_expression": "i__doc_type == 'other'",
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "I__ID_DOC_LABEL",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
       },
       {
         "node_id": "I__ID_DOC_LABEL",
@@ -852,8 +582,8 @@
         "eval": "code",
         "route": [
           {
-            "target": "I__ID_DEC_FMT_TRY",
-            "condition_text": "IF [i__doc_number] IS NOT NULL -> GO_TO: I__ID_DEC_FMT_TRY",
+            "target": "I__ID_VALIDATE_NUM",
+            "condition_text": "IF [i__doc_number] IS NOT NULL -> GO_TO: I__ID_VALIDATE_NUM",
             "is_mechanical": true,
             "python_expression": "i__doc_number is not None",
             "reason": null
@@ -884,10 +614,94 @@
         ]
       },
       {
-        "node_id": "I__ID_DEC_FMT_TRY",
+        "node_id": "I__ID_VALIDATE_NUM",
+        "node_type": "action",
+        "goal": [
+          "Check the shape of the number she typed (only digits and the right length for her document type). Only the tool decides: never count the digits yourself."
+        ],
+        "do": [
+          "TOOL CALL: call validate_document_number.",
+          "document_type = [i__doc_type]",
+          "document_number = [i__doc_number]"
+        ],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": "validate_document_number",
+        "store": [],
+        "capture": [
+          [
+            "i__success",
+            "bool"
+          ],
+          [
+            "i__valid",
+            "bool"
+          ],
+          [
+            "i__normalized_number",
+            "str"
+          ]
+        ],
+        "eval": "code",
+        "route": [
+          {
+            "target": "I__ID_STORE_NUM",
+            "condition_text": "IF [i__valid] == TRUE -> GO_TO: I__ID_STORE_NUM",
+            "is_mechanical": true,
+            "python_expression": "i__valid == True",
+            "reason": null
+          },
+          {
+            "target": "I__ID_DEC_INVALID",
+            "condition_text": "IF [i__valid] == FALSE -> GO_TO: I__ID_DEC_INVALID",
+            "is_mechanical": true,
+            "python_expression": "i__valid == False",
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "I__ID_SYNC_DOC_NUM",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "I__ID_STORE_NUM",
+        "node_type": "registration",
+        "goal": [],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [
+          "[i__doc_number] = [i__normalized_number]"
+        ],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "I__ID_SYNC_DOC_NUM",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "I__ID_DEC_INVALID",
         "node_type": "decision",
         "goal": [
-          "The number is only questioned as many times as <MAX_RECHECK> allows; after that it is accepted as she sent it."
+          "The number is asked again only as many times as <MAX_TRY> allows."
         ],
         "do": [],
         "trigger": [],
@@ -900,108 +714,14 @@
         "eval": "code",
         "route": [
           {
-            "target": "I__ID_SYNC_DOC_NUM",
-            "condition_text": "IF [i__fmt_try] >= <MAX_RECHECK> -> GO_TO: I__ID_SYNC_DOC_NUM",
+            "target": "I__ID_BYE_INCOMPLETE",
+            "condition_text": "IF [i__doc_num_try] >= <MAX_TRY> -> GO_TO: I__ID_BYE_INCOMPLETE",
             "is_mechanical": true,
-            "python_expression": "i__fmt_try >= MAX_RECHECK",
+            "python_expression": "i__doc_num_try >= MAX_TRY",
             "reason": null
           }
         ],
         "fallback": [
-          {
-            "target": "I__ID_FMT_CHECK",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ]
-      },
-      {
-        "node_id": "I__ID_FMT_CHECK",
-        "node_type": "registration",
-        "goal": [
-          "Preventive validation of the number she typed, before anything is checked or discarded. Count only the digit characters of [i__doc_number]. Judge ONLY by these facts: the number looks wrong when it has fewer than 6 digits, more than 10 digits, letters mixed into the digits, or the same digit repeated all the way through. Any other number is fine, even if it looks like a pattern or a made-up number: the lookup decides that."
-        ],
-        "do": [],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [],
-        "say_verbatim": false,
-        "execute": null,
-        "store": [
-          "[i__doc_num_len] = the count of digit characters in [i__doc_number]",
-          "[i__doc_num_ok] = 'no' when [i__doc_num_len] is less than 6 or greater than 10, or when [i__doc_number] has letters mixed into the digits, or when it is a single digit repeated all the way through; otherwise 'yes'"
-        ],
-        "capture": [],
-        "eval": "code",
-        "route": [
-          {
-            "target": "I__ID_DEC_FORMAT",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ],
-        "fallback": [
-          {
-            "target": "I__ID_SYNC_DOC_NUM",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ]
-      },
-      {
-        "node_id": "I__ID_DEC_FORMAT",
-        "node_type": "decision",
-        "goal": [],
-        "do": [],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [],
-        "say_verbatim": false,
-        "execute": null,
-        "store": [],
-        "capture": [],
-        "eval": "code",
-        "route": [
-          {
-            "target": "I__ID_FMT_COUNT",
-            "condition_text": "IF [i__doc_num_ok] == 'no' -> GO_TO: I__ID_FMT_COUNT",
-            "is_mechanical": true,
-            "python_expression": "i__doc_num_ok == 'no'",
-            "reason": null
-          }
-        ],
-        "fallback": [
-          {
-            "target": "I__ID_SYNC_DOC_NUM",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ]
-      },
-      {
-        "node_id": "I__ID_FMT_COUNT",
-        "node_type": "registration",
-        "goal": [],
-        "do": [],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [],
-        "say_verbatim": false,
-        "execute": null,
-        "store": [
-          "[i__fmt_try] = [i__fmt_try] + 1"
-        ],
-        "capture": [],
-        "eval": "code",
-        "route": [
           {
             "target": "I__ID_ASK_DOC_AGAIN",
             "condition_text": null,
@@ -1009,61 +729,33 @@
             "python_expression": null,
             "reason": null
           }
-        ],
-        "fallback": []
+        ]
       },
       {
         "node_id": "I__ID_ASK_DOC_AGAIN",
         "node_type": "question",
         "goal": [
-          "Kindly ask her to check the number she sent and send it again, to avoid a typing mistake. Do not say it is wrong, only that you want to be sure. Keep only the digits and letters of the number."
+          "Kindly ask her to check that she wrote the document number correctly and send it again. Do not say what is wrong with it, only that you want to be sure. Keep only the digits and letters of the number."
         ],
         "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "To avoid a typing mistake, could you check your document number and send it to me again, please?"
+          "Could you please check that you wrote your document number correctly and send it to me again?"
         ],
         "say_verbatim": false,
         "execute": null,
         "store": [],
         "capture": [
           [
-            "i__doc_number_new",
+            "i__doc_number",
             "str"
           ]
         ],
         "eval": "code",
         "route": [
           {
-            "target": "I__ID_APPLY_NEW",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ],
-        "fallback": []
-      },
-      {
-        "node_id": "I__ID_APPLY_NEW",
-        "node_type": "registration",
-        "goal": [],
-        "do": [],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [],
-        "say_verbatim": false,
-        "execute": null,
-        "store": [
-          "[i__doc_number] = [i__doc_number_new] when [i__doc_number_new] has a value; otherwise [i__doc_number] stays as it is",
-          "[i__doc_number_new] = NULL"
-        ],
-        "capture": [],
-        "eval": "code",
-        "route": [
-          {
-            "target": "I__ID_DEC_FMT_TRY",
+            "target": "I__ID_DEC_DOC_NUM",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -1089,14 +781,22 @@
         "eval": "code",
         "route": [
           {
-            "target": "I__ID_FIND_MISSING",
+            "target": "I__ID_CHECK_ADRES",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
             "reason": null
           }
         ],
-        "fallback": []
+        "fallback": [
+          {
+            "target": "I__ID_CHECK_ADRES",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
       },
       {
         "node_id": "I__ID_CHECK_ADRES",
@@ -1283,7 +983,7 @@
         "eval": "code",
         "route": [
           {
-            "target": "I__ID_SYNC_DOC_NUM",
+            "target": "I__ID_VALIDATE_NUM",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -1373,7 +1073,15 @@
             "reason": null
           }
         ],
-        "fallback": []
+        "fallback": [
+          {
+            "target": "I__ID_SYNC_EPS_NAME",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
       },
       {
         "node_id": "I__ID_SYNC_EPS_NAME",
@@ -1399,7 +1107,15 @@
             "reason": null
           }
         ],
-        "fallback": []
+        "fallback": [
+          {
+            "target": "I__ID_SYNC_EPS_REGIME",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
       },
       {
         "node_id": "I__ID_SYNC_EPS_REGIME",
@@ -1418,79 +1134,16 @@
         "eval": "code",
         "route": [
           {
-            "target": "I__ID_FIND_MISSING",
+            "target": "I__ID_DEC_EPS",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
             "reason": null
           }
         ],
-        "fallback": []
-      },
-      {
-        "node_id": "I__ID_RUN_CLASSIFICATION",
-        "node_type": "action",
-        "goal": [
-          "Execute the final surrogate classification. Its result is the only verdict."
-        ],
-        "do": [
-          "TOOL CALL: call surrogate_classification with all collected slots.",
-          "age = [i__surrogate_age]",
-          "city = [i__city_residence]",
-          "nationality = [i__nationality]",
-          "number_of_children = [i__children_count]",
-          "last_birth_date = [i__last_birth_date]",
-          "birth_type = [i__birth_type]",
-          "number_of_c_sections = [i__csections_count]",
-          "abortions = [i__abortos]",
-          "preeclampsia = [i__pree]",
-          "bmi = [i__imc]",
-          "document_type = [i__doc_type]",
-          "eps_active_affiliation = [i__eps_active_affiliation]",
-          "drug_use = [i__uses_drugs]",
-          "availability = [i__availability]",
-          "voice = 'no'"
-        ],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [],
-        "say_verbatim": false,
-        "execute": "surrogate_classification",
-        "store": [],
-        "capture": [
-          [
-            "i__result",
-            "str"
-          ],
-          [
-            "i__eligibility_result",
-            "str"
-          ],
-          [
-            "i__not_eligibility_reason",
-            "str"
-          ]
-        ],
-        "eval": "code",
-        "route": [
-          {
-            "target": "I__ID_BYE_REVIEW",
-            "condition_text": "IF [i__result] == 'Inconclusive' -> GO_TO: I__ID_BYE_REVIEW",
-            "is_mechanical": true,
-            "python_expression": "i__result == 'Inconclusive'",
-            "reason": null
-          },
-          {
-            "target": "I__ID_SYNC_ELIGIBILITY_RESULT",
-            "condition_text": "IF [i__result] IS NOT NULL -> GO_TO: I__ID_SYNC_ELIGIBILITY_RESULT",
-            "is_mechanical": true,
-            "python_expression": "i__result is not None",
-            "reason": null
-          }
-        ],
         "fallback": [
           {
-            "target": "I__ID_BYE_REVIEW",
+            "target": "I__ID_DEC_EPS",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -1499,32 +1152,39 @@
         ]
       },
       {
-        "node_id": "I__ID_SYNC_ELIGIBILITY_RESULT",
-        "node_type": "action",
-        "goal": [],
-        "do": [
-          "name = 'eligibility_result', value = [i__eligibility_result] exactly as the tool returned it (approved or rejected)"
+        "node_id": "I__ID_DEC_EPS",
+        "node_type": "decision",
+        "goal": [
+          "The EPS decides: yes confirms the appointment, no cancels it, unknown (the lookup could not be done) leaves the appointment as it is for the team to review."
         ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
         "say_verbatim": false,
-        "execute": "update_custom_field",
+        "execute": null,
         "store": [],
         "capture": [],
         "eval": "code",
         "route": [
           {
-            "target": "I__ID_TAG_PRE_RM",
-            "condition_text": "IF [i__result] == 'Approved' -> GO_TO: I__ID_TAG_PRE_RM",
+            "target": "I__ID_SYNC_ELIGIBILITY_OK",
+            "condition_text": "IF [i__eps_active_affiliation] == 'yes' -> GO_TO: I__ID_SYNC_ELIGIBILITY_OK",
             "is_mechanical": true,
-            "python_expression": "i__result == 'Approved'",
+            "python_expression": "i__eps_active_affiliation == 'yes'",
+            "reason": null
+          },
+          {
+            "target": "I__ID_SET_REASON_EPS",
+            "condition_text": "IF [i__eps_active_affiliation] == 'no' -> GO_TO: I__ID_SET_REASON_EPS",
+            "is_mechanical": true,
+            "python_expression": "i__eps_active_affiliation == 'no'",
             "reason": null
           }
         ],
         "fallback": [
           {
-            "target": "I__ID_SYNC_ELIGIBILITY_REASON",
+            "target": "I__ID_BYE_REVIEW",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -1533,11 +1193,11 @@
         ]
       },
       {
-        "node_id": "I__ID_SYNC_ELIGIBILITY_REASON",
+        "node_id": "I__ID_SYNC_ELIGIBILITY_OK",
         "node_type": "action",
         "goal": [],
         "do": [
-          "name = 'not_eligibility_reason', value = [i__not_eligibility_reason] exactly as the tool returned it"
+          "name = 'eligibility_result', value = 'approved'"
         ],
         "trigger": [],
         "disabled_in": [],
@@ -1569,9 +1229,11 @@
       {
         "node_id": "I__ID_TAG_PRE_RM",
         "node_type": "action",
-        "goal": [],
+        "goal": [
+          "Her EPS is active: the appointment that was only scheduled is now confirmed. Remove the tags sofia - preaprobada and sofia - cita agendada. Silent: say nothing about it."
+        ],
         "do": [
-          "tags = ['sofia - preaprobada']",
+          "tags = ['sofia - preaprobada', 'sofia - cita agendada']",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],
@@ -1584,7 +1246,7 @@
         "eval": "code",
         "route": [
           {
-            "target": "I__ID_DEC_RESULT",
+            "target": "I__ID_TAG_PASS",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -1592,54 +1254,8 @@
           }
         ],
         "fallback": [
-          {
-            "target": "I__ID_DEC_RESULT",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ]
-      },
-      {
-        "node_id": "I__ID_DEC_RESULT",
-        "node_type": "decision",
-        "goal": [],
-        "do": [],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [],
-        "say_verbatim": false,
-        "execute": null,
-        "store": [],
-        "capture": [],
-        "eval": "code",
-        "route": [
           {
             "target": "I__ID_TAG_PASS",
-            "condition_text": "IF [i__result] == 'Approved' -> GO_TO: I__ID_TAG_PASS",
-            "is_mechanical": true,
-            "python_expression": "i__result == 'Approved'",
-            "reason": null
-          },
-          {
-            "target": "I__ID_TAG_EPS",
-            "condition_text": "IF [i__not_eligibility_reason] == 'documentation' -> GO_TO: I__ID_TAG_EPS",
-            "is_mechanical": true,
-            "python_expression": "i__not_eligibility_reason == 'documentation'",
-            "reason": null
-          },
-          {
-            "target": "I__ID_TAG_EPS",
-            "condition_text": "IF [i__not_eligibility_reason] == 'eps' -> GO_TO: I__ID_TAG_EPS",
-            "is_mechanical": true,
-            "python_expression": "i__not_eligibility_reason == 'eps'",
-            "reason": null
-          }
-        ],
-        "fallback": [
-          {
-            "target": "I__ID_BYE_NOFIT",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -1650,9 +1266,11 @@
       {
         "node_id": "I__ID_TAG_PASS",
         "node_type": "action",
-        "goal": [],
+        "goal": [
+          "Her EPS is active: add the tags sofia - aprobada and sofia - cita confirmada (the appointment was only scheduled until now). Silent: say nothing about it."
+        ],
         "do": [
-          "tags = ['sofia - aprobada']",
+          "tags = ['sofia - aprobada', 'sofia - cita confirmada']",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],
@@ -1675,6 +1293,186 @@
         "fallback": [
           {
             "target": "I__ID_BYE_OK",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "I__ID_BYE_OK",
+        "node_type": "message",
+        "goal": [
+          "Her EPS is active: confirm in one short line that her data was received and that her appointment is scheduled. Do not repeat any data returned by the lookup."
+        ],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [
+          "Done! We received your data successfully and your appointment is scheduled."
+        ],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "I__ID_END",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "I__ID_SET_REASON_DOC",
+        "node_type": "registration",
+        "goal": [],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [
+          "[i__reject_reason] = 'documentation'"
+        ],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "I__ID_SYNC_ELIGIBILITY_REJ",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "I__ID_SET_REASON_EPS",
+        "node_type": "registration",
+        "goal": [],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [
+          "[i__reject_reason] = 'eps'"
+        ],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "I__ID_SYNC_ELIGIBILITY_REJ",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "I__ID_SYNC_ELIGIBILITY_REJ",
+        "node_type": "action",
+        "goal": [],
+        "do": [
+          "name = 'eligibility_result', value = 'rejected'"
+        ],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": "update_custom_field",
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "I__ID_SYNC_ELIGIBILITY_REASON",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "I__ID_SYNC_ELIGIBILITY_REASON",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "I__ID_SYNC_ELIGIBILITY_REASON",
+        "node_type": "action",
+        "goal": [],
+        "do": [
+          "name = 'not_eligibility_reason', value = [i__reject_reason] exactly as it is (documentation or eps)"
+        ],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": "update_custom_field",
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "I__ID_DEC_REJECT_TAG",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "I__ID_DEC_REJECT_TAG",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "I__ID_DEC_REJECT_TAG",
+        "node_type": "decision",
+        "goal": [],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "I__ID_TAG_EPS",
+            "condition_text": "IF [i__reject_reason] == 'eps' -> GO_TO: I__ID_TAG_EPS",
+            "is_mechanical": true,
+            "python_expression": "i__reject_reason == 'eps'",
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "I__ID_TAG_REJECTED",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -1700,7 +1498,7 @@
         "eval": "code",
         "route": [
           {
-            "target": "I__ID_DEC_EPS",
+            "target": "I__ID_FIND_APPT",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -1709,7 +1507,7 @@
         ],
         "fallback": [
           {
-            "target": "I__ID_DEC_EPS",
+            "target": "I__ID_FIND_APPT",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -1718,32 +1516,33 @@
         ]
       },
       {
-        "node_id": "I__ID_DEC_EPS",
-        "node_type": "decision",
-        "goal": [
-          "Only a rejection by the EPS cancels the appointment; a rejection by the document type closes with the generic message."
+        "node_id": "I__ID_TAG_REJECTED",
+        "node_type": "action",
+        "goal": [],
+        "do": [
+          "tags = ['sofia - rechazada']",
+          "contact_id = [contact.contact_id]"
         ],
-        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
         "say_verbatim": false,
-        "execute": null,
+        "execute": "add_tags",
         "store": [],
         "capture": [],
         "eval": "code",
         "route": [
           {
             "target": "I__ID_FIND_APPT",
-            "condition_text": "IF [i__not_eligibility_reason] == 'eps' -> GO_TO: I__ID_FIND_APPT",
+            "condition_text": null,
             "is_mechanical": true,
-            "python_expression": "i__not_eligibility_reason == 'eps'",
+            "python_expression": null,
             "reason": null
           }
         ],
         "fallback": [
           {
-            "target": "I__ID_BYE_NOFIT",
+            "target": "I__ID_FIND_APPT",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -1790,7 +1589,7 @@
         ],
         "fallback": [
           {
-            "target": "I__ID_BYE_NOFIT",
+            "target": "I__ID_DEC_REJECT_MSG",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -1826,7 +1625,7 @@
         ],
         "fallback": [
           {
-            "target": "I__ID_BYE_NOFIT",
+            "target": "I__ID_DEC_REJECT_MSG",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -1858,7 +1657,7 @@
         ],
         "fallback": [
           {
-            "target": "I__ID_BYE_NOFIT",
+            "target": "I__ID_DEC_REJECT_MSG",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -1893,8 +1692,8 @@
         "eval": "code",
         "route": [
           {
-            "target": "I__ID_TAG_CITA_RM",
-            "condition_text": "IF [i__cancel_success] == TRUE -> GO_TO: I__ID_TAG_CITA_RM",
+            "target": "I__ID_MARK_CANCELLED",
+            "condition_text": "IF [i__cancel_success] == TRUE -> GO_TO: I__ID_MARK_CANCELLED",
             "is_mechanical": true,
             "python_expression": "i__cancel_success == True",
             "reason": null
@@ -1902,7 +1701,7 @@
         ],
         "fallback": [
           {
-            "target": "I__ID_BYE_NOFIT",
+            "target": "I__ID_DEC_REJECT_MSG",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -1911,11 +1710,37 @@
         ]
       },
       {
+        "node_id": "I__ID_MARK_CANCELLED",
+        "node_type": "registration",
+        "goal": [],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [
+          "[i__appt_cancelled] = 'yes'"
+        ],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "I__ID_TAG_CITA_RM",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
         "node_id": "I__ID_TAG_CITA_RM",
         "node_type": "action",
         "goal": [],
         "do": [
-          "tags = ['sofia - cita confirmada', 'sofia - pendiente agenda']",
+          "tags = ['sofia - cita agendada']",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],
@@ -1928,7 +1753,7 @@
         "eval": "code",
         "route": [
           {
-            "target": "I__ID_SEND_NO",
+            "target": "I__ID_DEC_REJECT_MSG",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -1937,7 +1762,7 @@
         ],
         "fallback": [
           {
-            "target": "I__ID_SEND_NO",
+            "target": "I__ID_DEC_REJECT_MSG",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -1946,49 +1771,46 @@
         ]
       },
       {
-        "node_id": "I__ID_SEND_NO",
-        "node_type": "action",
+        "node_id": "I__ID_DEC_REJECT_MSG",
+        "node_type": "decision",
         "goal": [
-          "Send the WhatsApp template that says the process cannot continue because there is no active EPS and that the appointment was cancelled. If GHL did not accept it, try again before moving on."
+          "Say why she cannot continue and, only if the appointment was really cancelled, that it was cancelled; otherwise say that the team will review it."
         ],
-        "do": [
-          "[i__no_try] = [i__no_try] + 1",
-          "template_name = <WA_REJECT>, language = 'es'",
-          "This template has no variables, so do not send body_variables.",
-          "contact_id = [contact.contact_id]"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [],
         "say_verbatim": false,
-        "execute": "send_whatsapp_template",
+        "execute": null,
         "store": [],
-        "capture": [
-          [
-            "i__no_success",
-            "bool"
-          ]
-        ],
+        "capture": [],
         "eval": "code",
         "route": [
           {
-            "target": "I__ID_END",
-            "condition_text": "IF [i__no_success] == TRUE -> GO_TO: I__ID_END",
+            "target": "I__ID_MSG_DOC_CANCELLED",
+            "condition_text": "IF [i__reject_reason] == 'documentation' AND [i__appt_cancelled] == 'yes' -> GO_TO: I__ID_MSG_DOC_CANCELLED",
             "is_mechanical": true,
-            "python_expression": "i__no_success == True",
+            "python_expression": "i__reject_reason == 'documentation' and i__appt_cancelled == 'yes'",
             "reason": null
           },
           {
-            "target": "I__ID_SEND_NO",
-            "condition_text": "IF [i__no_success] == FALSE AND [i__no_try] < <MAX_TRY> -> GO_TO: I__ID_SEND_NO",
+            "target": "I__ID_MSG_DOC_REVIEW",
+            "condition_text": "IF [i__reject_reason] == 'documentation' -> GO_TO: I__ID_MSG_DOC_REVIEW",
             "is_mechanical": true,
-            "python_expression": "i__no_success == False and i__no_try < MAX_TRY",
+            "python_expression": "i__reject_reason == 'documentation'",
+            "reason": null
+          },
+          {
+            "target": "I__ID_MSG_EPS_CANCELLED",
+            "condition_text": "IF [i__reject_reason] == 'eps' AND [i__appt_cancelled] == 'yes' -> GO_TO: I__ID_MSG_EPS_CANCELLED",
+            "is_mechanical": true,
+            "python_expression": "i__reject_reason == 'eps' and i__appt_cancelled == 'yes'",
             "reason": null
           }
         ],
         "fallback": [
           {
-            "target": "I__ID_END",
+            "target": "I__ID_MSG_EPS_REVIEW",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -1997,16 +1819,16 @@
         ]
       },
       {
-        "node_id": "I__ID_BYE_OK",
+        "node_id": "I__ID_MSG_DOC_CANCELLED",
         "node_type": "message",
         "goal": [
-          "Confirm in one short line that her data was received. Do not repeat any data returned by the lookup. The details of the appointment go in the WhatsApp template that follows."
+          "The document is not a cédula de ciudadanía or a PPT: say that for now only those two are valid documents to confirm the appointment, and that her appointment is cancelled."
         ],
         "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "¡Listo! Recibimos tus datos de forma exitosa."
+          "For now we only accept the cédula de ciudadanía and the PPT as valid documents to confirm your appointment, so your appointment has been cancelled."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -2015,7 +1837,7 @@
         "eval": "code",
         "route": [
           {
-            "target": "I__ID_SEND_OK",
+            "target": "I__ID_END",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -2025,47 +1847,23 @@
         "fallback": []
       },
       {
-        "node_id": "I__ID_SEND_OK",
-        "node_type": "action",
+        "node_id": "I__ID_MSG_DOC_REVIEW",
+        "node_type": "message",
         "goal": [
-          "Send the WhatsApp template with the confirmation and the details of the appointment (EPS verified). If GHL did not accept it, try again before moving on."
+          "The document is not a cédula de ciudadanía or a PPT and the appointment could not be cancelled here: say that for now only those two are valid documents to confirm the appointment and that the team will review her appointment. Never say it was cancelled."
         ],
-        "do": [
-          "[i__ok_try] = [i__ok_try] + 1",
-          "template_name = <WA_ACCEPT>, language = 'es'",
-          "This template has no variables, so do not send body_variables.",
-          "contact_id = [contact.contact_id]"
-        ],
+        "do": [],
         "trigger": [],
         "disabled_in": [],
-        "say": [],
-        "say_verbatim": false,
-        "execute": "send_whatsapp_template",
-        "store": [],
-        "capture": [
-          [
-            "i__ok_success",
-            "bool"
-          ]
+        "say": [
+          "For now we only accept the cédula de ciudadanía and the PPT as valid documents to confirm your appointment. The team will review your appointment."
         ],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
         "eval": "code",
         "route": [
-          {
-            "target": "I__ID_END",
-            "condition_text": "IF [i__ok_success] == TRUE -> GO_TO: I__ID_END",
-            "is_mechanical": true,
-            "python_expression": "i__ok_success == True",
-            "reason": null
-          },
-          {
-            "target": "I__ID_SEND_OK",
-            "condition_text": "IF [i__ok_success] == FALSE AND [i__ok_try] < <MAX_TRY> -> GO_TO: I__ID_SEND_OK",
-            "is_mechanical": true,
-            "python_expression": "i__ok_success == False and i__ok_try < MAX_TRY",
-            "reason": null
-          }
-        ],
-        "fallback": [
           {
             "target": "I__ID_END",
             "condition_text": null,
@@ -2073,19 +1871,48 @@
             "python_expression": null,
             "reason": null
           }
-        ]
+        ],
+        "fallback": []
       },
       {
-        "node_id": "I__ID_BYE_NOFIT",
+        "node_id": "I__ID_MSG_EPS_CANCELLED",
         "node_type": "message",
         "goal": [
-          "Thank the candidate and say goodbye kindly, without giving any reason and without repeating any data returned by the lookup."
+          "Her EPS is not active: say that it is not possible to continue with the process because she does not appear in the system with an active EPS, remind her that having an active EPS (contributory or subsidized) is mandatory to continue, and that her appointment is cancelled. Do not repeat any data returned by the lookup."
         ],
         "do": [],
         "trigger": [],
         "disabled_in": [],
         "say": [
-          "Thank you very much for your time. At this moment we cannot continue with the process. Have a great day!"
+          "We cannot continue with the process because you do not appear in the system with an active EPS, and having an active EPS (contributory or subsidized) is mandatory to continue. Your appointment has been cancelled."
+        ],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "I__ID_END",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "I__ID_MSG_EPS_REVIEW",
+        "node_type": "message",
+        "goal": [
+          "Her EPS is not active and the appointment could not be cancelled here: say that it is not possible to continue with the process because she does not appear in the system with an active EPS, remind her that having an active EPS (contributory or subsidized) is mandatory to continue, and that the team will review her appointment. Never say it was cancelled. Do not repeat any data returned by the lookup."
+        ],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [
+          "We cannot continue with the process because you do not appear in the system with an active EPS, and having an active EPS (contributory or subsidized) is mandatory to continue. The team will review your appointment."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -2107,7 +1934,7 @@
         "node_id": "I__ID_BYE_REVIEW",
         "node_type": "message",
         "goal": [
-          "Close politely when the classification could not be completed (incomplete data or a technical failure): this is not a rejection, nothing is promised and the appointment already scheduled stays as it is."
+          "Close politely when the affiliation could not be verified (a technical failure or an unclear result): this is not a rejection, nothing is promised and the appointment already scheduled stays as it is."
         ],
         "do": [],
         "trigger": [],
@@ -2175,6 +2002,8 @@
           "[i__doc_type] = NULL",
           "[i__doc_number] = NULL",
           "[i__doc_number_new] = NULL",
+          "[i__valid] = NULL",
+          "[i__normalized_number] = NULL",
           "[i__eps_active_affiliation] = NULL",
           "[i__eps_name] = NULL",
           "[i__eps_regime] = NULL",
@@ -2185,14 +2014,13 @@
           "[i__errors] = NULL",
           "[i__doc_type_try] = 0",
           "[i__doc_num_try] = 0",
-          "[i__fmt_try] = 0",
           "[i__adres_try] = 0"
         ],
         "capture": [],
         "eval": "code",
         "route": [
           {
-            "target": "I__ID_FIND_MISSING",
+            "target": "I__ID_ASK_DOC_TYPE",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -2212,26 +2040,6 @@
         "disabled_in": [],
         "say": [
           "Thank you for contacting <COMPANY>. Have a wonderful day!"
-        ],
-        "say_verbatim": false,
-        "execute": "end_call",
-        "store": [],
-        "capture": [],
-        "eval": "code",
-        "route": [],
-        "fallback": []
-      },
-      {
-        "node_id": "O__OP_END_NO",
-        "node_type": "terminal",
-        "goal": [
-          "Close the conversation when there is no consent."
-        ],
-        "do": [],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [
-          "Thank you for your time. Have a good day!"
         ],
         "say_verbatim": false,
         "execute": "end_call",
@@ -2877,105 +2685,6 @@
       ]
     },
     {
-      "name": "send_whatsapp_template",
-      "description": "Envía a un contacto de GoHighLevel una plantilla de WhatsApp aprobada.",
-      "inputs": [
-        {
-          "name": "template_name",
-          "required": true,
-          "description": "Nombre de la plantilla en GHL, tal como lo indica el flujo (ej. sam_fc_es).",
-          "type_expr": "str",
-          "examples": []
-        },
-        {
-          "name": "language",
-          "required": true,
-          "description": "Idioma de la plantilla tal como lo muestra GHL: es, en_US o pt_BR.",
-          "type_expr": "str",
-          "examples": []
-        },
-        {
-          "name": "contact_id",
-          "required": false,
-          "description": "ID del contacto en GHL (disponible en context.contact_id).",
-          "type_expr": "str",
-          "examples": []
-        },
-        {
-          "name": "location_id",
-          "required": false,
-          "description": "ID de la ubicación (subcuenta) del contacto en GHL (disponible en context.location_id). Elige el token de la subcuenta.",
-          "type_expr": "str",
-          "examples": []
-        },
-        {
-          "name": "body_variables",
-          "required": false,
-          "description": "Valores de las variables del cuerpo, en orden, un elemento por variable de la plantilla. Ejemplos: ['{{contact.first_name}}'] o, para una plantilla con fecha y hora, ['Miércoles, 2 de DICIEMBRE de 2026', '11:00 a.m'] (dos elementos: la fecha lleva una coma y no se parte).",
-          "type_expr": "list[str]",
-          "examples": []
-        },
-        {
-          "name": "category",
-          "required": false,
-          "description": "Categoría de la plantilla: UTILITY, MARKETING o AUTHENTICATION. Si falta, el backend usa la registrada para esa plantilla (sofia_compensations es MARKETING y lleva su PDF en el encabezado), o UTILITY.",
-          "type_expr": "str",
-          "examples": []
-        },
-        {
-          "name": "from_number_id",
-          "required": false,
-          "description": "ID del número de WhatsApp remitente. Si falta, el predeterminado de la subcuenta.",
-          "type_expr": "str",
-          "examples": []
-        },
-        {
-          "name": "to_number",
-          "required": false,
-          "description": "Número de WhatsApp del contacto en formato internacional. Si falta, el que GHL tiene del contacto.",
-          "type_expr": "str",
-          "examples": []
-        }
-      ],
-      "outputs": [
-        {
-          "name": "success",
-          "required": true,
-          "description": "Indica si GHL aceptó el mensaje.",
-          "type_expr": "bool",
-          "examples": []
-        },
-        {
-          "name": "message_id",
-          "required": false,
-          "description": "ID del mensaje que creó GHL.",
-          "type_expr": "str",
-          "examples": []
-        },
-        {
-          "name": "conversation_id",
-          "required": false,
-          "description": "ID de la conversación del contacto.",
-          "type_expr": "str",
-          "examples": []
-        },
-        {
-          "name": "errors",
-          "required": false,
-          "description": "Mensaje de error si el envío falló.",
-          "type_expr": "str",
-          "examples": []
-        }
-      ],
-      "notes": [
-        "MANDATORY EXECUTION: ejecútala cuando el flujo pida enviar una plantilla de WhatsApp al contacto (por ejemplo para retomar a quien no ha escrito en las últimas 24 horas). La plantilla la define el flujo con su nombre e idioma; nunca inventes un nombre.",
-        "ARGUMENTS: template_name y language (los que indica el flujo), contact_id y location_id (disponibles en el contexto del contacto). body_variables solo si la plantilla tiene variables: los valores en orden, una variable por elemento de la lista (aunque el valor lleve comas), o {{contact.first_name}} para el nombre del contacto, que GHL resuelve. Debe haber exactamente tantos elementos como variables tiene la plantilla (la primera variable es el primer elemento, la segunda el segundo, y así): si faltan o sobran, WhatsApp rechaza el mensaje con el error (#132000), número de parámetros distinto del esperado. from_number_id, to_number y category solo si el flujo los indica.",
-        "BEHAVIOUR: GHL identifica la plantilla por nombre e idioma, no por el ID numérico de su lista; el contacto recibe la plantilla aprobada (la herramienta rellena sola el texto que GHL exige). Fuera de las 24 horas de WhatsApp solo una plantilla llega al contacto.",
-        "SOURCE OF TRUTH: usa success para confirmar que GHL aceptó el mensaje; message_id y conversation_id identifican lo enviado. Si success es false, no digas que se envió.",
-        "SILENT ACTION: no le cuentes a la persona detalles técnicos del envío (IDs, plantilla, herramienta)."
-      ]
-    },
-    {
       "name": "find_appointment",
       "description": "Authorized search tool for existing appointments.",
       "inputs": [
@@ -3318,77 +3027,6 @@
       ]
     },
     {
-      "name": "get_contact",
-      "description": "Lee los datos de un contacto de GoHighLevel: los campos normales (nombre, correo, teléfono, dirección, país...), las etiquetas y los campos personalizados con valor.",
-      "inputs": [
-        {
-          "name": "contact_id",
-          "required": true,
-          "description": "ID del contacto en GHL (disponible en context.contact_id).",
-          "type_expr": "str",
-          "examples": []
-        },
-        {
-          "name": "location_id",
-          "required": false,
-          "description": "ID de la ubicación (subcuenta) del contacto en GHL (disponible en context.location_id). Elige el token y permite dar los campos personalizados por nombre.",
-          "type_expr": "str",
-          "examples": []
-        }
-      ],
-      "outputs": [
-        {
-          "name": "success",
-          "required": true,
-          "description": "Indica si GHL devolvió el contacto.",
-          "type_expr": "bool",
-          "examples": []
-        },
-        {
-          "name": "contact_id",
-          "required": false,
-          "description": "Eco del ID del contacto.",
-          "type_expr": "str",
-          "examples": []
-        },
-        {
-          "name": "fields",
-          "required": false,
-          "description": "Datos del contacto que tienen valor, como objeto JSON nombre -> valor: first_name, last_name, name, email, phone, address1, city, state, postal_code, website, timezone, source, date_of_birth, country, assigned_to, dnd, type, date_added y date_updated.",
-          "type_expr": "str",
-          "examples": []
-        },
-        {
-          "name": "tags",
-          "required": false,
-          "description": "Las etiquetas que tiene el contacto.",
-          "type_expr": "list[str]",
-          "examples": []
-        },
-        {
-          "name": "custom_fields",
-          "required": false,
-          "description": "Campos personalizados con valor, como objeto JSON nombre del campo -> valor. Ejemplo: {'city_residence': 'Bogotá', 'surrogate_age': '30'}.",
-          "type_expr": "str",
-          "examples": []
-        },
-        {
-          "name": "errors",
-          "required": false,
-          "description": "Mensaje de error si la consulta falló.",
-          "type_expr": "str",
-          "examples": []
-        }
-      ],
-      "notes": [
-        "MANDATORY EXECUTION: ejecútala cuando el flujo necesite saber qué datos ya tiene el contacto en el CRM antes de preguntarle o de decidir el siguiente paso (por ejemplo para retomar una conversación). Solo lee: no cambia nada.",
-        "ARGUMENTS: contact_id y location_id (disponibles en el contexto del contacto).",
-        "BEHAVIOUR: devuelve solo los datos que tienen valor. Los campos personalizados vienen como nombre del campo -> valor; si no se puede leer su definición, el nombre es el ID del campo.",
-        "SOURCE OF TRUTH: usa success para confirmar que GHL respondió. Si success es false, el motivo viene en errors: no inventes ni supongas ningún dato del contacto.",
-        "SILENT ACTION: no le cuentes a la persona detalles técnicos de la consulta (IDs, campos, herramienta)."
-      ]
-    },
-    {
       "name": "check_adres",
       "description": "Authorized tool that checks the health-system (EPS) affiliation of a person in ADRES/BDUA from the identity document. Its output is the source of truth for the affiliation.",
       "inputs": [
@@ -3454,201 +3092,60 @@
       ]
     },
     {
-      "name": "surrogate_classification",
-      "description": "Authorized final classification tool for medical and demographic eligibility. Its response is the only authorized source to resolve if the candidate is approved, pre-approved (voice calls only), rejected or inconclusive.",
+      "name": "validate_document_number",
+      "description": "Checks that an identity document number is numeric and has the right length for its type (cédula de ciudadanía or PPT). It does not look the document up.",
       "inputs": [
         {
-          "name": "age",
-          "required": false,
-          "description": "Candidate age in years. Numeric value when it exists.",
-          "type_expr": "int",
-          "examples": []
-        },
-        {
-          "name": "city",
-          "required": false,
-          "description": "Candidate city of residence in Colombia. Must be one of the allowed cities or Otro.",
-          "type_expr": "str",
-          "examples": [
-            "Bogotá",
-            "Chía",
-            "Otro"
-          ]
-        },
-        {
-          "name": "nationality",
-          "required": false,
-          "description": "Nationality as an ISO 3166-1 alpha-3 code. Recorded only; never rejects.",
-          "type_expr": "str",
-          "examples": [
-            "COL",
-            "VEN"
-          ]
-        },
-        {
-          "name": "number_of_children",
-          "required": false,
-          "description": "Number of children born alive. Numeric value when it exists.",
-          "type_expr": "int",
-          "examples": []
-        },
-        {
-          "name": "last_birth_date",
-          "required": false,
-          "description": "Date of the last birth, YYYY-MM-DD (also accepts YYYY/MM/DD). Empty when it does not exist.",
-          "type_expr": "str",
-          "examples": [
-            "2023-05-14"
-          ]
-        },
-        {
-          "name": "birth_type",
-          "required": false,
-          "description": "Type of the last birth: csection or natural. Required only when the last birth was less than 18 months ago.",
-          "type_expr": "str",
-          "examples": [
-            "csection",
-            "natural"
-          ]
-        },
-        {
-          "name": "number_of_c_sections",
-          "required": false,
-          "description": "Total number of C-sections. Use 0 when none.",
-          "type_expr": "int",
-          "examples": []
-        },
-        {
-          "name": "abortions",
-          "required": false,
-          "description": "Whether the candidate has had an abortion. Recorded only.",
-          "type_expr": "str",
-          "examples": [
-            "si",
-            "no"
-          ]
-        },
-        {
-          "name": "preeclampsia",
-          "required": false,
-          "description": "Whether the candidate has a history of preeclampsia.",
-          "type_expr": "str",
-          "examples": [
-            "si",
-            "no"
-          ]
-        },
-        {
-          "name": "bmi",
-          "required": false,
-          "description": "Body mass index calculated by calculate_bmi. Never estimated by hand.",
-          "type_expr": "str",
-          "examples": [
-            "23.4"
-          ]
-        },
-        {
           "name": "document_type",
-          "required": false,
-          "description": "Identity document: cedula_ciudadania, ppt or other. Empty when it was not captured (the result is then Inconclusive for this field).",
+          "required": true,
+          "description": "Document type: cedula_ciudadania or ppt.",
           "type_expr": "str",
-          "examples": [
-            "cedula_ciudadania",
-            "ppt",
-            "other"
-          ]
+          "examples": []
         },
         {
-          "name": "eps_active_affiliation",
-          "required": false,
-          "description": "Whether the candidate has an active EPS affiliation (from check_adres). Empty when it was not captured (the result is then Inconclusive for this field).",
+          "name": "document_number",
+          "required": true,
+          "description": "The document number exactly as the candidate typed it.",
           "type_expr": "str",
-          "examples": [
-            "si",
-            "no"
-          ]
-        },
-        {
-          "name": "drug_use",
-          "required": false,
-          "description": "Whether the candidate uses or has used psychoactive substances.",
-          "type_expr": "str",
-          "examples": [
-            "si",
-            "no"
-          ]
-        },
-        {
-          "name": "availability",
-          "required": false,
-          "description": "Whether the candidate has time available to attend the medical appointments.",
-          "type_expr": "str",
-          "examples": [
-            "si",
-            "no"
-          ]
-        },
-        {
-          "name": "voice",
-          "required": false,
-          "description": "Whether this is a voice call. True skips the document and EPS evaluation (they are ignored) and the best verdict is Pre-approved; false or empty runs the full classification.",
-          "type_expr": "str",
-          "examples": [
-            "si",
-            "no"
-          ]
+          "examples": []
         }
       ],
       "outputs": [
         {
           "name": "success",
           "required": true,
-          "description": "Whether the classification was executed correctly.",
+          "description": "Execution status (bool).",
           "type_expr": "bool",
           "examples": []
         },
         {
-          "name": "result",
+          "name": "valid",
           "required": true,
-          "description": "Final classification: 'Approved', 'Pre-approved' (only with voice), 'Inconclusive', 'Rejected (Age)', 'Rejected (Timing)', 'Rejected (City)', 'Rejected (Children)', 'Rejected (C-Sections)', 'Rejected (Preeclampsia)', 'Rejected (BMI)', 'Rejected (Documentation)', 'Rejected (EPS)', 'Rejected (Drug Use)' or 'Rejected (Availability)'.",
+          "description": "True when the number is numeric and has the length its type allows.",
+          "type_expr": "bool",
+          "examples": []
+        },
+        {
+          "name": "normalized_number",
+          "required": false,
+          "description": "The number with only its digits. Present only when valid is true.",
           "type_expr": "str",
           "examples": []
         },
         {
-          "name": "eligibility_result",
-          "required": true,
-          "description": "Eligibility value for the GHL field: 'approved', 'pre-approved' (only with voice), 'rejected' or 'inconclusive'.",
-          "type_expr": "str",
-          "examples": []
-        },
-        {
-          "name": "not_eligibility_reason",
-          "required": true,
-          "description": "Reason for the GHL field: 'age', 'timing', 'city', 'children', 'c_sections', 'preeclampsia', 'bmi', 'documentation', 'eps', 'drug_use', 'availability' when rejected, 'missing_data (<field>)' with the first missing field (for example 'missing_data (document_type)') when inconclusive, 'none' when approved or pre-approved.",
-          "type_expr": "str",
-          "examples": []
-        },
-        {
-          "name": "errors",
-          "required": true,
-          "description": "Technical error message if classification failed. null in case of success.",
+          "name": "reason",
+          "required": false,
+          "description": "Why it is not valid: missing_type, unsupported_type, empty_number, not_numeric, too_short or too_long.",
           "type_expr": "str",
           "examples": []
         }
       ],
       "notes": [
-        "MANDATORY EXECUTION TRIGGER: execute this tool immediately upon reaching node Q__SQ_RUN_CLASSIFICATION — imperative, without exception — with all the data collected up to that point.",
-        "ARGUMENTS: send captured fields as-is; empty when missing. Do not invent values. bmi must be copied literally from calculate_bmi.",
-        "ARGUMENT RULE: city must be one of: Bogotá, Soacha, Zipaquirá, Chía, Mosquera, Funza, Cajicá, Madrid, La Calera, Cota, Facatativá, Sibaté, or 'Otro'. Any other city rejects the candidate by city.",
-        "ARGUMENT RULE: birth_type ('csection' or 'natural') is only required when the last birth was less than 18 months ago; otherwise it may be empty.",
-        "ARGUMENT RULE: voice is true only in a voice call and false (or empty) in every other channel. With voice true the document and the EPS are not evaluated at all (document_type and eps_active_affiliation are ignored even if they are sent: a voice agent does not send them) and the best verdict is Pre-approved. With voice false or empty the full classification runs.",
-        "ARGUMENT RULE: document_type is 'cedula_ciudadania', 'ppt' or 'other'. Only the first two are accepted. With voice false it may be empty (or an empty string): then the result is Inconclusive with not_eligibility_reason 'missing_data (document_type)'. A value that is not accepted is rejected by documentation.",
-        "ARGUMENT RULE: with voice false, eps_active_affiliation may be empty (or an empty string): then the result is Inconclusive with not_eligibility_reason 'missing_data (eps_active_affiliation)'. A 'no' is rejected by EPS.",
-        "EVALUATION ORDER: with voice false, document_type and eps_active_affiliation are the last data evaluated, in that order, so any other missing or failing data is reported first. With voice true the evaluation ends before them.",
-        "ARGUMENT RULE: abortions, preeclampsia, eps_active_affiliation, drug_use and availability accept 'si'/'no', 'yes'/'no', 'true'/'false' or '1'/'0', case-insensitive. So does voice.",
-        "SOURCE OF TRUTH RULE: use 'result' as the only authorized verdict. Nationality is recorded but never rejects. Do not replace this decision with agent heuristics.",
-        "POST-EXECUTION RULE: if 'result' is 'Inconclusive', request or reconfirm the missing data before calling the tool again.",
-        "POST-EXECUTION RULE: if 'result' starts with 'Rejected', communicate it with empathy and do not continue the qualification. If it is 'Approved' or 'Pre-approved', continue to the questions and scheduling step."
+        "MANDATORY EXECUTION: run it every time the candidate gives or corrects her document number, before anything is looked up with that number.",
+        "ABSOLUTE RULE: never judge the format of a number yourself (do not count its digits): only this tool decides if the number looks valid.",
+        "ARGUMENTS: document_type is cedula_ciudadania or ppt; document_number is exactly what she typed.",
+        "SOURCE OF TRUTH: valid decides. When valid is false, do not say what is wrong with the number: kindly ask her to check that she wrote it correctly and send it again. When valid is true, use normalized_number (only the digits) as the document number from then on.",
+        "SILENT ACTION: never tell her about the validation or the tool."
       ]
     }
   ],
@@ -3656,8 +3153,6 @@
     "AGENT": "Sofia",
     "COMPANY": "BabyNova",
     "APPT_ADDRESS": "Cra. 16 #88-81, Localidad de Chapinero. Edificio 9016, consultorios 606-607 (cerca de la estación de TransMilenio Virrey)",
-    "WA_ACCEPT": "sofia_greeting",
-    "WA_REJECT": "sofia_eps_cancel_booking",
     "MAX_TRY": "3",
     "MAX_RECHECK": "1",
     "MAX_REPEAT": "3",
@@ -3688,8 +3183,8 @@
     "Memory slots are referenced with square brackets in the DSL. Do not invent undeclared slots.",
     "Never verbalize the contents of internal variables, memory slots, or state IDs.",
     "If the state declares EXECUTE, call the tool immediately: it is your only valid action. FORBIDDEN to deduce or invent results; only use the most recent real output. If it fails or there is no data, stay in the state and retry.",
-    "IMPERATIVE RULES: The affiliation data must come from check_adres. The final classification must come from surrogate_classification. Do not use your own judgment for these values.",
-    "CRM DATA: the contact's name, document type and document number may already be in the CRM. Never ask again for something that is already there.",
+    "IMPERATIVE RULES: The affiliation data must come from check_adres. The format of the document number must come from validate_document_number. Do not use your own judgment for these values.",
+    "FIRST MESSAGE: the conversation starts with the candidate's answer to a template the platform already sent (document type, three buttons). Never greet, never introduce yourself again and never ask for the data authorization: the template already told her that by answering she accepts the data policy.",
     "PRIVACY: what check_adres returns (name, municipality, EPS, regime) is never repeated to the candidate.",
     "DOCUMENT NUMBER: ask only for the number, never for a photo or a copy of the document. Keep only the digits and letters of the number."
   ],

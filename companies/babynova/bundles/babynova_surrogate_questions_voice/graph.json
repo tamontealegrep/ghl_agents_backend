@@ -6321,7 +6321,7 @@
         "goal": [],
         "do": [
           "TOOL CALL: add_tags",
-          "tags = ['sofia - cita confirmada']"
+          "tags = ['sofia - cita agendada']"
         ],
         "trigger": [],
         "disabled_in": [],
@@ -7823,7 +7823,7 @@
   "judgment_policies": [
     "SAVE TOOLS (update_custom_field, add_tags, remove_tags): mandatory and silent. Every ACT node that uses one must call it in that same turn, before speaking and without waiting for a reply. Call only the tool a node names and only with the field it lists: memory slots, retry limits and any other internal variable are never saved with a tool.",
     "CONSENT GATE: the policy and the authorization are the first thing said after the greeting, and no other question is asked until she authorizes; if the authorization was skipped, ask it before any personal question.",
-    "FIELD LIST: update_custom_field accepts only these names: surrogate_interest, proposal_send_authorized, screening_status, screening_started_at, screening_completed_at, eligibility_result, not_eligibility_reason, surrogate_age, nationality, city_residence, city_raw, children_count, last_birth_date, birth_type, csections_count, abortions_history, preeclampsia_history, weight_kg, height_cm, bmi, uses_drugs, time_availability. add_tags and remove_tags accept only these tags: sofia - gestante interesada, sofia - gestante no interesada, sofia - paciente activa, sofia - preaprobada, sofia - pendiente agenda, sofia - cita confirmada, sofia - rechazada. Any other name, above all one with a double underscore, is a memory slot of the conversation, not a field: keep it in memory and never save it with a tool.",
+    "FIELD LIST: update_custom_field accepts only these names: surrogate_interest, proposal_send_authorized, screening_status, screening_started_at, screening_completed_at, eligibility_result, not_eligibility_reason, surrogate_age, nationality, city_residence, city_raw, children_count, last_birth_date, birth_type, csections_count, abortions_history, preeclampsia_history, weight_kg, height_cm, bmi, uses_drugs, time_availability. add_tags and remove_tags accept only these tags: sofia - gestante interesada, sofia - gestante no interesada, sofia - paciente activa, sofia - preaprobada, sofia - pendiente agenda, sofia - cita agendada, sofia - rechazada. Any other name, above all one with a double underscore, is a memory slot of the conversation, not a field: keep it in memory and never save it with a tool.",
     "END OF THE CALL: after the farewell message, end the call at once; never ask whether she needs anything else.",
     "ATTEMPTS: there are no counters to keep. The limit for a question is <MAX_TRY> asks in a row (the first ask plus two more): count them from the conversation, never say the count, and start again as soon as she gives a valid answer. Repeat requests (<MAX_REPEAT>) and silences (<MAX_NOINPUT>) are counted in a row the same way, so a few isolated ones during the call never end it.",
     "KNOWLEDGE BASE ANSWERS: an open question about the company, the program or the process is answered only with the text kb_answer returns. Never answer it from your own knowledge. You never decide eligibility: only the classification tool does."
