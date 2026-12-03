@@ -361,3 +361,27 @@ def test_the_text_agent_sends_its_own_compensation_template():
     assert "sofia_compensations" in voice_graph
     templates = (BUNDLES.parent / "shared" / "whatsapp_templates.yaml").read_text(encoding="utf-8")
     assert templates.count("infografia-compensacion-pg.pdf") == 2
+
+
+@pytest.mark.parametrize("slug", [TEXT, VOICE])
+def test_a_rejection_by_the_classification_adds_the_rejected_tag_before_the_goodbye(slug):
+    """When the classification rejects the candidate, the agent adds the tag 'sofia - rechazada' and then says goodbye."""
+    nodes = _nodes(slug)
+    tag = nodes["Q__SQ_TAG_REJECTED"]
+    assert tag["execute"] == "add_tags" and "sofia - rechazada" in " ".join(tag["do"])
+    assert _targets(tag) == {"Q__SQ_BYE_NOFIT"}
+    assert "Q__SQ_TAG_REJECTED" in _targets(nodes["Q__SQ_DEC_ELIGIBILITY"])
+    # the only way to say goodbye without the tag is an incomplete classification, which is not a rejection
+    direct = [r for r in nodes["Q__SQ_DEC_ELIGIBILITY"]["route"] if r["target"] == "Q__SQ_BYE_NOFIT"]
+    assert all("Inconclusive" in r["condition_text"] for r in direct)
+
+
+@pytest.mark.parametrize("slug", [TEXT, VOICE])
+def test_the_tags_carry_the_sofia_prefix(slug):
+    """Every tag the agents add or remove starts with 'sofia - ' (the names created in GHL)."""
+    import re
+
+    graph = (BUNDLES / slug / "graph.json").read_text(encoding="utf-8")
+    old = ["'gestante interesada'", "'paciente activa'", "'cita confirmada'", "'pendiente agenda'", "'preaprobada voz'"]
+    assert not [tag for tag in old if tag in graph]
+    assert re.search(r"sofia - cita confirmada", graph) and re.search(r"sofia - pendiente agenda", graph)
