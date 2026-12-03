@@ -372,26 +372,22 @@ def _handlers(slug: str) -> dict[str, dict]:
     return {h["node_id"]: h for h in graph["global_router"]["handlers"]}
 
 
-def test_voice_handles_corrections_emergencies_legal_advice_and_bank_data():
-    """Voice has its own answer for a correction, an emergency, legal advice and payments or bank details."""
+def test_voice_handles_corrections_and_emergencies_and_the_scope_rule_covers_legal_advice_and_payments():
+    """Voice has a handler for a correction and for an emergency; legal advice and payments go through the scope rule."""
     handlers = _handlers(VOICE)
     assert "Q__SQ_APPLY_CORRECTION" in _targets(handlers["HNDLR_CORRECTION"])
     assert _targets(handlers["HNDLR_EMERGENCY"]) == {"CALL_END"}
-    assert "no damos asesoría legal" in " ".join(handlers["HNDLR_LEGAL_ADVICE"]["say"])
-    assert "no manejamos pagos ni pedimos datos bancarios" in " ".join(handlers["HNDLR_PAYMENTS_DATA"]["say"])
-    for hid in ("HNDLR_LEGAL_ADVICE", "HNDLR_PAYMENTS_DATA"):
-        assert _targets(handlers[hid]) == {"[current_state]"}  # back to the question she was on
+    graph = json.loads((BUNDLES / VOICE / "graph.json").read_text(encoding="utf-8"))
+    rule = next(p for p in [*graph["say_policies"], *graph["judgment_policies"]] if "outside that purpose" in p)
+    assert "legal advice" in rule and "payments or bank details" in rule
 
 
-def test_voice_correction_updates_the_answer_and_runs_the_classification_again():
-    """A corrected answer is saved and the pre-qualification is evaluated again with it."""
-    nodes = _nodes(VOICE)
-    apply_ = nodes["Q__SQ_APPLY_CORRECTION"]
-    assert "[q__rechecking] = true" in " ".join(apply_["store"])
-    fields = {r["condition_text"].split("'")[1] for r in nodes["Q__SQ_DEC_CORRECTION"]["route"]}
-    assert {"age", "nationality", "city", "children", "birth", "birth_type", "csections", "abortions", "preeclampsia"} <= fields
-    assert {"weight", "height", "drugs", "availability"} <= fields
-    assert "Q__SQ_RUN_CLASSIFICATION" in _targets(nodes["Q__SQ_SYNC_NATIONALITY"])  # a corrected nationality does not re-ask the city
+def test_voice_correction_is_one_step_that_saves_the_answer_and_goes_back_to_where_she_was():
+    """A corrected answer is saved in GHL; the questions go on where she was, or are evaluated again if they were finished."""
+    step = _nodes(VOICE)["Q__SQ_APPLY_CORRECTION"]
+    assert step["execute"] == "update_custom_field"
+    assert "[q__fix_resume] = [current_state]" in " ".join(step["do"])
+    assert {"Q__SQ_RUN_CLASSIFICATION", "[q__fix_resume]"} == _targets(step)
 
 
 def test_identification_keeps_only_the_situations_that_make_sense_for_its_short_flow():
