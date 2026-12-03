@@ -40,9 +40,9 @@ def test_the_eps_lookup_is_saved_before_the_classification(nodes):
 @pytest.mark.parametrize(
     ("node_id", "tool", "tag"),
     [
-        ("I__ID_TAG_PRE_RM", "remove_tags", "preaprobada voz"),
-        ("I__ID_TAG_PASS", "add_tags", "aprobada"),
-        ("I__ID_TAG_EPS", "add_tags", "rechazada eps"),
+        ("I__ID_TAG_PRE_RM", "remove_tags", "sofia - preaprobada"),
+        ("I__ID_TAG_PASS", "add_tags", "sofia - aprobada"),
+        ("I__ID_TAG_EPS", "add_tags", "sofia - inactiva eps"),
     ],
 )
 def test_tags_follow_the_result(nodes, node_id, tool, tag):
@@ -52,7 +52,7 @@ def test_tags_follow_the_result(nodes, node_id, tool, tag):
 
 
 def test_documentation_and_eps_rejections_get_the_eps_tag(nodes):
-    """Only rejections by document or EPS get `rechazada eps`; the approved ones get `aprobada`."""
+    """Only rejections by document or EPS get `sofia - inactiva eps`; the approved ones get `sofia - aprobada`."""
     routes = " ".join(str(r) for r in nodes["I__ID_DEC_RESULT"]["route"])
     assert "'Approved' -> GO_TO: I__ID_TAG_PASS" in routes
     assert "'documentation' -> GO_TO: I__ID_TAG_EPS" in routes

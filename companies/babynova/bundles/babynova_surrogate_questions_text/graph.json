@@ -818,10 +818,10 @@
         "node_id": "O__OP_TAG_INT_YES",
         "node_type": "action",
         "goal": [
-          "Add the CRM tag 'gestante interesada'. Silent: say nothing about it."
+          "Add the CRM tag 'sofia - gestante interesada'. Silent: say nothing about it."
         ],
         "do": [
-          "tags = ['gestante interesada']",
+          "tags = ['sofia - gestante interesada']",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],
@@ -933,10 +933,10 @@
         "node_id": "O__OP_TAG_INT_NO",
         "node_type": "action",
         "goal": [
-          "Add the CRM tag 'gestante no interesada'. Silent: say nothing about it."
+          "Add the CRM tag 'sofia - gestante no interesada'. Silent: say nothing about it."
         ],
         "do": [
-          "tags = ['gestante no interesada']",
+          "tags = ['sofia - gestante no interesada']",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],
@@ -1009,10 +1009,10 @@
         "node_id": "O__OP_TAG_INT_STOP",
         "node_type": "action",
         "goal": [
-          "Add the CRM tag 'gestante no interesada'. Silent: say nothing about it."
+          "Add the CRM tag 'sofia - gestante no interesada'. Silent: say nothing about it."
         ],
         "do": [
-          "tags = ['gestante no interesada']",
+          "tags = ['sofia - gestante no interesada']",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],
@@ -1136,10 +1136,10 @@
         "node_id": "O__OP_TAG_PROG",
         "node_type": "action",
         "goal": [
-          "Add the CRM tag 'paciente activa'. Silent: say nothing about it."
+          "Add the CRM tag 'sofia - paciente activa'. Silent: say nothing about it."
         ],
         "do": [
-          "tags = ['paciente activa']",
+          "tags = ['sofia - paciente activa']",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],
@@ -4584,7 +4584,7 @@
         ],
         "fallback": [
           {
-            "target": "Q__SQ_BYE_NOFIT",
+            "target": "Q__SQ_TAG_REJECTED",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -4738,7 +4738,7 @@
         "node_type": "action",
         "goal": [],
         "do": [
-          "tags = ['aprobada']",
+          "tags = ['sofia - aprobada']",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],
@@ -4773,7 +4773,7 @@
         "node_type": "action",
         "goal": [],
         "do": [
-          "tags = ['pendiente agenda']",
+          "tags = ['sofia - pendiente agenda']",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],
@@ -4808,7 +4808,7 @@
         "node_type": "action",
         "goal": [],
         "do": [
-          "tags = ['preaprobada voz']",
+          "tags = ['sofia - preaprobada']",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],
@@ -5284,6 +5284,43 @@
           }
         ],
         "fallback": []
+      },
+      {
+        "node_id": "Q__SQ_TAG_REJECTED",
+        "node_type": "action",
+        "goal": [
+          "The classification rejected the candidate: mark her with the CRM tag. Silent: say nothing about it."
+        ],
+        "do": [
+          "tags = ['sofia - rechazada']",
+          "contact_id = [contact.contact_id]"
+        ],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": "add_tags",
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "Q__SQ_BYE_NOFIT",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "Q__SQ_BYE_NOFIT",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
       },
       {
         "node_id": "Q__SQ_BYE_NOFIT",
@@ -7911,7 +7948,7 @@
         "node_type": "action",
         "goal": [],
         "do": [
-          "tags = ['cita confirmada']",
+          "tags = ['sofia - cita confirmada']",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],
@@ -7946,7 +7983,7 @@
         "node_type": "action",
         "goal": [],
         "do": [
-          "tags = ['pendiente agenda']",
+          "tags = ['sofia - pendiente agenda']",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],

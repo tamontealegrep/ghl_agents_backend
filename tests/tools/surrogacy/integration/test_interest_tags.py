@@ -8,9 +8,9 @@ import pytest
 BUNDLES = Path(__file__).resolve().parents[4] / "companies" / "babynova" / "bundles"
 AGENTS = ["babynova_surrogate_questions_text", "babynova_surrogate_questions_voice"]
 TAG_STATES = {
-    "O__OP_TAG_INT_YES": "gestante interesada",
-    "O__OP_TAG_INT_NO": "gestante no interesada",
-    "O__OP_TAG_PROG": "paciente activa",
+    "O__OP_TAG_INT_YES": "sofia - gestante interesada",
+    "O__OP_TAG_INT_NO": "sofia - gestante no interesada",
+    "O__OP_TAG_PROG": "sofia - paciente activa",
 }
 
 

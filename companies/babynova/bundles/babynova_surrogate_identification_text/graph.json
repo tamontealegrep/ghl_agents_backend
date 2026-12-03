@@ -1571,7 +1571,7 @@
         "node_type": "action",
         "goal": [],
         "do": [
-          "tags = ['preaprobada voz']",
+          "tags = ['sofia - preaprobada']",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],
@@ -1652,7 +1652,7 @@
         "node_type": "action",
         "goal": [],
         "do": [
-          "tags = ['aprobada']",
+          "tags = ['sofia - aprobada']",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],
@@ -1687,7 +1687,7 @@
         "node_type": "action",
         "goal": [],
         "do": [
-          "tags = ['rechazada eps']",
+          "tags = ['sofia - inactiva eps']",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],
@@ -1915,7 +1915,7 @@
         "node_type": "action",
         "goal": [],
         "do": [
-          "tags = ['cita confirmada', 'pendiente agenda']",
+          "tags = ['sofia - cita confirmada', 'sofia - pendiente agenda']",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],
