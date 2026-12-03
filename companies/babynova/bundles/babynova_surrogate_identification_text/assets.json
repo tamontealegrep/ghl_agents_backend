@@ -10,81 +10,6 @@
     "outputs": []
   },
   {
-    "name": "send_whatsapp_template",
-    "description": "Envía a un contacto de GoHighLevel una plantilla de WhatsApp aprobada.",
-    "notes": [
-      "MANDATORY EXECUTION: ejecútala cuando el flujo pida enviar una plantilla de WhatsApp al contacto (por ejemplo para retomar a quien no ha escrito en las últimas 24 horas). La plantilla la define el flujo con su nombre e idioma; nunca inventes un nombre.",
-      "ARGUMENTS: template_name y language (los que indica el flujo), contact_id y location_id (disponibles en el contexto del contacto). body_variables solo si la plantilla tiene variables: los valores en orden, una variable por elemento de la lista (aunque el valor lleve comas), o {{contact.first_name}} para el nombre del contacto, que GHL resuelve. Debe haber exactamente tantos elementos como variables tiene la plantilla (la primera variable es el primer elemento, la segunda el segundo, y así): si faltan o sobran, WhatsApp rechaza el mensaje con el error (#132000), número de parámetros distinto del esperado. from_number_id, to_number y category solo si el flujo los indica.",
-      "BEHAVIOUR: GHL identifica la plantilla por nombre e idioma, no por el ID numérico de su lista; el contacto recibe la plantilla aprobada (la herramienta rellena sola el texto que GHL exige). Fuera de las 24 horas de WhatsApp solo una plantilla llega al contacto.",
-      "SOURCE OF TRUTH: usa success para confirmar que GHL aceptó el mensaje; message_id y conversation_id identifican lo enviado. Si success es false, no digas que se envió.",
-      "SILENT ACTION: no le cuentes a la persona detalles técnicos del envío (IDs, plantilla, herramienta)."
-    ],
-    "inputs": [
-      {
-        "name": "template_name",
-        "required": true,
-        "description": "Nombre de la plantilla en GHL, tal como lo indica el flujo (ej. sam_fc_es)."
-      },
-      {
-        "name": "language",
-        "required": true,
-        "description": "Idioma de la plantilla tal como lo muestra GHL: es, en_US o pt_BR."
-      },
-      {
-        "name": "contact_id",
-        "required": false,
-        "description": "ID del contacto en GHL (disponible en context.contact_id)."
-      },
-      {
-        "name": "location_id",
-        "required": false,
-        "description": "ID de la ubicación (subcuenta) del contacto en GHL (disponible en context.location_id). Elige el token de la subcuenta."
-      },
-      {
-        "name": "body_variables",
-        "required": false,
-        "description": "Valores de las variables del cuerpo, en orden, un elemento por variable de la plantilla. Ejemplos: ['{{contact.first_name}}'] o, para una plantilla con fecha y hora, ['Miércoles, 2 de DICIEMBRE de 2026', '11:00 a.m'] (dos elementos: la fecha lleva una coma y no se parte)."
-      },
-      {
-        "name": "category",
-        "required": false,
-        "description": "Categoría de la plantilla: UTILITY, MARKETING o AUTHENTICATION. Si falta, el backend usa la registrada para esa plantilla (sofia_compensations es MARKETING y lleva su PDF en el encabezado), o UTILITY."
-      },
-      {
-        "name": "from_number_id",
-        "required": false,
-        "description": "ID del número de WhatsApp remitente. Si falta, el predeterminado de la subcuenta."
-      },
-      {
-        "name": "to_number",
-        "required": false,
-        "description": "Número de WhatsApp del contacto en formato internacional. Si falta, el que GHL tiene del contacto."
-      }
-    ],
-    "outputs": [
-      {
-        "name": "success",
-        "required": true,
-        "description": "Indica si GHL aceptó el mensaje."
-      },
-      {
-        "name": "message_id",
-        "required": false,
-        "description": "ID del mensaje que creó GHL."
-      },
-      {
-        "name": "conversation_id",
-        "required": false,
-        "description": "ID de la conversación del contacto."
-      },
-      {
-        "name": "errors",
-        "required": false,
-        "description": "Mensaje de error si el envío falló."
-      }
-    ]
-  },
-  {
     "name": "find_appointment",
     "description": "Authorized search tool for existing appointments.",
     "notes": [
@@ -345,61 +270,6 @@
     ]
   },
   {
-    "name": "get_contact",
-    "description": "Lee los datos de un contacto de GoHighLevel: los campos normales (nombre, correo, teléfono, dirección, país...), las etiquetas y los campos personalizados con valor.",
-    "notes": [
-      "MANDATORY EXECUTION: ejecútala cuando el flujo necesite saber qué datos ya tiene el contacto en el CRM antes de preguntarle o de decidir el siguiente paso (por ejemplo para retomar una conversación). Solo lee: no cambia nada.",
-      "ARGUMENTS: contact_id y location_id (disponibles en el contexto del contacto).",
-      "BEHAVIOUR: devuelve solo los datos que tienen valor. Los campos personalizados vienen como nombre del campo -> valor; si no se puede leer su definición, el nombre es el ID del campo.",
-      "SOURCE OF TRUTH: usa success para confirmar que GHL respondió. Si success es false, el motivo viene en errors: no inventes ni supongas ningún dato del contacto.",
-      "SILENT ACTION: no le cuentes a la persona detalles técnicos de la consulta (IDs, campos, herramienta)."
-    ],
-    "inputs": [
-      {
-        "name": "contact_id",
-        "required": true,
-        "description": "ID del contacto en GHL (disponible en context.contact_id)."
-      },
-      {
-        "name": "location_id",
-        "required": false,
-        "description": "ID de la ubicación (subcuenta) del contacto en GHL (disponible en context.location_id). Elige el token y permite dar los campos personalizados por nombre."
-      }
-    ],
-    "outputs": [
-      {
-        "name": "success",
-        "required": true,
-        "description": "Indica si GHL devolvió el contacto."
-      },
-      {
-        "name": "contact_id",
-        "required": false,
-        "description": "Eco del ID del contacto."
-      },
-      {
-        "name": "fields",
-        "required": false,
-        "description": "Datos del contacto que tienen valor, como objeto JSON nombre -> valor: first_name, last_name, name, email, phone, address1, city, state, postal_code, website, timezone, source, date_of_birth, country, assigned_to, dnd, type, date_added y date_updated."
-      },
-      {
-        "name": "tags",
-        "required": false,
-        "description": "Las etiquetas que tiene el contacto."
-      },
-      {
-        "name": "custom_fields",
-        "required": false,
-        "description": "Campos personalizados con valor, como objeto JSON nombre del campo -> valor. Ejemplo: {'city_residence': 'Bogotá', 'surrogate_age': '30'}."
-      },
-      {
-        "name": "errors",
-        "required": false,
-        "description": "Mensaje de error si la consulta falló."
-      }
-    ]
-  },
-  {
     "name": "check_adres",
     "description": "Authorized tool that checks the health-system (EPS) affiliation of a person in ADRES/BDUA from the identity document. Its output is the source of truth for the affiliation.",
     "notes": [
@@ -451,124 +321,47 @@
     ]
   },
   {
-    "name": "surrogate_classification",
-    "description": "Authorized final classification tool for medical and demographic eligibility. Its response is the only authorized source to resolve if the candidate is approved, pre-approved (voice calls only), rejected or inconclusive.",
+    "name": "validate_document_number",
+    "description": "Checks that an identity document number is numeric and has the right length for its type (cédula de ciudadanía or PPT). It does not look the document up.",
     "notes": [
-      "MANDATORY EXECUTION TRIGGER: execute this tool immediately upon reaching node Q__SQ_RUN_CLASSIFICATION — imperative, without exception — with all the data collected up to that point.",
-      "ARGUMENTS: send captured fields as-is; empty when missing. Do not invent values. bmi must be copied literally from calculate_bmi.",
-      "ARGUMENT RULE: city must be one of: Bogotá, Soacha, Zipaquirá, Chía, Mosquera, Funza, Cajicá, Madrid, La Calera, Cota, Facatativá, Sibaté, or 'Otro'. Any other city rejects the candidate by city.",
-      "ARGUMENT RULE: birth_type ('csection' or 'natural') is only required when the last birth was less than 18 months ago; otherwise it may be empty.",
-      "ARGUMENT RULE: voice is true only in a voice call and false (or empty) in every other channel. With voice true the document and the EPS are not evaluated at all (document_type and eps_active_affiliation are ignored even if they are sent: a voice agent does not send them) and the best verdict is Pre-approved. With voice false or empty the full classification runs.",
-      "ARGUMENT RULE: document_type is 'cedula_ciudadania', 'ppt' or 'other'. Only the first two are accepted. With voice false it may be empty (or an empty string): then the result is Inconclusive with not_eligibility_reason 'missing_data (document_type)'. A value that is not accepted is rejected by documentation.",
-      "ARGUMENT RULE: with voice false, eps_active_affiliation may be empty (or an empty string): then the result is Inconclusive with not_eligibility_reason 'missing_data (eps_active_affiliation)'. A 'no' is rejected by EPS.",
-      "EVALUATION ORDER: with voice false, document_type and eps_active_affiliation are the last data evaluated, in that order, so any other missing or failing data is reported first. With voice true the evaluation ends before them.",
-      "ARGUMENT RULE: abortions, preeclampsia, eps_active_affiliation, drug_use and availability accept 'si'/'no', 'yes'/'no', 'true'/'false' or '1'/'0', case-insensitive. So does voice.",
-      "SOURCE OF TRUTH RULE: use 'result' as the only authorized verdict. Nationality is recorded but never rejects. Do not replace this decision with agent heuristics.",
-      "POST-EXECUTION RULE: if 'result' is 'Inconclusive', request or reconfirm the missing data before calling the tool again.",
-      "POST-EXECUTION RULE: if 'result' starts with 'Rejected', communicate it with empathy and do not continue the qualification. If it is 'Approved' or 'Pre-approved', continue to the questions and scheduling step."
+      "MANDATORY EXECUTION: run it every time the candidate gives or corrects her document number, before anything is looked up with that number.",
+      "ABSOLUTE RULE: never judge the format of a number yourself (do not count its digits): only this tool decides if the number looks valid.",
+      "ARGUMENTS: document_type is cedula_ciudadania or ppt; document_number is exactly what she typed.",
+      "SOURCE OF TRUTH: valid decides. When valid is false, do not say what is wrong with the number: kindly ask her to check that she wrote it correctly and send it again. When valid is true, use normalized_number (only the digits) as the document number from then on.",
+      "SILENT ACTION: never tell her about the validation or the tool."
     ],
     "inputs": [
       {
-        "name": "age",
-        "required": false,
-        "description": "Candidate age in years. Numeric value when it exists."
-      },
-      {
-        "name": "city",
-        "required": false,
-        "description": "Candidate city of residence in Colombia. Must be one of the allowed cities or Otro."
-      },
-      {
-        "name": "nationality",
-        "required": false,
-        "description": "Nationality as an ISO 3166-1 alpha-3 code. Recorded only; never rejects."
-      },
-      {
-        "name": "number_of_children",
-        "required": false,
-        "description": "Number of children born alive. Numeric value when it exists."
-      },
-      {
-        "name": "last_birth_date",
-        "required": false,
-        "description": "Date of the last birth, YYYY-MM-DD (also accepts YYYY/MM/DD). Empty when it does not exist."
-      },
-      {
-        "name": "birth_type",
-        "required": false,
-        "description": "Type of the last birth: csection or natural. Required only when the last birth was less than 18 months ago."
-      },
-      {
-        "name": "number_of_c_sections",
-        "required": false,
-        "description": "Total number of C-sections. Use 0 when none."
-      },
-      {
-        "name": "abortions",
-        "required": false,
-        "description": "Whether the candidate has had an abortion. Recorded only."
-      },
-      {
-        "name": "preeclampsia",
-        "required": false,
-        "description": "Whether the candidate has a history of preeclampsia."
-      },
-      {
-        "name": "bmi",
-        "required": false,
-        "description": "Body mass index calculated by calculate_bmi. Never estimated by hand."
-      },
-      {
         "name": "document_type",
-        "required": false,
-        "description": "Identity document: cedula_ciudadania, ppt or other. Empty when it was not captured (the result is then Inconclusive for this field)."
+        "required": true,
+        "description": "Document type: cedula_ciudadania or ppt."
       },
       {
-        "name": "eps_active_affiliation",
-        "required": false,
-        "description": "Whether the candidate has an active EPS affiliation (from check_adres). Empty when it was not captured (the result is then Inconclusive for this field)."
-      },
-      {
-        "name": "drug_use",
-        "required": false,
-        "description": "Whether the candidate uses or has used psychoactive substances."
-      },
-      {
-        "name": "availability",
-        "required": false,
-        "description": "Whether the candidate has time available to attend the medical appointments."
-      },
-      {
-        "name": "voice",
-        "required": false,
-        "description": "Whether this is a voice call. True skips the document and EPS evaluation (they are ignored) and the best verdict is Pre-approved; false or empty runs the full classification."
+        "name": "document_number",
+        "required": true,
+        "description": "The document number exactly as the candidate typed it."
       }
     ],
     "outputs": [
       {
         "name": "success",
         "required": true,
-        "description": "Whether the classification was executed correctly."
+        "description": "Execution status (bool)."
       },
       {
-        "name": "result",
+        "name": "valid",
         "required": true,
-        "description": "Final classification: 'Approved', 'Pre-approved' (only with voice), 'Inconclusive', 'Rejected (Age)', 'Rejected (Timing)', 'Rejected (City)', 'Rejected (Children)', 'Rejected (C-Sections)', 'Rejected (Preeclampsia)', 'Rejected (BMI)', 'Rejected (Documentation)', 'Rejected (EPS)', 'Rejected (Drug Use)' or 'Rejected (Availability)'."
+        "description": "True when the number is numeric and has the length its type allows."
       },
       {
-        "name": "eligibility_result",
-        "required": true,
-        "description": "Eligibility value for the GHL field: 'approved', 'pre-approved' (only with voice), 'rejected' or 'inconclusive'."
+        "name": "normalized_number",
+        "required": false,
+        "description": "The number with only its digits. Present only when valid is true."
       },
       {
-        "name": "not_eligibility_reason",
-        "required": true,
-        "description": "Reason for the GHL field: 'age', 'timing', 'city', 'children', 'c_sections', 'preeclampsia', 'bmi', 'documentation', 'eps', 'drug_use', 'availability' when rejected, 'missing_data (<field>)' with the first missing field (for example 'missing_data (document_type)') when inconclusive, 'none' when approved or pre-approved."
-      },
-      {
-        "name": "errors",
-        "required": true,
-        "description": "Technical error message if classification failed. null in case of success."
+        "name": "reason",
+        "required": false,
+        "description": "Why it is not valid: missing_type, unsupported_type, empty_number, not_numeric, too_short or too_long."
       }
     ]
   }

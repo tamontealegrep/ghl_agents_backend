@@ -15,6 +15,7 @@ from agent_backend.builtin_tools.endpoints import (
     time_now,
     update_contact,
     update_opportunity,
+    validate_document_number,
 )
 from agent_backend.builtin_tools.endpoints import (
     echo as echo_endpoint,
@@ -69,6 +70,13 @@ router.add_api_route(
     methods=["POST"],
     response_model=calculate_bmi.CalculateBmiResponse,
     tags=["utils.calculate_bmi"],
+)
+router.add_api_route(
+    "/validate-document-number",
+    validate_document_number.validate_document_number,
+    methods=["POST"],
+    response_model=validate_document_number.ValidateDocumentNumberResponse,
+    tags=["utils.validate_document_number"],
 )
 router.add_api_route(
     "/update-custom-field",
