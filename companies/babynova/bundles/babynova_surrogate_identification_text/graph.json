@@ -133,34 +133,6 @@
         "fallback": []
       },
       {
-        "node_id": "O__OP_BYE_WRONG",
-        "node_type": "message",
-        "goal": [
-          "Apologize for the wrong contact and say goodbye."
-        ],
-        "do": [],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [
-          "Sorry for the bother. Have a nice day!"
-        ],
-        "say_verbatim": false,
-        "execute": null,
-        "store": [],
-        "capture": [],
-        "eval": "code",
-        "route": [
-          {
-            "target": "O__OP_END_WRONG",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ],
-        "fallback": []
-      },
-      {
         "node_id": "I__ID_START",
         "node_type": "start",
         "goal": [],
@@ -2040,24 +2012,6 @@
         "fallback": []
       },
       {
-        "node_id": "O__OP_END_WRONG",
-        "node_type": "terminal",
-        "goal": [
-          "Close the conversation when the contact is not the right person."
-        ],
-        "do": [],
-        "trigger": [],
-        "disabled_in": [],
-        "say": [],
-        "say_verbatim": false,
-        "execute": "end_call",
-        "store": [],
-        "capture": [],
-        "eval": "code",
-        "route": [],
-        "fallback": []
-      },
-      {
         "node_id": "I__ID_END",
         "node_type": "terminal",
         "goal": [
@@ -2189,70 +2143,6 @@
         ]
       },
       {
-        "node_id": "H_WRONG",
-        "node_type": "message",
-        "goal": [],
-        "do": [],
-        "trigger": [
-          "número equivocado",
-          "se equivocaron de número",
-          "aquí no vive",
-          "no conozco a esa persona",
-          "este no es su número"
-        ],
-        "disabled_in": [],
-        "say": [
-          "I understand, sorry for the bother."
-        ],
-        "say_verbatim": false,
-        "execute": null,
-        "store": [],
-        "capture": [],
-        "eval": "code",
-        "route": [
-          {
-            "target": "O__OP_BYE_WRONG",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ],
-        "fallback": []
-      },
-      {
-        "node_id": "H_3P_PRIV",
-        "node_type": "message",
-        "goal": [],
-        "do": [],
-        "trigger": [
-          "soy la mamá",
-          "soy el esposo",
-          "soy un familiar",
-          "ella no está",
-          "yo le paso el mensaje"
-        ],
-        "disabled_in": [],
-        "say": [
-          "Thank you. For privacy reasons I need to speak directly with the account holder about a personal matter, so please ask her to write to us here."
-        ],
-        "say_verbatim": false,
-        "execute": null,
-        "store": [],
-        "capture": [],
-        "eval": "code",
-        "route": [
-          {
-            "target": "O__OP_BYE_WRONG",
-            "condition_text": null,
-            "is_mechanical": true,
-            "python_expression": null,
-            "reason": null
-          }
-        ],
-        "fallback": []
-      },
-      {
         "node_id": "H_NO_TALK",
         "node_type": "message",
         "goal": [],
@@ -2280,47 +2170,6 @@
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
-            "reason": null
-          }
-        ],
-        "fallback": []
-      },
-      {
-        "node_id": "H_REPEAT",
-        "node_type": "message",
-        "goal": [],
-        "do": [
-          "[repeat_count] = [repeat_count] + 1"
-        ],
-        "trigger": [
-          "me repites",
-          "no escuché",
-          "qué dijiste",
-          "repítelo",
-          "no entendí la pregunta"
-        ],
-        "disabled_in": [],
-        "say": [
-          "Of course, I will repeat it."
-        ],
-        "say_verbatim": false,
-        "execute": null,
-        "store": [],
-        "capture": [],
-        "eval": "code",
-        "route": [
-          {
-            "target": "[current_state]",
-            "condition_text": "IF [repeat_count] < <MAX_REPEAT> -> GO_TO: [current_state]",
-            "is_mechanical": true,
-            "python_expression": "repeat_count < MAX_REPEAT",
-            "reason": null
-          },
-          {
-            "target": "CONVERSATION_END",
-            "condition_text": "IF [repeat_count] >= <MAX_REPEAT> -> GO_TO: CONVERSATION_END",
-            "is_mechanical": true,
-            "python_expression": "repeat_count >= MAX_REPEAT",
             "reason": null
           }
         ],
@@ -2447,6 +2296,38 @@
         "disabled_in": [],
         "say": [
           "I cannot give diagnoses or medical recommendations through this channel. The right team will go over your medical questions later."
+        ],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "[current_state]",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "H_LEGAL_ADVICE",
+        "node_type": "message",
+        "goal": [],
+        "do": [],
+        "trigger": [
+          "asesoría legal",
+          "consejo legal",
+          "redacta un contrato",
+          "cláusulas legales",
+          "garantía legal"
+        ],
+        "disabled_in": [],
+        "say": [
+          "We do not give detailed legal advice in this conversation. If you move forward, the right team will go over the legal aspects with you."
         ],
         "say_verbatim": false,
         "execute": null,
@@ -3127,7 +3008,6 @@
     "APPT_ADDRESS": "Cra. 16 #88-81, Localidad de Chapinero. Edificio 9016, consultorios 606-607 (cerca de la estación de TransMilenio Virrey)",
     "MAX_TRY": "3",
     "MAX_RECHECK": "1",
-    "MAX_REPEAT": "3",
     "MAX_NOINPUT": "3",
     "DATA_LAW": "Política de Privacidad y Protección de Datos Personales de Novafem S.A.S, que se da en cumplimiento de lo dispuesto por el artículo 15 de la Constitución Política de 1991, así como por la Ley 1581 de 2012, el Decreto 1377 de 2013 y el Decreto 886 de 2014. Que puedes encontrar en https://www.babynovaclinic.com/wp-content/uploads/2026/05/PO-GJ-02-Politica-de-Privacidad-y-Uso-de-Datos-Novafem-V2-27052025.pdf"
   },

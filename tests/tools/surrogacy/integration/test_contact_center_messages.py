@@ -365,3 +365,38 @@ def test_text_confirms_the_appointment_at_once_because_the_eps_was_already_verif
     node = _nodes(TEXT)["SC__SC_TAG_SET"]
     assert node["execute"] == "add_tags" and "tags = ['sofia - cita confirmada']" in " ".join(node["do"])
     assert "cita agendada" not in (BUNDLES / TEXT / "graph.json").read_text(encoding="utf-8")
+
+
+def _handlers(slug: str) -> dict[str, dict]:
+    graph = json.loads((BUNDLES / slug / "graph.json").read_text(encoding="utf-8"))
+    return {h["node_id"]: h for h in graph["global_router"]["handlers"]}
+
+
+def test_voice_handles_corrections_emergencies_legal_advice_and_bank_data():
+    """Voice has its own answer for a correction, an emergency, legal advice and payments or bank details."""
+    handlers = _handlers(VOICE)
+    assert "Q__SQ_APPLY_CORRECTION" in _targets(handlers["HNDLR_CORRECTION"])
+    assert _targets(handlers["HNDLR_EMERGENCY"]) == {"CALL_END"}
+    assert "no damos asesoría legal" in " ".join(handlers["HNDLR_LEGAL_ADVICE"]["say"])
+    assert "no manejamos pagos ni pedimos datos bancarios" in " ".join(handlers["HNDLR_PAYMENTS_DATA"]["say"])
+    for hid in ("HNDLR_LEGAL_ADVICE", "HNDLR_PAYMENTS_DATA"):
+        assert _targets(handlers[hid]) == {"[current_state]"}  # back to the question she was on
+
+
+def test_voice_correction_updates_the_answer_and_runs_the_classification_again():
+    """A corrected answer is saved and the pre-qualification is evaluated again with it."""
+    nodes = _nodes(VOICE)
+    apply_ = nodes["Q__SQ_APPLY_CORRECTION"]
+    assert "[q__rechecking] = true" in " ".join(apply_["store"])
+    fields = {r["condition_text"].split("'")[1] for r in nodes["Q__SQ_DEC_CORRECTION"]["route"]}
+    assert {"age", "nationality", "city", "children", "birth", "birth_type", "csections", "abortions", "preeclampsia"} <= fields
+    assert {"weight", "height", "drugs", "availability"} <= fields
+    assert "Q__SQ_RUN_CLASSIFICATION" in _targets(nodes["Q__SQ_SYNC_NATIONALITY"])  # a corrected nationality does not re-ask the city
+
+
+def test_identification_keeps_only_the_situations_that_make_sense_for_its_short_flow():
+    """Identification does not handle wrong numbers, third parties or repeat requests, and it does handle legal advice."""
+    handlers = _handlers(IDENT)
+    assert not {"H_WRONG", "H_3P_PRIV", "H_REPEAT"} & set(handlers)
+    assert "H_LEGAL_ADVICE" in handlers and _targets(handlers["H_LEGAL_ADVICE"]) == {"[current_state]"}
+    assert "O__OP_BYE_WRONG" not in _nodes(IDENT)
