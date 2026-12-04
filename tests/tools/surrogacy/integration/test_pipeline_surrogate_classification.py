@@ -35,7 +35,7 @@ def test_surrogate_valid_payload_approved():
         "success": True,
         "result": "Approved",
         "eligibility_result": "approved",
-        "not_eligibility_reason": "none",
+        "not_eligibility_reason": "no_reason",
         "errors": None,
     }
 
@@ -69,7 +69,7 @@ def test_surrogate_voice_pre_approved_without_document_or_eps():
         "success": True,
         "result": "Pre-approved",
         "eligibility_result": "pre-approved",
-        "not_eligibility_reason": "none",
+        "not_eligibility_reason": "no_reason",
         "errors": None,
     }
 

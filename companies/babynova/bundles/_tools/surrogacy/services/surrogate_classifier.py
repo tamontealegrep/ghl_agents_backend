@@ -59,6 +59,9 @@ _C_SECTION_VALUES = {"CSECTION", "C_SECTION", "CESAREA", "C-SECTION", "C SECTION
 _NATURAL_VALUES = {"NATURAL", "PARTO NATURAL", "VAGINAL", "NORMAL"}
 _ALLOWED_DOCUMENTS = {"CEDULA_CIUDADANIA", "PPT"}
 
+# Value of GHL's `not_eligibility_reason` when there is no reason. Not "none": the runtime drops that word as an empty value.
+NO_REASON = "no_reason"
+
 _ELIGIBILITY_REASON_BY_REJECTION = {
     "Age": "age",
     "Timing": "timing",
@@ -80,13 +83,13 @@ def eligibility_fields(result: str, missing_field: str | None = None) -> tuple[s
     Si el resultado es Inconclusive y se conoce el dato faltante, el motivo es `missing_data (<campo>)`.
     """
     if result == "Approved":
-        return "approved", "none"
+        return "approved", NO_REASON
     if result == "Pre-approved":
-        return "pre-approved", "none"
+        return "pre-approved", NO_REASON
     if result == "Inconclusive":
         return "inconclusive", f"missing_data ({missing_field})" if missing_field else "missing_data"
     rejection = result.partition("(")[2].rstrip(")")
-    return "rejected", _ELIGIBILITY_REASON_BY_REJECTION.get(rejection, "none")
+    return "rejected", _ELIGIBILITY_REASON_BY_REJECTION.get(rejection, NO_REASON)
 
 
 def _parse_birth_type(value: Any) -> str | None:

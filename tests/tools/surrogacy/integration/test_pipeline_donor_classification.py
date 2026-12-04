@@ -34,7 +34,7 @@ def test_donor_valid_payload_eligible():
         "success": True,
         "result": "Approved",
         "eligibility_result": "eligible",
-        "not_eligibility_reason": "none",
+        "not_eligibility_reason": "no_reason",
         "errors": None,
     }
 

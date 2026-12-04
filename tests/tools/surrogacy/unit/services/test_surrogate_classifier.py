@@ -262,7 +262,7 @@ def test_missing_eps_inconclusive(valid, value):
 @pytest.mark.parametrize(
     "result,expected",
     [
-        ("Approved", ("approved", "none")),
+        ("Approved", ("approved", "no_reason")),
         ("Inconclusive", ("inconclusive", "missing_data")),
         ("Rejected (Age)", ("rejected", "age")),
         ("Rejected (Timing)", ("rejected", "timing")),
@@ -345,7 +345,7 @@ def test_voice_still_reports_the_missing_data(valid):
 
 def test_pre_approved_eligibility_fields():
     """Pre-approved is saved to GoHighLevel as 'pre-approved', with no rejection reason."""
-    assert eligibility_fields("Pre-approved") == ("pre-approved", "none")
+    assert eligibility_fields("Pre-approved") == ("pre-approved", "no_reason")
 
 
 @pytest.mark.parametrize("bmi", ["18.0", "29.9"])
