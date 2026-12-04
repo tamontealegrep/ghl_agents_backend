@@ -6,10 +6,23 @@ from agent_backend.holidays import COLOMBIA_HOLIDAYS, is_holiday
 from agent_backend.opening_hours import as_windows
 
 
-def test_the_holidays_of_2026_are_loaded():
-    """The 18 holidays of 2026, all inside that year; Christmas and the Immaculate Conception are among them."""
-    assert len(COLOMBIA_HOLIDAYS) == 18 and all(d.startswith("2026-") for d in COLOMBIA_HOLIDAYS)
+def test_the_holidays_of_2026_and_2027_are_loaded():
+    """18 holidays a year, all inside their year; Christmas and the Immaculate Conception are among them."""
+    for year in ("2026", "2027"):
+        mine = [d for d in COLOMBIA_HOLIDAYS if d.startswith(year)]
+        assert len(mine) == 18, year
+    assert len(COLOMBIA_HOLIDAYS) == 36 and all(d[:4] in ("2026", "2027") for d in COLOMBIA_HOLIDAYS)
     assert is_holiday(2026, 12, 8) and is_holiday(2026, 12, 25) and not is_holiday(2026, 12, 9)
+    assert is_holiday(2027, 12, 8) and is_holiday(2027, 3, 26) and not is_holiday(2027, 3, 29)
+
+
+def test_moved_holidays_fall_on_mondays():
+    """The holidays the law moves to Monday (Emiliani) are Mondays; Holy Thursday and Friday are not moved."""
+    from datetime import date
+
+    moved = ["2026-08-17", "2026-11-16", "2027-01-11", "2027-05-10", "2027-05-31", "2027-06-07", "2027-07-05", "2027-08-16", "2027-10-18", "2027-11-15"]
+    assert all(date.fromisoformat(d).isoweekday() == 1 for d in moved) and all(d in COLOMBIA_HOLIDAYS for d in moved)
+    assert date.fromisoformat("2027-03-25").isoweekday() == 4 and "2027-03-25" in COLOMBIA_HOLIDAYS
 
 
 def test_a_company_can_add_its_own_closing_days():
