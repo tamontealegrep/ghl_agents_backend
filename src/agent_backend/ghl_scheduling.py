@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import logging
 import re
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -54,7 +54,7 @@ MISSING_CONTACT_ID = (
     "contact looked up by e-mail or phone."
 )
 
-__all__ = ["GHL_MAX_RANGE_DAYS", "GhlSchedulingHooks", "build_ghl_scheduling_router", "load_busy"]
+__all__ = ["GHL_MAX_RANGE_DAYS", "TOOL_ROUTES", "GhlSchedulingHooks", "build_ghl_scheduling_router", "load_busy"]
 
 # GET /calendars/{id}/free-slots rejects ranges longer than this (GoHighLevel documentation).
 GHL_MAX_RANGE_DAYS = 31
@@ -145,15 +145,35 @@ def _digits(value: str) -> str:
     return re.sub(r"\D", "", value or "")
 
 
-def build_ghl_scheduling_router(hooks: GhlSchedulingHooks) -> APIRouter:
-    """Builds the router with the five GHL scheduling tools.
+TOOL_ROUTES = {
+    "slots": "/get-available-slots-ghl",
+    "book": "/book-appointment-ghl",
+    "find": "/find-appointment-ghl",
+    "edit": "/edit-appointment-ghl",
+    "cancel": "/cancel-appointment-ghl",
+}
+"""The tools of the router, by the short name ``build_ghl_scheduling_router`` takes in ``tools``."""
+
+
+def build_ghl_scheduling_router(hooks: GhlSchedulingHooks, tools: Iterable[str] | None = None) -> APIRouter:
+    """Builds the router with the GHL scheduling tools (all five unless ``tools`` says which).
 
     Args:
         hooks: The company's hooks.
+        tools: The tools to expose, among ``slots``, ``book``, ``find``, ``edit`` and ``cancel``; a company
+            that still has its own version of some tools asks only for the ones it takes from here.
+            ``None`` exposes the five.
 
     Returns:
         A router; mount it in the plugin's router.
+
+    Raises:
+        ValueError: A name in ``tools`` is not one of the five.
     """
+    wanted = set(TOOL_ROUTES) if tools is None else set(tools)
+    unknown = wanted - set(TOOL_ROUTES)
+    if unknown:
+        raise ValueError(f"Unknown scheduling tools {sorted(unknown)}; choose among {sorted(TOOL_ROUTES)}")
     router = APIRouter()
     tz = ZoneInfo(hooks.business_tz)
 
@@ -553,4 +573,6 @@ def build_ghl_scheduling_router(hooks: GhlSchedulingHooks) -> APIRouter:
         except Exception as exc:
             return CancelAppointmentResponse(success=False, errors=str(exc))
 
+    kept = {TOOL_ROUTES[name] for name in wanted}
+    router.routes[:] = [route for route in router.routes if getattr(route, "path", None) in kept]
     return router

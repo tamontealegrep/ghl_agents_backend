@@ -6,6 +6,7 @@ from fastapi import APIRouter
 from agent_backend import date_formatting
 from agent_backend.ghl_calendar import list_events as ghl_list_events
 from agent_backend.ghl_calendar import update_appointment as ghl_update_appointment
+from agent_backend.ghl_schedule import resolve_schedule
 from agent_backend.slot_filters import conflicts_with_busy
 from agent_backend.timezones import get_hour_in_tz, get_weekday_in_tz
 
@@ -61,16 +62,19 @@ async def edit_appointment_ghl(req: EditAppointmentRequest):
                     success=False, errors="The requested new time is outside business hours"
                 )
 
-            # Duración: usar la enviada o la del .env si no viene
+            # Duration, buffers and minimum notice: the .env value, or the GHL calendar's when it is empty
+            schedule = await resolve_schedule(tool, settings.ghl_token)
+
+            # Duración: usar la enviada o la del calendario si no viene
             duration_int = (
                 engine.parse_duration_minutes(applied_duration)
                 if applied_duration
-                else int(tool.duration_minutes)
+                else schedule.duration_minutes
             )
             applied_duration = str(duration_int)
             end_dt = engine.compute_end_date(start_dt, duration_int)
 
-            if start_dt < earliest_start(now, tool):
+            if start_dt < earliest_start(now, schedule):
                 return EditAppointmentResponse(
                     success=False, errors="The requested new time does not meet the minimum advance notice"
                 )
@@ -81,12 +85,12 @@ async def edit_appointment_ghl(req: EditAppointmentRequest):
                     ghl_list_events,
                     settings,
                     tool,
-                    start_dt - timedelta(minutes=tool.post_buffer_minutes),
-                    end_dt + timedelta(minutes=tool.pre_buffer_minutes),
+                    start_dt - timedelta(minutes=schedule.post_buffer_minutes),
+                    end_dt + timedelta(minutes=schedule.pre_buffer_minutes),
                     exclude_event_id=req.event_id,
                 )
                 if busy and conflicts_with_busy(
-                    start_dt, end_dt, busy, tool.pre_buffer_minutes, tool.post_buffer_minutes
+                    start_dt, end_dt, busy, schedule.pre_buffer_minutes, schedule.post_buffer_minutes
                 ):
                     return EditAppointmentResponse(
                         success=False,

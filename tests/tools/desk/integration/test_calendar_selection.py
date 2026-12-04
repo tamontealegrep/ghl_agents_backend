@@ -5,7 +5,9 @@ from zoneinfo import ZoneInfo
 
 from desk.api.v1.endpoints import book_appointment_ghl as book_endpoint
 from desk.api.v1.endpoints import book_appointment_google as google_book_endpoint
-from desk.api.v1.endpoints import get_available_slots_ghl as slots_endpoint
+from agent_backend import ghl_calendar
+from desk.api.v1.endpoints import ghl_scheduling as slots_endpoint
+from desk.services import slot_engine
 from desk.core import config as calendars_endpoint
 from desk.core.config import ToolConfig
 from fastapi.testclient import TestClient
@@ -54,13 +56,13 @@ def test_slots_query_the_calendars_own_id(monkeypatch):
     while day.isoweekday() != 4:  # a Thursday, inside the default window
         day += timedelta(days=1)
 
-    async def _fake_free_slots(**kwargs):
-        seen.update(kwargs)
+    async def _fake_free_slots(token, calendar_id, start_dt, end_dt, tz, duration_minutes=None):
+        seen.update(calendar_id=calendar_id, duration_minutes=duration_minutes)
         return [f"{day.isoformat()}T14:00:00Z"]  # 09:00 Bogota
 
     _use_settings(monkeypatch, slots_endpoint)
-    monkeypatch.setattr(slots_endpoint, "ghl_get_available_slots", _fake_free_slots)
-    monkeypatch.setattr(slots_endpoint, "is_holiday", lambda y, m, d: False)
+    monkeypatch.setattr(ghl_calendar, "get_available_slots", _fake_free_slots)
+    monkeypatch.setattr(slot_engine, "is_holiday", lambda y, m, d: False)
 
     body = client.post("/api/v1/get-available-slots-ghl", json={"calendar_type": "consulta"}).json()
 

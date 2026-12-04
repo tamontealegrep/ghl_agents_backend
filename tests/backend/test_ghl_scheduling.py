@@ -114,6 +114,7 @@ def world(monkeypatch):
         notify_booking=notify,
         business_tz="America/Bogota",
     )
+    w.hooks = hooks
     app = FastAPI()
     app.include_router(build_ghl_scheduling_router(hooks))
     w.client = TestClient(app)
@@ -588,3 +589,34 @@ def test_find_needs_contact_id(world, payload):
 
     assert body["success"] is False and "contact_id is required" in body["errors"]
     assert world.calls == {}
+
+
+# --------------------------------------------------------------------------- choosing the tools
+
+
+def _paths(router):
+    return [route.path for route in router.routes]
+
+
+def test_router_exposes_the_five_tools_by_default(world):
+    """Without ``tools`` the router has the five tools."""
+    from agent_backend.ghl_scheduling import TOOL_ROUTES, build_ghl_scheduling_router
+
+    assert sorted(_paths(build_ghl_scheduling_router(world.hooks))) == sorted(TOOL_ROUTES.values())
+
+
+def test_router_can_expose_only_some_tools(world):
+    """A company that keeps its own booking asks only for the availability tool."""
+    from agent_backend.ghl_scheduling import build_ghl_scheduling_router
+
+    assert _paths(build_ghl_scheduling_router(world.hooks, tools=("slots",))) == ["/get-available-slots-ghl"]
+
+
+def test_router_rejects_an_unknown_tool(world):
+    """A misspelled tool name fails when the router is built, not when the first call arrives."""
+    import pytest
+
+    from agent_backend.ghl_scheduling import build_ghl_scheduling_router
+
+    with pytest.raises(ValueError, match="Unknown scheduling tools"):
+        build_ghl_scheduling_router(world.hooks, tools=("slots", "book_it"))

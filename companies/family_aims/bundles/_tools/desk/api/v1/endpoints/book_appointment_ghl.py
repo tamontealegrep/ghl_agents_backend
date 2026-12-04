@@ -22,6 +22,7 @@ from agent_backend.ghl_calendar import (
 from agent_backend.ghl_calendar import (
     list_events as ghl_list_events,
 )
+from agent_backend.ghl_schedule import resolve_schedule
 from agent_backend.gmail import send_email
 from agent_backend.slot_filters import conflicts_with_busy
 
@@ -69,10 +70,6 @@ async def book_appointment_ghl(req: BookAppointmentRequest):
                 success=False, reason="invalid_start_date", errors="start_date is not a valid ISO 8601 date"
             )
 
-        # Duración tomada desde .env (no del request) como se solicitó
-        duration_minutes = int(tool.duration_minutes)
-        end_dt = engine.compute_end_date(start_dt, duration_minutes)
-
         if not engine.is_future(start_dt, now):
             return BookAppointmentResponse(
                 success=False, reason="past_date", errors="The date cannot be in the past"
@@ -119,8 +116,13 @@ async def book_appointment_ghl(req: BookAppointmentRequest):
                 success=False, errors=f"Missing FA_GHL_CALENDAR_ID_{env_suffix} in environment"
             )
 
-        # Minimum notice and date range of the calendar (same rules as get-available-slots-ghl)
-        if start_dt < earliest_start(now, tool):
+        # Duration, buffers, minimum notice and date range: the .env value, or the GHL calendar's when it is empty
+        # (the same schedule get-available-slots-ghl offers from)
+        schedule = await resolve_schedule(tool, settings.ghl_token)
+        duration_minutes = schedule.duration_minutes
+        end_dt = engine.compute_end_date(start_dt, duration_minutes)
+
+        if start_dt < earliest_start(now, schedule):
             return BookAppointmentResponse(
                 success=False,
                 reason="invalid_hour",
@@ -128,7 +130,7 @@ async def book_appointment_ghl(req: BookAppointmentRequest):
             )
         if (
             start_dt.astimezone(ZoneInfo("America/Bogota")).date()
-            > (now.astimezone(ZoneInfo("America/Bogota")) + timedelta(days=tool.date_range_days)).date()
+            > (now.astimezone(ZoneInfo("America/Bogota")) + timedelta(days=schedule.date_range_days)).date()
         ):
             return BookAppointmentResponse(
                 success=False, reason="invalid_hour", errors="The requested date is beyond the booking window"
@@ -167,11 +169,11 @@ async def book_appointment_ghl(req: BookAppointmentRequest):
             ghl_list_events,
             settings,
             tool,
-            start_dt - timedelta(minutes=tool.post_buffer_minutes),
-            end_dt + timedelta(minutes=tool.pre_buffer_minutes),
+            start_dt - timedelta(minutes=schedule.post_buffer_minutes),
+            end_dt + timedelta(minutes=schedule.pre_buffer_minutes),
         )
         if busy and conflicts_with_busy(
-            start_dt, end_dt, busy, tool.pre_buffer_minutes, tool.post_buffer_minutes
+            start_dt, end_dt, busy, schedule.pre_buffer_minutes, schedule.post_buffer_minutes
         ):
             return BookAppointmentResponse(
                 success=False, reason="slot_taken", errors="That time is no longer available"

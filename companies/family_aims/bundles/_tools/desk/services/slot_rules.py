@@ -1,8 +1,8 @@
-"""Rules that decide which GoHighLevel slots Family Aims offers or accepts.
+"""Rules that decide which GoHighLevel slots Family Aims accepts when it books or reschedules.
 
-GHL calculates the free slots of a calendar from its own settings. These helpers add the
-parameters of the company's ``.env`` on top of that: slots that break them are discarded
-and the rest is offered. See ``agent_backend.slot_filters`` for the filters themselves.
+The availability tool is the shared one (``agent_backend.ghl_scheduling``, see ``api/v1/endpoints/ghl_scheduling.py``);
+these helpers apply the same minimum-notice rule to a booking, with the schedule the shared module resolved
+(the ``.env`` value, or the GHL calendar's when the variable is empty).
 """
 
 from __future__ import annotations
@@ -14,36 +14,18 @@ from agent_backend.ghl_scheduling import load_busy  # noqa: F401  (shared with e
 
 from .slot_engine import compute_start_date
 
-# GET /calendars/{id}/free-slots rejects ranges longer than this (GoHighLevel documentation).
-GHL_MAX_RANGE_DAYS = 31
 
-
-def earliest_start(now: datetime, tool: Any) -> datetime:
+def earliest_start(now: datetime, schedule: Any) -> datetime:
     """Returns the first moment a slot may start.
 
     Args:
         now: Current time, timezone-aware.
-        tool: Calendar settings (``min_notice_minutes``).
+        schedule: The resolved schedule of the calendar (``min_notice_minutes``; None means the company's own rule).
 
     Returns:
         ``now`` plus the calendar's minimum notice when it is set; otherwise the
         company's own rule (``slot_engine.compute_start_date``).
     """
-    if tool.min_notice_minutes is not None:
-        return now + timedelta(minutes=tool.min_notice_minutes)
+    if schedule.min_notice_minutes is not None:
+        return now + timedelta(minutes=schedule.min_notice_minutes)
     return compute_start_date(now)
-
-
-def range_error(tool: Any, variable: str) -> str | None:
-    """Checks that the configured date range fits GoHighLevel's free-slots limit.
-
-    Args:
-        tool: Calendar settings (``date_range_days``).
-        variable: Name of the variable to blame in the message.
-
-    Returns:
-        An error message, or None when the range is acceptable.
-    """
-    if tool.date_range_days > GHL_MAX_RANGE_DAYS:
-        return f"{variable} is {tool.date_range_days}; GoHighLevel free-slots accepts at most {GHL_MAX_RANGE_DAYS} days"
-    return None

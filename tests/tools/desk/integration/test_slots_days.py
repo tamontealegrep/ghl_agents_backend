@@ -4,7 +4,9 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
-from desk.api.v1.endpoints import get_available_slots_ghl as endpoint
+from agent_backend import ghl_calendar
+from desk.api.v1.endpoints import ghl_scheduling as endpoint
+from desk.services import slot_engine
 from fastapi.testclient import TestClient
 
 from tests.tools.apps import desk_app as app
@@ -15,6 +17,7 @@ BOGOTA = ZoneInfo("America/Bogota")
 
 class _Tool:
     ghl_calendar_id = "cal"
+    read_from_ghl = frozenset()
     duration_minutes = 30
     interval_minutes = 0
     pre_buffer_minutes = 0
@@ -25,6 +28,7 @@ class _Tool:
 
 class _Settings:
     ghl_token = "token"
+    ghl_location_id = "loc"
     ivf = _Tool()
     calendars = {"IVF": ivf}
 
@@ -42,12 +46,12 @@ def free_monday(monkeypatch):
     # 08:00, 08:30 and 09:00 in Bogota, as GHL returns them (UTC)
     starts = [f"{monday.isoformat()}T{h:02d}:{m:02d}:00Z" for h, m in ((13, 0), (13, 30), (14, 0))]
 
-    async def _free(**kwargs):
+    async def _free(*args, **kwargs):
         return starts
 
     monkeypatch.setattr(endpoint, "get_settings", lambda: _Settings())
-    monkeypatch.setattr(endpoint, "ghl_get_available_slots", _free)
-    monkeypatch.setattr(endpoint, "is_holiday", lambda y, m, d: False)
+    monkeypatch.setattr(ghl_calendar, "get_available_slots", _free)
+    monkeypatch.setattr(slot_engine, "is_holiday", lambda y, m, d: False)
     return monday
 
 

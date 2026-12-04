@@ -74,7 +74,7 @@ class GmailConfig:
 class Settings:
     def __init__(self) -> None:
         self.calendars: dict[str, ToolConfig] = load_calendars(
-            "FA", BUILTIN_CALENDARS, post_buffer_minutes=DEFAULT_POST_BUFFER_MINUTES
+            "FA", BUILTIN_CALENDARS, post_buffer_minutes=DEFAULT_POST_BUFFER_MINUTES, read_unset_from_ghl=True
         )
         self.ghl_token = os.getenv("GHL_TOKEN", "")
         self.ghl_location_id = os.getenv("GHL_LOCATION_ID", "")

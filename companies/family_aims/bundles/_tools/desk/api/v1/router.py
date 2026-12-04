@@ -14,15 +14,15 @@ from .endpoints import (
     edit_appointment_google,
     find_appointment_ghl,
     find_appointment_google,
-    get_available_slots_ghl,
     get_available_slots_google,
+    ghl_scheduling,
     resolve_event_link_ghl,
 )
 
 # No cross-app aliasing: utils endpoints live under /tools/v1 exclusively.
 
 api_router = APIRouter()
-api_router.include_router(get_available_slots_ghl.router, tags=["get_available_slots_ghl"])
+api_router.include_router(ghl_scheduling.router, tags=["get_available_slots_ghl"])
 api_router.include_router(book_appointment_ghl.router, tags=["book_appointment_ghl"])
 api_router.include_router(resolve_event_link_ghl.router, tags=["resolve_event_link_ghl"])
 api_router.include_router(find_appointment_ghl.router, tags=["find_appointment_ghl"])

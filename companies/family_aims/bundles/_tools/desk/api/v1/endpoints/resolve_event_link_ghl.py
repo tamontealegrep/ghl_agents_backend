@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta
 
+from agent_backend.ghl_schedule import resolve_schedule
 from fastapi import APIRouter
 
 from ....core.config import get_settings
@@ -27,8 +28,8 @@ async def resolve_event_link_ghl(req: ResolveEventLinkRequest):
         except ValueError:
             return ResolveEventLinkResponse(success=False, errors="start_date is not a valid ISO 8601 date")
 
-        # End time from configured duration
-        duration_minutes = int(tool.duration_minutes or 30)
+        # End time from the calendar's duration (the .env value, or the GHL calendar's when it is empty)
+        duration_minutes = (await resolve_schedule(tool, settings.ghl_token)).duration_minutes or 30
         end_dt = engine.compute_end_date(start_dt, duration_minutes)
 
         # Validate Google Calendar credentials
