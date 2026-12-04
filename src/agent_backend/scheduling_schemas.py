@@ -83,6 +83,11 @@ class BookAppointmentRequest(BaseModel):
     )
     iana_timezone: str | None = Field(default=DEFAULT_TZ, examples=["America/Bogota"])
     calendar_type: str | None = Field(default=None, examples=["FT"], description=_CALENDAR)
+    language: str | None = Field(
+        default=None,
+        examples=["ES", "EN", "PT"],
+        description="Language of the contact. Only companies that e-mail the contact use it; others ignore it.",
+    )
     time_format: str | None = Field(
         default="12h",
         examples=["12h", "24h"],
@@ -98,6 +103,10 @@ class BookAppointmentResponse(BaseModel):
     reason: str | None = None
     event_id: str | None = None
     event_link: str | None = None
+    calendar_link: str | None = Field(
+        default=None,
+        description="Link that adds the appointment to the contact's own Google Calendar; only some companies build it.",
+    )
     meet_link: str | None = None
     appointment_date: str | None = Field(
         default=None,
@@ -138,6 +147,7 @@ class AppointmentInfo(BaseModel):
     event_id: str
     summary: str
     start_time: str
+    calendar_type: str | None = None
     contact_name: str | None = None
     contact_phone: str | None = None
     contact_email: str | None = None

@@ -55,10 +55,62 @@ MISSING_CONTACT_ID = (
     "contact looked up by e-mail or phone."
 )
 
-__all__ = ["GHL_MAX_RANGE_DAYS", "TOOL_ROUTES", "GhlSchedulingHooks", "build_ghl_scheduling_router", "load_busy"]
+__all__ = [
+    "GHL_MAX_RANGE_DAYS",
+    "TOOL_ROUTES",
+    "BookedAppointment",
+    "BookingExtras",
+    "GhlSchedulingHooks",
+    "build_ghl_scheduling_router",
+    "load_busy",
+]
 
 # GET /calendars/{id}/free-slots rejects ranges longer than this (GoHighLevel documentation).
 GHL_MAX_RANGE_DAYS = 31
+
+
+@dataclass
+class BookedAppointment:
+    """What ``after_booking`` receives about an appointment that GHL has just created.
+
+    Attributes:
+        event_id: GHL appointment id.
+        meet_link: Video-call link GHL put in the appointment, if any.
+        start_dt: Start, timezone-aware.
+        end_dt: End, timezone-aware.
+        contact_name: Formatted contact name.
+        contact_email: Lower-case e-mail, possibly empty.
+        contact_phone: Phone, possibly empty.
+        timezone: IANA timezone of the contact.
+        language: Language the request asked for (``None`` when it did not say).
+    """
+
+    event_id: str
+    meet_link: str | None
+    start_dt: datetime
+    end_dt: datetime
+    contact_name: str
+    contact_email: str
+    contact_phone: str
+    timezone: str
+    language: str | None
+
+
+@dataclass
+class BookingExtras:
+    """What ``after_booking`` adds to the booking answer.
+
+    Attributes:
+        event_link: Link to the calendar event, if the company can resolve one.
+        calendar_link: Link that adds the appointment to the contact's own calendar.
+        meet_link: Replaces the video-call link when set (for example one found after the booking).
+        errors: Text about something that failed after the appointment was created (e-mail, notification).
+    """
+
+    event_link: str | None = None
+    calendar_link: str | None = None
+    meet_link: str | None = None
+    errors: str | None = None
 
 
 @dataclass
@@ -77,6 +129,12 @@ class GhlSchedulingHooks:
             that tells the team about a booking; returns an error text or None.
         format_start: ``datetime`` -> text shown to the user for an appointment time.
         business_tz: Timezone the opening hours are written in.
+        event_title: Optional ``(policy, contact_name, contact_phone)`` -> title of the GHL appointment; the default
+            is ``<EVENT_TITLE_PREFIX> - <name> - <phone>``.
+        validate_contact: Optional ``(req, contact_name, contact_email, contact_phone)`` -> ``(reason, message)`` to
+            refuse the booking (for example an invalid e-mail), or None to accept it.
+        after_booking: Optional ``async (settings, cal, booked)`` -> ``BookingExtras``: what the company does once the
+            appointment exists (links, client e-mail, team notice). When given it replaces ``notify_booking``.
     """
 
     prefix: str
@@ -87,6 +145,9 @@ class GhlSchedulingHooks:
     notify_booking: Callable[..., Awaitable[str | None]] | None = None
     format_start: Callable[[datetime], str] = lambda dt: dt.strftime("%Y-%m-%d %H:%M")
     business_tz: str = "America/Bogota"
+    event_title: Callable[[Any, str, str], str] | None = None
+    validate_contact: Callable[[Any, str, str, str], tuple[str, str] | None] | None = None
+    after_booking: Callable[[Any, Any, BookedAppointment], Awaitable[BookingExtras]] | None = None
 
 
 async def load_busy(
@@ -330,6 +391,10 @@ def build_ghl_scheduling_router(hooks: GhlSchedulingHooks, tools: Iterable[str] 
                 return fail("The requested date is beyond the booking window", "invalid_hour")
             if cal.hours.is_holiday(local.year, local.month, local.day):
                 return fail("The requested date is a holiday", "invalid_hour")
+            if hooks.validate_contact:
+                refusal = hooks.validate_contact(req, contact_name, contact_email, contact_phone)
+                if refusal:
+                    return fail(refusal[1], refusal[0])
 
             # GHL decides what is free: the start must be one of its free slots.
             try:
@@ -360,7 +425,11 @@ def build_ghl_scheduling_router(hooks: GhlSchedulingHooks, tools: Iterable[str] 
             ):
                 return fail("That time is no longer available", "slot_taken")
 
-            title = f"{policy.EVENT_TITLE_PREFIX}{policy.TITLE_SEPARATOR}{contact_name}{policy.TITLE_SEPARATOR}{contact_phone}"
+            title = (
+                hooks.event_title(policy, contact_name, contact_phone)
+                if hooks.event_title
+                else f"{policy.EVENT_TITLE_PREFIX}{policy.TITLE_SEPARATOR}{contact_name}{policy.TITLE_SEPARATOR}{contact_phone}"
+            )
             try:
                 created = await ghl.create_appointment(
                     access_token=settings.ghl_token,
@@ -395,7 +464,26 @@ def build_ghl_scheduling_router(hooks: GhlSchedulingHooks, tools: Iterable[str] 
             meet_link = ghl.get_meet_link(created)
 
             notify_error = None
-            if hooks.notify_booking:
+            extras = BookingExtras()
+            if hooks.after_booking:
+                extras = await hooks.after_booking(
+                    settings,
+                    cal,
+                    BookedAppointment(
+                        event_id=event_id,
+                        meet_link=meet_link,
+                        start_dt=start_dt,
+                        end_dt=end_dt,
+                        contact_name=contact_name,
+                        contact_email=contact_email,
+                        contact_phone=contact_phone,
+                        timezone=(req.iana_timezone or "").strip() or hooks.business_tz,
+                        language=req.language,
+                    ),
+                )
+                meet_link = extras.meet_link or meet_link
+                notify_error = extras.errors
+            elif hooks.notify_booking:
                 notify_error = await hooks.notify_booking(
                     settings,
                     policy,
@@ -410,7 +498,8 @@ def build_ghl_scheduling_router(hooks: GhlSchedulingHooks, tools: Iterable[str] 
             return BookAppointmentResponse(
                 success=True,
                 event_id=event_id,
-                event_link=None,
+                event_link=extras.event_link,
+                calendar_link=extras.calendar_link,
                 meet_link=meet_link,
                 appointment_date=appointment_date,
                 appointment_time=appointment_time,
@@ -469,7 +558,10 @@ def build_ghl_scheduling_router(hooks: GhlSchedulingHooks, tools: Iterable[str] 
                 start = datetime.fromisoformat(str(raw_start).replace("Z", "+00:00")).astimezone(client_tz)
                 found.append(
                     AppointmentInfo(
-                        event_id=event.get("id", ""), summary=title, start_time=hooks.format_start(start)
+                        event_id=event.get("id", ""),
+                        summary=title,
+                        start_time=hooks.format_start(start),
+                        calendar_type=cal.key,
                     )
                 )
             if found:

@@ -12,13 +12,21 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any
 
-import yaml
-
-from agent_backend.opening_hours import Window, as_windows
+from agent_backend.calendar_rules import (
+    ConfiguredHours,
+    available_keys,  # noqa: F401  (re-exported)
+    load_rules_file,
+    merged_rules,
+)
+from agent_backend.calendar_rules import (
+    unknown_calendar_message as _unknown_calendar_message,
+)
+from agent_backend.opening_hours import Window
 
 from ..core.config import CALENDARS_PATH, ToolConfig
-from . import booking_ivf, booking_sur, slots_ivf, slots_sur
+from . import booking_engine, booking_ivf, booking_sur, slots_ivf, slots_sur
 
+DEFAULT_LUNCH = None  # no lunch break unless calendars.yaml declares one
 _BUILTIN_POLICIES = {"IVF": (booking_ivf, slots_ivf), "SUR": (booking_sur, slots_sur)}
 
 
@@ -29,10 +37,7 @@ def load_calendars_config() -> dict[str, Any]:
     Returns:
         The parsed file, or an empty default when the file is missing.
     """
-    if not CALENDARS_PATH.exists():
-        return {"default": {}, "calendars": {}}
-    with open(CALENDARS_PATH, encoding="utf-8") as f:
-        return yaml.safe_load(f) or {}
+    return load_rules_file(CALENDARS_PATH)
 
 
 class ConfiguredBooking:
@@ -54,33 +59,28 @@ class ConfiguredBooking:
         self.AGENT_NAME: str = rules.get("agent_name") or "Family Aims"
         self.EVENT_SUMMARY_TAG: str = rules.get("event_summary_tag") or key
         self.EMAIL_TEMPLATE_PREFIX: str | None = rules.get("email_template_prefix")
-        self._hours: Mapping[int, Any] = rules.get("hours") or {}
-        lunch = rules.get("lunch_break") or {}
-        self._lunch = (lunch.get("start_hour", 12), lunch.get("end_hour", 13))
+        self._hours = ConfiguredHours(key, rules, default_lunch=DEFAULT_LUNCH)
+
+    # The date helpers do not depend on the calendar.
+    parse_start_date = staticmethod(booking_engine.parse_start_date)
+    parse_duration_minutes = staticmethod(booking_engine.parse_duration_minutes)
+    compute_end_date = staticmethod(booking_engine.compute_end_date)
+    is_future = staticmethod(booking_engine.is_future)
+    format_contact_name = staticmethod(booking_engine.format_contact_name)
 
     def is_valid_business_hour(self, weekday: int, hour: int, minute: int) -> bool:
-        """Tells whether a booking may start at this time.
+        """Tells whether a booking may start at this time (inside a window, end inclusive, and not at lunch).
 
         Args:
             weekday: 0 = Sunday ... 6 = Saturday.
             hour: Hour, 0-23.
             minute: Minute, 0-59.
-
-        Returns:
-            True when the weekday is open, the time is inside its window (the end
-            is inclusive at minute 0) and the hour is not a lunch hour.
         """
-        if self._lunch[0] <= hour < self._lunch[1]:
-            return False
-        # A day may have several windows (for example a morning and an afternoon one).
-        return any(
-            (start_h, start_m) <= (hour, minute) <= (end_h, end_m)
-            for start_h, start_m, end_h, end_m in as_windows(self._hours.get(weekday))
-        )
+        return self._hours.is_valid_business_hour(weekday, hour, minute)
 
 
-class ConfiguredSlots:
-    """Slot rules of a calendar declared in ``calendars.yaml``."""
+class ConfiguredSlots(ConfiguredHours):
+    """Slot rules of a calendar declared in ``calendars.yaml``: the shared opening hours."""
 
     def __init__(self, rules: Mapping[str, Any]) -> None:
         """Builds the rules.
@@ -88,51 +88,7 @@ class ConfiguredSlots:
         Args:
             rules: Merged ``default`` + calendar entry.
         """
-        self._hours: Mapping[int, Any] = rules.get("hours") or {}
-        lunch = rules.get("lunch_break") or {}
-        self._lunch = (lunch.get("start_hour", 12), lunch.get("end_hour", 13))
-
-    def day_windows(self, weekday: int) -> list[Window]:
-        """Returns the opening windows of a weekday, in order.
-
-        Args:
-            weekday: 0 = Sunday ... 6 = Saturday.
-
-        Returns:
-            ``(start_hour, start_minute, end_hour, end_minute)`` of each window; empty when closed.
-        """
-        return as_windows(self._hours.get(weekday))
-
-    def day_window(self, weekday: int) -> Window | None:
-        """Returns the first opening window of a weekday, or None when closed (see ``day_windows``)."""
-        windows = self.day_windows(weekday)
-        return windows[0] if windows else None
-
-    def lunch_break(self, start_min: int, end_min: int) -> bool:
-        """Tells whether a slot overlaps the lunch break.
-
-        Args:
-            start_min: Slot start, in minutes since midnight.
-            end_min: Slot end, in minutes since midnight.
-
-        Returns:
-            True when the slot must be excluded: it starts before the break ends and ends after it starts.
-            A break without duration excludes nothing.
-        """
-        lunch_start, lunch_end = self._lunch[0] * 60, self._lunch[1] * 60
-        return lunch_start < lunch_end and start_min < lunch_end and end_min > lunch_start
-
-    def closing_hour(self, weekday: int) -> tuple[int, int]:
-        """Returns the time the search range closes on a weekday.
-
-        Args:
-            weekday: 0 = Sunday ... 6 = Saturday.
-
-        Returns:
-            ``(hour, minute)`` of the window end; 17:00 when the day is closed.
-        """
-        windows = self.day_windows(weekday)
-        return (windows[-1][2], windows[-1][3]) if windows else (17, 0)
+        super().__init__("calendar", rules, default_lunch=DEFAULT_LUNCH)
 
 
 class CalendarHours:
@@ -180,18 +136,6 @@ class CalendarContext:
     slots: Any
 
 
-def available_keys(settings: Any) -> list[str]:
-    """Lists the calendar keys the deployment knows.
-
-    Args:
-        settings: Plugin settings.
-
-    Returns:
-        Upper-case keys.
-    """
-    return list(settings.calendars)
-
-
 def resolve_calendar(
     settings: Any, calendar_type: str | None, config: Mapping[str, Any] | None = None
 ) -> CalendarContext | None:
@@ -214,19 +158,10 @@ def resolve_calendar(
         return CalendarContext(key, tool, booking, slots)
 
     cfg = load_calendars_config() if config is None else config
-    entries = {str(k).upper(): v for k, v in (cfg.get("calendars") or {}).items()}
-    rules = {**(cfg.get("default") or {}), **(entries.get(key) or {})}
+    rules = merged_rules(cfg, key)
     return CalendarContext(key, tool, ConfiguredBooking(key, rules), ConfiguredSlots(rules))
 
 
 def unknown_calendar_message(settings: Any, calendar_type: str | None) -> str:
-    """Builds the error for a calendar that is not declared.
-
-    Args:
-        settings: Plugin settings.
-        calendar_type: The value the caller sent.
-
-    Returns:
-        A message that lists the valid keys.
-    """
-    return f"Unknown calendar_type '{calendar_type}'. Valid values: {', '.join(available_keys(settings))}"
+    """Builds the error for a calendar that is not declared (see ``agent_backend.calendar_rules``)."""
+    return _unknown_calendar_message(settings, calendar_type)

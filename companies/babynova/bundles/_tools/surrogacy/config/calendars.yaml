@@ -8,6 +8,8 @@
 # FT keeps its own rules in code (services/booking.py) and slots.yaml; the entries here apply
 # to every other calendar.
 #
+# Lunch break: a calendar without lunch sets 'lunch_break: null' (the default block's lunch would otherwise apply).
+#
 # Hours: weekday number (0 = Sunday ... 6 = Saturday) -> [start_hour, start_minute, end_hour, end_minute].
 # A weekday that is not listed is closed. Times are in America/Bogota. Plain windows only
 # (the "first Saturday of the month" form of slots.yaml is not available here).

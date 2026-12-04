@@ -1,10 +1,10 @@
 """Family Aims: booking and finding in GHL need the conversation's contact_id; they never look a contact up."""
 
 import pytest
-from desk.api.v1.endpoints import book_appointment_ghl as book_endpoint
-from desk.api.v1.endpoints import find_appointment_ghl as find_endpoint
+from desk.api.v1.endpoints import ghl_scheduling as endpoint
 from fastapi.testclient import TestClient
 
+from agent_backend import ghl_calendar
 from tests.tools.apps import desk_app as app
 
 client = TestClient(app)
@@ -27,15 +27,14 @@ def guarded(monkeypatch):
     """Any call to GHL fails the test: without a contact_id the tools must answer before reaching it."""
     calls = []
 
-    async def forbidden(**kwargs):
+    async def forbidden(*args, **kwargs):
         calls.append(kwargs)
         raise AssertionError("GHL must not be called without a contact_id")
 
-    monkeypatch.setattr(book_endpoint, "get_settings", lambda: _Settings())
-    monkeypatch.setattr(find_endpoint, "get_settings", lambda: _Settings())
-    monkeypatch.setattr(book_endpoint, "ghl_get_available_slots", forbidden)
-    monkeypatch.setattr(book_endpoint, "ghl_list_events", forbidden)
-    monkeypatch.setattr(find_endpoint, "ghl_list_events", forbidden)
+    monkeypatch.setattr(endpoint, "get_settings", lambda: _Settings())
+    monkeypatch.setattr(ghl_calendar, "get_available_slots", forbidden)
+    monkeypatch.setattr(ghl_calendar, "list_events", forbidden)
+    monkeypatch.setattr(ghl_calendar, "get_contact", forbidden)
     return calls
 
 

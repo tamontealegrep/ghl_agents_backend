@@ -33,8 +33,9 @@ def test_no_unsuffixed_scheduling_route():
 
 def test_ghl_routes_use_ghl_code():
     """The -ghl routes use the GoHighLevel implementation."""
-    from desk.api.v1.endpoints import book_appointment_ghl, ghl_scheduling
+    from desk.api.v1.endpoints import ghl_scheduling
 
-    assert hasattr(book_appointment_ghl, "ghl_create_appointment")
-    # availability is the shared tool of agent_backend.ghl_scheduling, mounted alone: booking is this plugin's own
-    assert [route.path for route in ghl_scheduling.router.routes] == ["/get-available-slots-ghl"]
+    # the five tools are the shared ones of agent_backend.ghl_scheduling; the plugin only adds hooks
+    assert sorted(route.path for route in ghl_scheduling.router.routes) == sorted(
+        f"/{name}-ghl" for name in SCHEDULING
+    )

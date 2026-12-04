@@ -3,15 +3,14 @@
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from desk.api.v1.endpoints import book_appointment_ghl as book_endpoint
 from desk.api.v1.endpoints import book_appointment_google as google_book_endpoint
-from agent_backend import ghl_calendar
 from desk.api.v1.endpoints import ghl_scheduling as slots_endpoint
-from desk.services import slot_engine
 from desk.core import config as calendars_endpoint
 from desk.core.config import ToolConfig
+from desk.services import slot_engine
 from fastapi.testclient import TestClient
 
+from agent_backend import ghl_calendar
 from tests.tools.apps import desk_app as app
 
 client = TestClient(app)
@@ -96,7 +95,7 @@ def test_calendar_without_id_names_variable(monkeypatch):
 
 def test_unknown_calendar_booking_no_ivf_fallback(monkeypatch):
     """Booking in an unknown calendar never falls back to IVF."""
-    _use_settings(monkeypatch, book_endpoint)
+    _use_settings(monkeypatch, slots_endpoint)
 
     body = client.post(
         "/api/v1/book-appointment-ghl",

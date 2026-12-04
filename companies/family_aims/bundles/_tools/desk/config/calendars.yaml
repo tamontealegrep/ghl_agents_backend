@@ -8,6 +8,8 @@
 # IVF and SUR rules live in code (services/booking_ivf.py, booking_sur.py, slots_ivf.py, slots_sur.py) and
 # slots.yaml, but those calendars are no longer declared, so nothing uses them.
 #
+# Lunch break: a calendar without lunch sets 'lunch_break: null' (the default block's lunch would otherwise apply).
+#
 # Hours: weekday number (0 = Sunday ... 6 = Saturday) -> [start_hour, start_minute, end_hour, end_minute].
 # A weekday that is not listed is closed. Times are in America/Bogota.
 

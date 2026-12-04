@@ -3,13 +3,11 @@
 from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from agent_backend import ghl_calendar
-from desk.api.v1.endpoints import book_appointment_ghl as book_endpoint
-from desk.api.v1.endpoints import edit_appointment_ghl as edit_endpoint
 from desk.api.v1.endpoints import ghl_scheduling as slots_endpoint
 from desk.services import slot_engine
 from fastapi.testclient import TestClient
 
+from agent_backend import ghl_calendar
 from tests.tools.apps import desk_app as app
 
 client = TestClient(app)
@@ -46,7 +44,7 @@ def _settings(**tool_overrides):
         ghl_location_id = "loc"
         notification_email = ""
         gmail = _Gmail()
-        calendars = {"IVF": tool}
+        calendars = {"FT": tool}
 
     return _Settings()
 
@@ -87,7 +85,7 @@ def _slots(monkeypatch, tool_overrides, free, events=None, events_error=None):
     monkeypatch.setattr(ghl_calendar, "get_available_slots", _free)
     monkeypatch.setattr(ghl_calendar, "list_events", _events)
     monkeypatch.setattr(slot_engine, "is_holiday", lambda y, m, d: False)
-    body = client.post("/api/v1/get-available-slots-ghl", json={"calendar_type": "IVF"}).json()
+    body = client.post("/api/v1/get-available-slots-ghl", json={"calendar_type": "FT"}).json()
     return body, seen
 
 
@@ -179,7 +177,7 @@ def test_date_range_over_limit_rejected(monkeypatch):
     """A date range above GHL's limit is rejected, naming the variable."""
     body, seen = _slots(monkeypatch, {"date_range_days": 45}, [])
     assert body["success"] is False
-    assert "FA_DATE_RANGE_DAYS_IVF" in body["errors"] and "31" in body["errors"]
+    assert "FA_DATE_RANGE_DAYS_FT" in body["errors"] and "31" in body["errors"]
     assert seen["free"] == {}  # GHL is not asked
 
 
@@ -187,20 +185,20 @@ def test_date_range_over_limit_rejected(monkeypatch):
 
 
 def _book(monkeypatch, tool_overrides, start: datetime, events, free=None):
-    async def _free(**kwargs):
+    async def _free(*args, **kwargs):
         return [_iso(m) for m in (free if free is not None else [start])]
 
     async def _events(**kwargs):
         return {"events": events}
 
-    monkeypatch.setattr(book_endpoint, "get_settings", lambda: _settings(**tool_overrides))
-    monkeypatch.setattr(book_endpoint, "ghl_get_available_slots", _free)
-    monkeypatch.setattr(book_endpoint, "ghl_list_events", _events)
-    monkeypatch.setattr(book_endpoint.engine_slots, "is_holiday", lambda y, m, d: False)
+    monkeypatch.setattr(slots_endpoint, "get_settings", lambda: _settings(**tool_overrides))
+    monkeypatch.setattr(ghl_calendar, "get_available_slots", _free)
+    monkeypatch.setattr(ghl_calendar, "list_events", _events)
+    monkeypatch.setattr(slot_engine, "is_holiday", lambda y, m, d: False)
     return client.post(
         "/api/v1/book-appointment-ghl",
         json={
-            "calendar_type": "IVF",
+            "calendar_type": "FT",
             "start_date": start.isoformat(),
             "duration": "30",
             "contact_name": "Ana Perez",
@@ -266,13 +264,13 @@ def test_reschedule_ignores_itself_not_others(monkeypatch):
     async def _events(**kwargs):
         return {"events": events}
 
-    monkeypatch.setattr(edit_endpoint, "get_settings", lambda: _settings(post_buffer_minutes=10))
-    monkeypatch.setattr(edit_endpoint, "ghl_list_events", _events)
+    monkeypatch.setattr(slots_endpoint, "get_settings", lambda: _settings(post_buffer_minutes=10))
+    monkeypatch.setattr(ghl_calendar, "list_events", _events)
 
     body = client.post(
         "/api/v1/edit-appointment-ghl",
         json={
-            "calendar_type": "IVF",
+            "calendar_type": "FT",
             "event_id": "mine",
             "new_start_date": new_start.isoformat(),
             "new_duration": "30",
@@ -290,7 +288,7 @@ def test_a_day_with_two_windows_offers_both(monkeypatch):
     from desk.services.calendars import ConfiguredSlots
 
     class _Cal:
-        key = "IVF"
+        key = "FT"
         booking = None
 
     day = _day()
@@ -304,7 +302,7 @@ def test_a_day_with_two_windows_offers_both(monkeypatch):
     monkeypatch.setattr(
         ghl_scheduling,
         "resolve_calendar",
-        lambda settings, ct: CalendarContext("IVF", real(settings, ct).tool, None, two_windows),
+        lambda settings, ct: CalendarContext("FT", real(settings, ct).tool, None, two_windows),
     )
     body, _ = _slots(monkeypatch, {}, free)
 
@@ -356,7 +354,7 @@ def test_booking_uses_the_schedule_resolved_from_ghl(monkeypatch):
             date_range_days=14,
         )
 
-    monkeypatch.setattr(book_endpoint, "resolve_schedule", _schedule)
+    monkeypatch.setattr("agent_backend.ghl_scheduling.resolve_schedule", _schedule)
 
     body = _book(monkeypatch, {}, start, [])
 
