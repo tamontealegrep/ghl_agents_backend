@@ -13,7 +13,3 @@ windows:
   6:
     weeks: [1] # Primer sabado del mes
     window: [7, 0, 12, 0] # ultima cita 11:40
-
-lunch_break:
-  start_hour: 13
-  end_hour: 13

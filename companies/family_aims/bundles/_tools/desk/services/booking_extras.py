@@ -122,20 +122,21 @@ async def _meet_after_booking(settings: Any, event_id: str) -> str | None:
 async def after_booking(settings: Any, cal: Any, booked: BookedAppointment) -> BookingExtras:
     """Links, internal notice and confirmation e-mail once the appointment exists."""
     policy, tool = cal.booking, cal.tool
-    meet_link, event_link = booked.meet_link, None
+    meet_link, event_link = booked.meet_link, booked.event_link
 
-    try:
-        event = await _google_event(
-            tool, policy, booked.contact_name, booked.start_dt, booked.end_dt, booked.meet_link
-        )
-        if event:
-            event_link = event.get("htmlLink")
-            meet_link = meet_link or _meet_of(event)
-    except Exception as exc:
-        logger.warning("Google Calendar sync lookup failed: %s", exc)
+    if booked.provider == "ghl":  # a Google booking already has its own links
+        try:
+            event = await _google_event(
+                tool, policy, booked.contact_name, booked.start_dt, booked.end_dt, booked.meet_link
+            )
+            if event:
+                event_link = event.get("htmlLink")
+                meet_link = meet_link or _meet_of(event)
+        except Exception as exc:
+            logger.warning("Google Calendar sync lookup failed: %s", exc)
 
-    if not meet_link:
-        meet_link = await _meet_after_booking(settings, booked.event_id)
+        if not meet_link:
+            meet_link = await _meet_after_booking(settings, booked.event_id)
 
     language = engine.normalize_language(booked.language or "")
     calendar_link = build_add_to_calendar_link(booked.start_dt, booked.end_dt, language, meet_link)

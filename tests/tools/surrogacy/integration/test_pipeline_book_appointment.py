@@ -5,18 +5,30 @@ from zoneinfo import ZoneInfo
 
 import pytest
 from fastapi.testclient import TestClient
-from surrogacy.api.v1.endpoints import book_appointment_google as endpoint
+from surrogacy.api.v1.endpoints import ghl_scheduling as endpoint
 from surrogacy.services import notifications
 
+from agent_backend import google_calendar
 from tests.tools.apps import surrogacy_app as app
 
 client = TestClient(app)
 
 
+@pytest.fixture(autouse=True)
+def _no_busy_events(monkeypatch):
+    """Google reports the calendar as free unless a test says otherwise (nothing goes to the network)."""
+
+    async def _free(*args, **kwargs):
+        return []
+
+    monkeypatch.setattr(google_calendar, "get_free_busy", _free)
+
+
 def _next_business_datetime_iso(hour: int = 9, minute: int = 0) -> str:
+    """The next Monday at that time: FT is open on Mondays from 07:00 to 12:00 (see slots.yaml)."""
     now = datetime.now(ZoneInfo("America/Bogota"))
     candidate = (now + timedelta(days=1)).replace(hour=hour, minute=minute, second=0, microsecond=0)
-    while candidate.weekday() == 6 or candidate <= now:  # domingo (Python weekday 6) cerrado
+    while candidate.weekday() != 0 or candidate <= now:
         candidate += timedelta(days=1)
     return candidate.isoformat()
 
@@ -100,8 +112,8 @@ async def _fake_send_email(*args, **kwargs):
 @pytest.fixture
 def mocked_success(monkeypatch):
     monkeypatch.setattr(endpoint, "get_settings", lambda: _FakeSettings())
-    monkeypatch.setattr(endpoint, "get_access_token", _fake_get_access_token)
-    monkeypatch.setattr(endpoint, "create_event", _fake_create_event)
+    monkeypatch.setattr(google_calendar, "get_access_token", _fake_get_access_token)
+    monkeypatch.setattr(google_calendar, "create_event", _fake_create_event)
     monkeypatch.setattr(notifications, "get_access_token", _fake_get_access_token)
     monkeypatch.setattr(notifications, "send_email", _fake_send_email)
 
@@ -164,8 +176,8 @@ def test_booking_rejects_sunday(mocked_success):
 def test_booking_reports_creation_failed(monkeypatch):
     """A calendar creation error is reported."""
     monkeypatch.setattr(endpoint, "get_settings", lambda: _FakeSettings())
-    monkeypatch.setattr(endpoint, "get_access_token", _fake_get_access_token)
-    monkeypatch.setattr(endpoint, "create_event", _fake_create_event_no_id)
+    monkeypatch.setattr(google_calendar, "get_access_token", _fake_get_access_token)
+    monkeypatch.setattr(google_calendar, "create_event", _fake_create_event_no_id)
 
     response = client.post("/api/v1/book-appointment-google", json=_valid_payload())
     body = response.json()
@@ -197,8 +209,8 @@ def _capture_emails(monkeypatch):
 
 def _book(monkeypatch, settings_cls):
     monkeypatch.setattr(endpoint, "get_settings", lambda: settings_cls())
-    monkeypatch.setattr(endpoint, "get_access_token", _fake_get_access_token)
-    monkeypatch.setattr(endpoint, "create_event", _fake_create_event)
+    monkeypatch.setattr(google_calendar, "get_access_token", _fake_get_access_token)
+    monkeypatch.setattr(google_calendar, "create_event", _fake_create_event)
     return client.post("/api/v1/book-appointment-google", json=_valid_payload()).json()
 
 
@@ -240,8 +252,8 @@ def test_booking_one_message_all_addresses(monkeypatch):
 def test_booking_survives_email_failure(monkeypatch):
     """The booking succeeds even if the notification email fails."""
     monkeypatch.setattr(endpoint, "get_settings", lambda: _EmptyGmailSettings())
-    monkeypatch.setattr(endpoint, "get_access_token", _fake_get_access_token)
-    monkeypatch.setattr(endpoint, "create_event", _fake_create_event)
+    monkeypatch.setattr(google_calendar, "get_access_token", _fake_get_access_token)
+    monkeypatch.setattr(google_calendar, "create_event", _fake_create_event)
 
     response = client.post("/api/v1/book-appointment-google", json=_valid_payload())
     body = response.json()

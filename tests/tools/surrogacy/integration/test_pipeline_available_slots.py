@@ -2,8 +2,9 @@
 
 import pytest
 from fastapi.testclient import TestClient
-from surrogacy.api.v1.endpoints import get_available_slots_google as slots_endpoint
+from surrogacy.api.v1.endpoints import ghl_scheduling as endpoint
 
+from agent_backend import google_calendar
 from tests.tools.apps import surrogacy_app as app
 
 client = TestClient(app)
@@ -45,9 +46,9 @@ async def _fake_get_free_busy_empty(*args, **kwargs):
 @pytest.fixture
 def mocked_google_calendar(monkeypatch):
     """Reemplaza Settings y las llamadas HTTP a Google por dobles deterministas."""
-    monkeypatch.setattr(slots_endpoint, "get_settings", lambda: _FakeSettings())
-    monkeypatch.setattr(slots_endpoint, "get_access_token", _fake_get_access_token)
-    monkeypatch.setattr(slots_endpoint, "get_free_busy", _fake_get_free_busy_empty)
+    monkeypatch.setattr(endpoint, "get_settings", lambda: _FakeSettings())
+    monkeypatch.setattr(google_calendar, "get_access_token", _fake_get_access_token)
+    monkeypatch.setattr(google_calendar, "get_free_busy", _fake_get_free_busy_empty)
 
 
 def test_slots_endpoint_shape(mocked_google_calendar):
@@ -74,7 +75,7 @@ def test_slots_blank_timezone_defaults(mocked_google_calendar):
 
 def test_slots_missing_credentials(monkeypatch):
     """Missing credentials give an error in the body, not an HTTP failure."""
-    monkeypatch.setattr(slots_endpoint, "get_settings", lambda: _EmptySettings())
+    monkeypatch.setattr(endpoint, "get_settings", lambda: _EmptySettings())
 
     response = client.post("/api/v1/get-available-slots-google", json={"calendar_type": "FT"})
 
@@ -87,12 +88,12 @@ def test_slots_missing_credentials(monkeypatch):
 
 def test_slots_google_error(monkeypatch):
     """A Google API error gives an error in the body, not an HTTP failure."""
-    monkeypatch.setattr(slots_endpoint, "get_settings", lambda: _FakeSettings())
+    monkeypatch.setattr(endpoint, "get_settings", lambda: _FakeSettings())
 
     async def _raise(*args, **kwargs):
         raise RuntimeError("Google API unreachable")
 
-    monkeypatch.setattr(slots_endpoint, "get_access_token", _raise)
+    monkeypatch.setattr(google_calendar, "get_access_token", _raise)
 
     response = client.post("/api/v1/get-available-slots-google", json={"calendar_type": "FT"})
 

@@ -1,7 +1,7 @@
 """The rules every company's calendars share: how ``calendars.yaml`` is read and how opening hours behave.
 
 A company keeps in its own plugin only what is really its own (event titles, e-mail templates, its first-day rule).
-The hours, the lunch break, the holidays test and the messages about an unknown calendar are the same everywhere,
+The opening hours, the holidays test and the messages about an unknown calendar are the same everywhere,
 so they live here once.
 """
 
@@ -12,6 +12,7 @@ from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import yaml
 
@@ -54,19 +55,18 @@ def available_keys(settings: Any) -> list[str]:
     return list(settings.calendars)
 
 
-def unknown_calendar_message(settings: Any, calendar_type: str | None, required: bool = False) -> str:
-    """Builds the error for a calendar that is not declared.
+def unknown_calendar_message(settings: Any, calendar_type: str | None) -> str:
+    """Builds the error for a calendar that is not declared; an empty value is reported as missing.
 
     Args:
         settings: Plugin settings.
         calendar_type: The value the caller sent.
-        required: When True an empty value is reported as missing instead of unknown.
 
     Returns:
         A message that lists the valid keys.
     """
     valid = ", ".join(available_keys(settings))
-    if required and not (calendar_type or "").strip():
+    if not (calendar_type or "").strip():
         return f"calendar_type is required. Valid values: {valid}"
     return f"Unknown calendar_type '{calendar_type}'. Valid values: {valid}"
 
@@ -99,18 +99,43 @@ def _checked_hours(key: str, raw: Mapping[Any, Any] | None) -> dict[int, list[Wi
     return hours
 
 
-class ConfiguredHours:
-    """Opening hours of a calendar declared in ``calendars.yaml``: windows, lunch break and holidays.
+def weekday_of(moment: datetime) -> int:
+    """Weekday with the project convention: 0 = Sunday ... 6 = Saturday."""
+    return moment.isoweekday() % 7
 
-    A day can have several windows (a morning and an afternoon one). It is the object ``agent_backend.ghl_scheduling``
-    reads as ``hours`` (``window``, ``is_lunch``, ``is_holiday``).
+
+def slot_in_hours(hours: Any, start: datetime, end: datetime, tz: ZoneInfo) -> bool:
+    """Whether an appointment fits the opening hours: not on a holiday and inside one window of its day.
+
+    Args:
+        hours: Object with ``window(weekday, day)`` and ``is_holiday(year, month, day)`` (see ``ConfiguredHours``).
+        start: Start of the appointment, timezone-aware.
+        end: End of the appointment, timezone-aware.
+        tz: Time zone the opening hours are written in.
+    """
+    local_start, local_end = start.astimezone(tz), end.astimezone(tz)
+    if hours.is_holiday(local_start.year, local_start.month, local_start.day):
+        return False
+    start_min = local_start.hour * 60 + local_start.minute
+    end_min = local_end.hour * 60 + local_end.minute
+    return any(
+        h1 * 60 + m1 <= start_min and end_min <= h2 * 60 + m2
+        for h1, m1, h2, m2 in as_windows(hours.window(weekday_of(local_start), local_start.day))
+    )
+
+
+class ConfiguredHours:
+    """Opening hours of a calendar declared in ``calendars.yaml``: windows and holidays.
+
+    A day can have several windows (a morning and an afternoon one): that is how a lunch break is written, as the gap
+    between two windows. It is the object ``agent_backend.ghl_scheduling`` reads as ``hours`` (``window`` and
+    ``is_holiday``).
     """
 
     def __init__(
         self,
         key: str,
         rules: Mapping[str, Any],
-        default_lunch: tuple[int, int] | None = None,
         holiday_fn: Callable[[int, int, int], bool] = is_colombian_holiday,
     ) -> None:
         """Builds the hours.
@@ -118,13 +143,9 @@ class ConfiguredHours:
         Args:
             key: Calendar key, for error messages.
             rules: Merged ``default`` + calendar entry.
-            default_lunch: Lunch break ``(start_hour, end_hour)`` used when the rules do not declare one;
-                ``None`` means no lunch break. A ``lunch_break`` block missing its hours uses 12 and 13.
             holiday_fn: ``(year, month, day) -> bool``; the company's own list of closing days.
         """
         self._hours = _checked_hours(key, rules.get("hours"))
-        lunch = rules.get("lunch_break")
-        self._lunch = (lunch.get("start_hour", 12), lunch.get("end_hour", 13)) if lunch else default_lunch
         self._holiday_fn = holiday_fn
 
     def day_windows(self, weekday: int) -> list[Window]:
@@ -137,31 +158,13 @@ class ConfiguredHours:
         return windows[0] if windows else None
 
     def window(self, weekday: int, day: int) -> list[Window]:
-        """The windows of a weekday for ``ghl_scheduling``; ``day`` is unused (no per-week rules)."""
+        """The windows of a weekday for the scheduling tools; ``day`` is unused (no per-week rules)."""
         return self.day_windows(weekday)
-
-    def closing_hour(self, weekday: int) -> tuple[int, int]:
-        """The ``(hour, minute)`` the last window of a weekday ends; 17:00 when the day is closed."""
-        windows = self.day_windows(weekday)
-        return (windows[-1][2], windows[-1][3]) if windows else (17, 0)
-
-    def lunch_break(self, start_min: int, end_min: int) -> bool:
-        """Whether a slot, in minutes since midnight, overlaps the lunch break (a break without duration excludes nothing)."""
-        if self._lunch is None:
-            return False
-        lunch_start, lunch_end = self._lunch[0] * 60, self._lunch[1] * 60
-        return lunch_start < lunch_end and start_min < lunch_end and end_min > lunch_start
-
-    def is_lunch(self, start: datetime, end: datetime) -> bool:
-        """Whether a slot (business-time datetimes) overlaps the lunch break."""
-        return self.lunch_break(start.hour * 60 + start.minute, end.hour * 60 + end.minute)
 
     def is_holiday(self, year: int, month: int, day: int) -> bool:
         """Whether nobody is offered an appointment on this date."""
         return self._holiday_fn(year, month, day)
 
     def is_valid_business_hour(self, weekday: int, hour: int, minute: int) -> bool:
-        """Whether a booking may start at this time: inside a window (end inclusive) and not in the lunch hours."""
-        if self._lunch is not None and self._lunch[0] <= hour < self._lunch[1]:
-            return False
+        """Whether a booking may start at this time: inside a window of its day (the end is inclusive)."""
         return any((sh, sm) <= (hour, minute) <= (eh, em) for sh, sm, eh, em in self.day_windows(weekday))

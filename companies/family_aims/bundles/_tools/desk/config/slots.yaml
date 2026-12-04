@@ -1,26 +1,3 @@
 # Closing days of this company besides the holidays of Colombia, which agent_backend.holidays already knows
-# (list them as "YYYY-MM-DD").
+# (list them as "YYYY-MM-DD"). The opening hours are in calendars.yaml.
 holidays: []
-
-policies:
-  ivf:
-    # 0=Sunday, 1=Monday, ..., 6=Saturday
-    windows:
-      1: [7, 30, 17, 0]
-      2: [7, 30, 17, 0]
-      3: [7, 30, 17, 0]
-      4: [7, 30, 17, 0]
-      5: [7, 30, 17, 0]
-    lunch_break:
-      start_hour: 12
-      end_hour: 13
-  sur:
-    windows:
-      1: [7, 30, 14, 0]
-      2: [7, 30, 16, 0]
-      3: [7, 30, 16, 0]
-      4: [7, 30, 16, 0]
-      5: [7, 30, 16, 0]
-    lunch_break:
-      start_hour: 12
-      end_hour: 13

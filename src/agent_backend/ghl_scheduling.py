@@ -29,8 +29,8 @@ from fastapi import APIRouter
 
 from agent_backend import ghl_calendar as ghl
 from agent_backend.appointment_labels import appointment_labels
+from agent_backend.calendar_rules import slot_in_hours, weekday_of
 from agent_backend.ghl_schedule import Schedule, resolve_schedule
-from agent_backend.opening_hours import as_windows
 from agent_backend.scheduling_schemas import (
     AppointmentInfo,
     BookAppointmentRequest,
@@ -83,6 +83,8 @@ class BookedAppointment:
         contact_phone: Phone, possibly empty.
         timezone: IANA timezone of the contact.
         language: Language the request asked for (``None`` when it did not say).
+        event_link: Link to the calendar event when the calendar itself gives one (Google Calendar).
+        provider: ``"ghl"`` or ``"google"``: which calendar the appointment was created in.
     """
 
     event_id: str
@@ -94,6 +96,8 @@ class BookedAppointment:
     contact_phone: str
     timezone: str
     language: str | None
+    event_link: str | None = None
+    provider: str = "ghl"
 
 
 @dataclass
@@ -122,7 +126,7 @@ class GhlSchedulingHooks:
         get_settings: Returns the plugin settings: ``ghl_token``, ``ghl_location_id`` and anything the hooks need.
         resolve_calendar: ``(settings, calendar_type)`` -> calendar context or None. The context has ``key``,
             ``tool`` (``CalendarSettings``), ``booking`` (business-hour and title rules) and ``hours``
-            (``window(weekday, day)``, ``is_lunch(start, end)``, ``is_holiday(year, month, day)``).
+            (``window(weekday, day)`` and ``is_holiday(year, month, day)``).
         unknown_calendar_message: ``(settings, calendar_type)`` -> error text for an unknown calendar.
         default_earliest: ``now`` -> first moment a slot may start when no minimum notice is configured.
         notify_booking: Optional ``async (settings, policy, *, contact_name, contact_phone, start_dt, timezone)``
@@ -188,11 +192,6 @@ async def load_busy(
     return parse_busy(e for e in events if not (exclude_event_id and e.get("id") == exclude_event_id))
 
 
-def _weekday(moment: datetime) -> int:
-    """Weekday with the project convention: 0 = Sunday ... 6 = Saturday."""
-    return moment.isoweekday() % 7
-
-
 def _digits(value: str) -> str:
     return re.sub(r"\D", "", value or "")
 
@@ -249,16 +248,7 @@ def build_ghl_scheduling_router(hooks: GhlSchedulingHooks, tools: Iterable[str] 
         return hooks.default_earliest(now)
 
     def in_hours(cal: Any, start: datetime, end: datetime) -> bool:
-        local_start, local_end = start.astimezone(tz), end.astimezone(tz)
-        if cal.hours.is_holiday(local_start.year, local_start.month, local_start.day):
-            return False
-        start_min = local_start.hour * 60 + local_start.minute
-        end_min = local_end.hour * 60 + local_end.minute
-        # A day may have several windows (a morning and an afternoon): the slot must fit inside one of them.
-        for h1, m1, h2, m2 in as_windows(cal.hours.window(_weekday(local_start), local_start.day)):
-            if h1 * 60 + m1 <= start_min and end_min <= h2 * 60 + m2:
-                return not cal.hours.is_lunch(local_start, local_end)
-        return False
+        return slot_in_hours(cal.hours, start, end, tz)
 
     def duration_to_send(cal: Any, schedule: Schedule) -> int | None:
         # When the duration comes from GHL itself there is nothing to ask for: GHL uses its default.
@@ -364,7 +354,7 @@ def build_ghl_scheduling_router(hooks: GhlSchedulingHooks, tools: Iterable[str] 
             if start_dt <= now:
                 return fail("The date cannot be in the past", "past_date")
             local = start_dt.astimezone(tz)
-            if not policy.is_valid_business_hour(_weekday(local), local.hour, local.minute):
+            if not policy.is_valid_business_hour(weekday_of(local), local.hour, local.minute):
                 return fail("The requested time is outside business hours", "invalid_hour")
 
             raw_name, raw_email, raw_phone = req.contact_name, req.contact_email, req.contact_phone
@@ -391,6 +381,8 @@ def build_ghl_scheduling_router(hooks: GhlSchedulingHooks, tools: Iterable[str] 
                 return fail("The requested date is beyond the booking window", "invalid_hour")
             if cal.hours.is_holiday(local.year, local.month, local.day):
                 return fail("The requested date is a holiday", "invalid_hour")
+            if not in_hours(cal, start_dt, end_dt):
+                return fail("The requested time is outside business hours", "invalid_hour")
             if hooks.validate_contact:
                 refusal = hooks.validate_contact(req, contact_name, contact_email, contact_phone)
                 if refusal:
@@ -594,7 +586,7 @@ def build_ghl_scheduling_router(hooks: GhlSchedulingHooks, tools: Iterable[str] 
                 if start_dt <= now:
                     return fail("The new date cannot be in the past")
                 local = start_dt.astimezone(tz)
-                if not policy.is_valid_business_hour(_weekday(local), local.hour, local.minute):
+                if not policy.is_valid_business_hour(weekday_of(local), local.hour, local.minute):
                     return fail("The requested new time is outside business hours")
                 if start_dt < earliest_start(now, schedule):
                     return fail("The requested new time does not meet the minimum advance notice")
@@ -605,6 +597,8 @@ def build_ghl_scheduling_router(hooks: GhlSchedulingHooks, tools: Iterable[str] 
                 )
                 applied_duration = str(minutes)
                 end_dt = start_dt + timedelta(minutes=minutes)
+                if not in_hours(cal, start_dt, end_dt):
+                    return fail("The requested new time is outside business hours")
                 busy = await load_busy(
                     ghl.list_events,
                     settings,

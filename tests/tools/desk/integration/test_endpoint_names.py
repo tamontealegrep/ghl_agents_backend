@@ -35,7 +35,7 @@ def test_ghl_routes_use_ghl_code():
     """The -ghl routes use the GoHighLevel implementation."""
     from desk.api.v1.endpoints import ghl_scheduling
 
-    # the five tools are the shared ones of agent_backend.ghl_scheduling; the plugin only adds hooks
+    # the tools are the shared ones (agent_backend.ghl_scheduling and google_scheduling); the plugin only adds hooks
     assert sorted(route.path for route in ghl_scheduling.router.routes) == sorted(
-        f"/{name}-ghl" for name in SCHEDULING
+        f"/{name}-{suffix}" for name in SCHEDULING for suffix in ("ghl", "google")
     )

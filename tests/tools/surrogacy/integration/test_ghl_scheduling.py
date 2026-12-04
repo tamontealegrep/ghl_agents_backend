@@ -136,7 +136,7 @@ def test_configured_calendar_default_hours(ghl):
     body = client.post("/api/v1/get-available-slots-ghl", json={"calendar_type": "control"}).json()
 
     assert ghl["asked_calendar"] == "control-cal"
-    assert _starts(body) == ["09:00"]  # 12:10 falls in the default lunch break
+    assert _starts(body) == ["09:00"]  # 12:10 falls between the two default windows (lunch)
     assert set(body["available_slots"][0]) == {"start_co", "start_local"}  # no end: a slot ends a fixed duration later
 
     closed = client.post("/api/v1/get-available-slots-ghl", json={"calendar_type": "FT"}).json()

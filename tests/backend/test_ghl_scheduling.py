@@ -18,10 +18,8 @@ BOGOTA = ZoneInfo("America/Bogota")
 
 class Hours:
     def window(self, weekday, day):
-        return (7, 0, 17, 0) if 1 <= weekday <= 5 else None
-
-    def is_lunch(self, start, end):
-        return start.hour * 60 + start.minute < 13 * 60 and end.hour * 60 + end.minute > 12 * 60
+        # a lunch break is the gap between two windows
+        return [(7, 0, 12, 0), (13, 0, 17, 0)] if 1 <= weekday <= 5 else []
 
     def is_holiday(self, year, month, day):
         return False
@@ -254,9 +252,9 @@ def test_duration_sent_only_from_env(world):
 
 
 def test_slots_outside_hours_dropped(world):
-    """Slots outside opening hours or during lunch are dropped."""
+    """Slots outside the opening windows (before, after or between them) are dropped."""
     d = day()
-    # 11:30-12:00 ends when lunch starts (offered); 11:40-12:10 overlaps it (dropped); 12:50-13:20 overlaps its end.
+    # 11:30-12:00 ends when the morning window ends (offered); 11:40-12:10 goes past it (dropped); 12:50-13:20 starts before the afternoon one.
     world.free = [
         at(d, 6, 30),
         at(d, 9),

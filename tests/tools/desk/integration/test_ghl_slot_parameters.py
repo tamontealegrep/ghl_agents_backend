@@ -285,24 +285,19 @@ def test_reschedule_ignores_itself_not_others(monkeypatch):
 
 def test_a_day_with_two_windows_offers_both(monkeypatch):
     """A weekday written as two windows in calendars.yaml offers the slots of both and none between them."""
-    from desk.services.calendars import ConfiguredSlots
-
-    class _Cal:
-        key = "FT"
-        booking = None
-
-    day = _day()
-    free = [_at(day, 7, 40), _at(day, 8), _at(day, 12), _at(day, 14), _at(day, 16, 30), _at(day, 17)]
-    two_windows = ConfiguredSlots({"hours": {day.isoweekday() % 7: [[8, 0, 11, 0], [14, 0, 17, 0]]}, "lunch_break": {}})
-
+    from agent_backend.calendar_rules import ConfiguredHours
     from desk.api.v1.endpoints import ghl_scheduling
     from desk.services.calendars import CalendarContext
 
+    day = _day()
+    free = [_at(day, 7, 40), _at(day, 8), _at(day, 12), _at(day, 14), _at(day, 16, 30), _at(day, 17)]
+    hours = ConfiguredHours("FT", {"hours": {day.isoweekday() % 7: [[8, 0, 11, 0], [14, 0, 17, 0]]}})
+
     real = ghl_scheduling.resolve_calendar
     monkeypatch.setattr(
-        ghl_scheduling,
+        ghl_scheduling.hooks,
         "resolve_calendar",
-        lambda settings, ct: CalendarContext("FT", real(settings, ct).tool, None, two_windows),
+        lambda settings, ct: CalendarContext("FT", real(settings, ct).tool, None, hours),
     )
     body, _ = _slots(monkeypatch, {}, free)
 

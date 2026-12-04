@@ -17,13 +17,10 @@ from agent_backend.calendar_rules import (
     available_keys,  # noqa: F401  (re-exported)
     load_rules_file,
     merged_rules,
-)
-from agent_backend.calendar_rules import (
-    unknown_calendar_message as _unknown_calendar_message,
+    unknown_calendar_message,  # noqa: F401  (re-exported)
 )
 from agent_backend.calendars import CalendarSettings
 from agent_backend.opening_hours import Window  # noqa: F401  (re-exported)
-from agent_backend.scheduling_schemas import Slot
 
 from ..core.config import CALENDARS_PATH
 from . import booking, slot_calculator
@@ -53,17 +50,18 @@ class ConfiguredBooking:
 
     TITLE_SEPARATOR = booking.TITLE_SEPARATOR
 
-    def __init__(self, key: str, rules: Mapping[str, Any]) -> None:
+    def __init__(self, key: str, rules: Mapping[str, Any], hours: ConfiguredHours) -> None:
         """Builds the rules.
 
         Args:
             key: Calendar key; the default title prefix.
             rules: Merged ``default`` + calendar entry.
+            hours: The calendar's opening hours.
         """
         self.EVENT_TITLE_PREFIX: str = rules.get("event_title_prefix") or key
         self.EMAIL_SUBJECT_PREFIX: str = rules.get("email_subject_prefix") or self.EVENT_TITLE_PREFIX
         self.EMAIL_TEMPLATE_NAME: str = rules.get("email_template_name") or booking.EMAIL_TEMPLATE_NAME
-        self._hours = ConfiguredHours(key, rules, holiday_fn=slot_calculator.is_holiday)
+        self._hours = hours
 
     # The date helpers do not depend on the calendar.
     parse_start_date = staticmethod(booking.parse_start_date)
@@ -73,7 +71,7 @@ class ConfiguredBooking:
     format_contact_name = staticmethod(booking.format_contact_name)
 
     def is_valid_business_hour(self, weekday: int, hour: int, minute: int) -> bool:
-        """Tells whether a booking may start at this time (inside a window, end inclusive, and not at lunch).
+        """Tells whether a booking may start at this time (inside a window of its day, end inclusive).
 
         Args:
             weekday: 0 = Sunday ... 6 = Saturday.
@@ -83,39 +81,10 @@ class ConfiguredBooking:
         return self._hours.is_valid_business_hour(weekday, hour, minute)
 
 
-class ConfiguredSlots(ConfiguredHours):
-    """Slot rules of a calendar declared in ``calendars.yaml``: the shared opening hours plus the slot generator."""
-
-    def __init__(self, key: str, rules: Mapping[str, Any]) -> None:
-        """Builds the rules.
-
-        Args:
-            key: Calendar key, for error messages.
-            rules: Merged ``default`` + calendar entry.
-        """
-        super().__init__(key, rules, holiday_fn=slot_calculator.is_holiday)
-
-    def compute_available_slots(self, **kwargs: Any) -> list[Slot]:
-        """Generates the bookable slots with this calendar's hours.
-
-        Args:
-            **kwargs: Same arguments as ``slot_calculator.compute_available_slots``
-                (``now``, ``date_range_days``, ``duration_minutes``, ``interval_minutes``,
-                ``user_tz``, ``busy_events``).
-
-        Returns:
-            The free slots.
-        """
-        return slot_calculator.compute_available_slots(
-            window_fn=self.window, lunch_fn=self.is_lunch, **kwargs
-        )
-
-
 class FtHours:
     """Opening hours of the FT calendar: ``config/slots.yaml``."""
 
     window = staticmethod(slot_calculator.get_day_windows)
-    is_lunch = staticmethod(slot_calculator.is_lunch_break)
     is_holiday = staticmethod(slot_calculator.is_holiday)
 
 
@@ -127,14 +96,12 @@ class CalendarContext:
         key: Upper-case calendar key, e.g. ``"FT"``.
         tool: Credentials, ids and timings.
         booking: Booking rules (business hours, titles, e-mail template).
-        slots: Slot rules; exposes ``compute_available_slots``.
-        hours: Opening hours for the GHL tools: ``window``, ``is_lunch``, ``is_holiday``.
+        hours: Opening hours for the scheduling tools: ``window`` and ``is_holiday``.
     """
 
     key: str
     tool: CalendarSettings
     booking: Any
-    slots: Any
     hours: Any
 
 
@@ -156,14 +123,9 @@ def resolve_calendar(
     if tool is None:
         return None
     if key == BUILTIN_RULES_KEY:
-        return CalendarContext(key, tool, booking, slot_calculator, FtHours())
+        return CalendarContext(key, tool, booking, FtHours())
 
     cfg = load_calendars_config() if config is None else config
     rules = merged_rules(cfg, key)
-    slots = ConfiguredSlots(key, rules)
-    return CalendarContext(key, tool, ConfiguredBooking(key, rules), slots, slots)
-
-
-def unknown_calendar_message(settings: Any, calendar_type: str | None) -> str:
-    """Builds the error for a calendar that is not declared; an empty value is reported as missing."""
-    return _unknown_calendar_message(settings, calendar_type, required=True)
+    hours = ConfiguredHours(key, rules, holiday_fn=slot_calculator.is_holiday)
+    return CalendarContext(key, tool, ConfiguredBooking(key, rules, hours), hours)

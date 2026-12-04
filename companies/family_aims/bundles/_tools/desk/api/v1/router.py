@@ -5,12 +5,7 @@ from agent_backend.calendars_router import build_calendars_router
 
 from ...core import config
 from .endpoints import (
-    book_appointment_google,
-    cancel_appointment_google,
     check_visa,
-    edit_appointment_google,
-    find_appointment_google,
-    get_available_slots_google,
     ghl_scheduling,
     resolve_event_link_ghl,
 )
@@ -20,11 +15,6 @@ from .endpoints import (
 api_router = APIRouter()
 api_router.include_router(ghl_scheduling.router, tags=["scheduling_ghl"])
 api_router.include_router(resolve_event_link_ghl.router, tags=["resolve_event_link_ghl"])
-api_router.include_router(book_appointment_google.router, tags=["book_appointment_google"])
-api_router.include_router(cancel_appointment_google.router, tags=["cancel_appointment_google"])
-api_router.include_router(edit_appointment_google.router, tags=["edit_appointment_google"])
-api_router.include_router(find_appointment_google.router, tags=["find_appointment_google"])
-api_router.include_router(get_available_slots_google.router, tags=["get_available_slots_google"])
 api_router.include_router(build_calendars_router(lambda: config.get_settings()), tags=["calendars"])
 api_router.include_router(health.router, tags=["health"])
 api_router.include_router(check_visa.router, tags=["visa_check"])

@@ -3,14 +3,13 @@
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from desk.api.v1.endpoints import book_appointment_google as google_book_endpoint
 from desk.api.v1.endpoints import ghl_scheduling as slots_endpoint
 from desk.core import config as calendars_endpoint
 from desk.core.config import ToolConfig
 from desk.services import slot_engine
 from fastapi.testclient import TestClient
 
-from agent_backend import ghl_calendar
+from agent_backend import ghl_calendar, google_calendar
 from tests.tools.apps import desk_app as app
 
 client = TestClient(app)
@@ -145,10 +144,10 @@ def test_no_template_books_without_email(monkeypatch):
             "hangoutLink": "https://meet.example.com/x",
         }
 
-    monkeypatch.setattr(google_book_endpoint, "get_settings", lambda: _GoogleSettings())
-    monkeypatch.setattr(google_book_endpoint, "get_access_token", _token)
-    monkeypatch.setattr(google_book_endpoint, "get_free_busy", _no_busy)
-    monkeypatch.setattr(google_book_endpoint, "create_event", _create)
+    monkeypatch.setattr(slots_endpoint, "get_settings", lambda: _GoogleSettings())
+    monkeypatch.setattr(google_calendar, "get_access_token", _token)
+    monkeypatch.setattr(google_calendar, "get_free_busy", _no_busy)
+    monkeypatch.setattr(google_calendar, "create_event", _create)
 
     body = client.post(
         "/api/v1/book-appointment-google",
@@ -195,10 +194,10 @@ def _book_with_notification(monkeypatch, notification_email, send):
             "hangoutLink": "https://meet.example.com/x",
         }
 
-    monkeypatch.setattr(google_book_endpoint, "get_settings", lambda: _Settings2())
-    monkeypatch.setattr(google_book_endpoint, "get_access_token", _token)
-    monkeypatch.setattr(google_book_endpoint, "get_free_busy", _no_busy)
-    monkeypatch.setattr(google_book_endpoint, "create_event", _create)
+    monkeypatch.setattr(slots_endpoint, "get_settings", lambda: _Settings2())
+    monkeypatch.setattr(google_calendar, "get_access_token", _token)
+    monkeypatch.setattr(google_calendar, "get_free_busy", _no_busy)
+    monkeypatch.setattr(google_calendar, "create_event", _create)
     monkeypatch.setattr(notifications, "get_access_token", _token)
     monkeypatch.setattr(notifications, "send_email", send)
 
