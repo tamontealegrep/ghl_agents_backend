@@ -43,6 +43,6 @@ class SurrogateClassificationResponse(BaseModel):
     eligibility_result: str | None = Field(default=None, description="approved, pre-approved (solo con voice), rejected o inconclusive.")
     not_eligibility_reason: str | None = Field(
         default=None,
-        description="Motivo del rechazo, 'missing_data (<campo>)' con el primer dato faltante, o none.",
+        description="Motivo del rechazo, 'missing_data (<campo>)' con el primer dato faltante, o no_reason.",
     )
     errors: str | None = None

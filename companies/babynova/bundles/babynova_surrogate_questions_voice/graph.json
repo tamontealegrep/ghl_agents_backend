@@ -3899,7 +3899,7 @@
         "goal": [],
         "do": [
           "TOOL CALL: update_custom_field",
-          "name = 'not_eligibility_reason', value = 'none'"
+          "name = 'not_eligibility_reason', value = 'no_reason'"
         ],
         "trigger": [],
         "disabled_in": [],
@@ -7857,7 +7857,7 @@
         {
           "name": "not_eligibility_reason",
           "required": true,
-          "description": "Reason for the GHL field: 'age', 'timing', 'city', 'children', 'c_sections', 'preeclampsia', 'bmi', 'documentation', 'eps', 'drug_use', 'availability' when rejected, 'missing_data (<field>)' with the first missing field (for example 'missing_data (document_type)') when inconclusive, 'none' when approved or pre-approved.",
+          "description": "Reason for the GHL field: 'age', 'timing', 'city', 'children', 'c_sections', 'preeclampsia', 'bmi', 'documentation', 'eps', 'drug_use', 'availability' when rejected, 'missing_data (<field>)' with the first missing field (for example 'missing_data (document_type)') when inconclusive, 'no_reason' when approved or pre-approved.",
           "type_expr": "str",
           "examples": []
         },
