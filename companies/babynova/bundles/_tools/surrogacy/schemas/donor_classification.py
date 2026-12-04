@@ -26,6 +26,6 @@ class DonorClassificationResponse(BaseModel):
     )
     not_eligibility_reason: str | None = Field(
         default=None,
-        description="Criterio incumplido, '<criterio>_to_validate', 'missing_data (<campo>)' con el primer dato faltante, o none.",
+        description="Criterio incumplido, '<criterio>_to_validate', 'missing_data (<campo>)' con el primer dato faltante, o no_reason.",
     )
     errors: str | None = None

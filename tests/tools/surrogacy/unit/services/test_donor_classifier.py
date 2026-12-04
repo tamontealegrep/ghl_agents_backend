@@ -168,7 +168,7 @@ def test_rejection_beats_a_pending_review(valid):
 
 def test_eligibility_fields():
     """The eligibility fields follow the classification."""
-    assert eligibility_fields("Approved") == ("eligible", "none")
+    assert eligibility_fields("Approved") == ("eligible", "no_reason")
     assert eligibility_fields("To Validate (BMI)") == ("to_validate", "bmi_to_validate")
     assert eligibility_fields("Rejected (Documentation)") == ("not_eligible", "documentation")
     assert eligibility_fields("Rejected (Sexual Life)") == ("not_eligible", "sexual_life")

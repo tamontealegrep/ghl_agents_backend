@@ -338,7 +338,7 @@
       {
         "name": "not_eligibility_reason",
         "required": true,
-        "description": "Rejection criterion, \"<criterion>_to_validate\", \"missing_data (<field>)\" naming the first missing field, or none."
+        "description": "Rejection criterion, \"<criterion>_to_validate\", \"missing_data (<field>)\" naming the first missing field, or no_reason when there is none."
       },
       {
         "name": "errors",

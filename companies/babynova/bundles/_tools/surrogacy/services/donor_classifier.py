@@ -52,6 +52,9 @@ REJECT_BMI_ABOVE = 28.0
 
 _ALLOWED_DOCUMENTS = {"CEDULA_CIUDADANIA", "PPT"}
 
+# Value of GHL's `donor_not_eligibility_reason` when there is no reason. Not "none": the runtime drops that word.
+NO_REASON = "no_reason"
+
 _ELIGIBILITY_REASON_BY_REJECTION = {
     "Age": "age",
     "City": "city",
@@ -67,17 +70,17 @@ _ELIGIBILITY_REASON_BY_REJECTION = {
 def eligibility_fields(result: str, missing_field: str | None = None) -> tuple[str, str]:
     """Traduce la etiqueta a los valores de los campos de GHL `donor_eligibility_result` y `donor_not_eligibility_reason`.
 
-    Approved -> eligible/none; To Validate -> to_validate/<criterio>_to_validate;
+    Approved -> eligible/no_reason; To Validate -> to_validate/<criterio>_to_validate;
     Inconclusive -> incomplete/missing_data (<campo>); Rejected -> not_eligible/<criterio>.
     """
     if result == "Approved":
-        return "eligible", "none"
+        return "eligible", NO_REASON
     if result == "Inconclusive":
         return "incomplete", f"missing_data ({missing_field})" if missing_field else "missing_data"
     label = result.partition("(")[2].rstrip(")")
     if result.startswith("To Validate"):
         return "to_validate", f"{label.lower().replace(' ', '_')}_to_validate"
-    return "not_eligible", _ELIGIBILITY_REASON_BY_REJECTION.get(label, "none")
+    return "not_eligible", _ELIGIBILITY_REASON_BY_REJECTION.get(label, NO_REASON)
 
 
 def classify_donor(data: dict[str, Any]) -> str:
