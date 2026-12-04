@@ -1,13 +1,5 @@
-import pytest
 from desk.core.config import ToolConfig, discover_calendar_keys
-from desk.services import booking_ivf, booking_sur, slots_ivf, slots_sur
-from desk.services.calendars import (
-    ConfiguredBooking,
-    ConfiguredSlots,
-    available_keys,
-    resolve_calendar,
-    unknown_calendar_message,
-)
+from desk.services.calendars import available_keys, resolve_calendar, unknown_calendar_message
 
 
 def _tool(ghl_id: str = "") -> ToolConfig:
@@ -20,8 +12,6 @@ class _Settings:
 
 
 IVF_HOURS = {d: [7, 30, 17, 0] for d in (1, 2, 3, 4, 5)}
-SUR_HOURS = {1: [7, 30, 14, 0], **{d: [7, 30, 16, 0] for d in (2, 3, 4, 5)}}
-LUNCH = {"start_hour": 12, "end_hour": 13}
 
 
 # --- discovery -------------------------------------------------------------
@@ -64,19 +54,12 @@ def test_discovery_key_chars():
 # --- resolution ------------------------------------------------------------
 
 
-def test_builtin_calendars_keep_modules():
-    """Built-in calendars keep their own policy modules."""
-    settings = _Settings(ivf=_tool("a"), sur=_tool("b"))
-    ivf = resolve_calendar(settings, "ivf")
-    sur = resolve_calendar(settings, "SUR")
-    assert ivf.booking is booking_ivf and ivf.slots is slots_ivf
-    assert sur.booking is booking_sur and sur.slots is slots_sur
-
-
-def test_empty_calendar_type_means_ft():
-    """An empty calendar type means FT."""
-    assert resolve_calendar(_Settings(ft=_tool()), None).key == "FT"
-    assert resolve_calendar(_Settings(ft=_tool()), "").key == "FT"
+def test_empty_calendar_type_is_not_a_calendar():
+    """calendar_type is required: an empty one resolves to nothing, with a message that says it is required."""
+    settings = _Settings(ft=_tool())
+    assert resolve_calendar(settings, None) is None
+    assert resolve_calendar(settings, "") is None
+    assert "calendar_type is required" in unknown_calendar_message(settings, "")
 
 
 def test_unknown_calendar_is_none():
@@ -113,49 +96,12 @@ def test_new_calendar_overrides_only_given():
     assert (cal.booking.AGENT_NAME, cal.booking.EMAIL_TEMPLATE_PREFIX) == ("Ana", "book_x")
     assert cal.booking.is_valid_business_hour(3, 9, 0) is True
     assert cal.booking.is_valid_business_hour(1, 9, 0) is False  # Monday not in the override
-    assert cal.slots.day_window(3) == (8, 0, 10, 0)
+    assert cal.hours.day_window(3) == (8, 0, 10, 0)
 
 
 def test_available_keys_follow_settings():
     """Available keys follow the settings."""
     assert available_keys(_Settings(ivf=_tool(), x=_tool())) == ["IVF", "X"]
-
-
-# --- the YAML-driven rules reproduce the hand-written IVF/SUR rules ---------
-
-
-@pytest.mark.parametrize(
-    ("hours", "reference"),
-    [(IVF_HOURS, booking_ivf), (SUR_HOURS, booking_sur)],
-    ids=["ivf", "sur"],
-)
-def test_configured_booking_matches_reference(hours, reference):
-    """Configured booking hours match the reference for every minute of the week."""
-    rules = {"hours": hours, "lunch_break": LUNCH}
-    configured = ConfiguredBooking("X", rules)
-    for weekday in range(7):
-        for hour in range(24):
-            for minute in (0, 1, 30, 59):
-                assert configured.is_valid_business_hour(
-                    weekday, hour, minute
-                ) == reference.is_valid_business_hour(weekday, hour, minute), (weekday, hour, minute)
-
-
-@pytest.mark.parametrize("policy_name, reference", [("ivf", slots_ivf), ("sur", slots_sur)])
-def test_configured_slots_match_reference(policy_name, reference):
-    """Configured slot windows match the reference."""
-    from desk.core.config import load_slots_config
-
-    rules = load_slots_config()["policies"][policy_name]
-    configured = ConfiguredSlots({"hours": rules["windows"], "lunch_break": rules["lunch_break"]})
-    for weekday in range(7):
-        assert configured.day_window(weekday) == reference.day_window(weekday)
-        if configured.day_window(weekday):  # on closed days the legacy fallback differs per calendar
-            assert configured.closing_hour(weekday) == reference.closing_hour(weekday)
-    for start_min in range(0, 24 * 60, 15):
-        assert configured.lunch_break(start_min, start_min + 30) == reference.lunch_break(
-            start_min, start_min + 30
-        )
 
 
 # --- FT: the single round-robin calendar --------------------------------------
@@ -177,5 +123,6 @@ def test_ft_rules_from_yaml():
     assert cal.booking.EMAIL_TEMPLATE_PREFIX == "book_appointment_ft"
     assert cal.booking.is_valid_business_hour(1, 7, 30) is True  # opens at 07:30
     assert cal.booking.is_valid_business_hour(1, 7, 0) is False
-    assert cal.booking.is_valid_business_hour(1, 12, 30) is False  # lunch
+    assert cal.booking.is_valid_business_hour(1, 12, 30) is False  # between the two windows (lunch)
+    assert cal.booking.is_valid_business_hour(1, 13, 0) is True
     assert cal.booking.is_valid_business_hour(0, 9, 0) is False  # Sunday: closed

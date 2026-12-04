@@ -8,7 +8,8 @@
 # IVF and SUR rules live in code (services/booking_ivf.py, booking_sur.py, slots_ivf.py, slots_sur.py) and
 # slots.yaml, but those calendars are no longer declared, so nothing uses them.
 #
-# Hours: weekday number (0 = Sunday ... 6 = Saturday) -> [start_hour, start_minute, end_hour, end_minute].
+# Hours: weekday number (0 = Sunday ... 6 = Saturday) -> [start_hour, start_minute, end_hour, end_minute], or a list
+# of such windows when the day is split (a lunch break is simply the gap between two windows).
 # A weekday that is not listed is closed. Times are in America/Bogota.
 
 # Used by a calendar that has no entry under "calendars". PLACEHOLDER VALUES: the owner has
@@ -18,14 +19,11 @@ default:
   event_summary_tag: null        # null -> the calendar key, e.g. "CONSULTA"
   email_template_prefix: null    # null -> no confirmation email is sent
   hours:
-    1: [7, 30, 17, 0]
-    2: [7, 30, 17, 0]
-    3: [7, 30, 17, 0]
-    4: [7, 30, 17, 0]
-    5: [7, 30, 17, 0]
-  lunch_break:
-    start_hour: 12
-    end_hour: 13
+    1: [[7, 30, 12, 0], [13, 0, 17, 0]]
+    2: [[7, 30, 12, 0], [13, 0, 17, 0]]
+    3: [[7, 30, 12, 0], [13, 0, 17, 0]]
+    4: [[7, 30, 12, 0], [13, 0, 17, 0]]
+    5: [[7, 30, 12, 0], [13, 0, 17, 0]]
 
 # Overrides per calendar. Any field left out comes from "default". Example:
 #
@@ -41,14 +39,11 @@ calendars:
     # The confirmation e-mail never names an advisor: the round robin decides who attends.
     event_summary_tag: "FT"
     email_template_prefix: "book_appointment_ft"   # templates/emails/book_appointment_ft_{es,en,pt}.html
-    # Hours: Monday to Friday 07:30-17:00, lunch 12:00-13:00 (same as the former IVF calendar). GoHighLevel
+    # Hours: Monday to Friday 07:30-17:00, lunch 12:00-13:00 as two windows. GoHighLevel
     # narrows them further with each advisor's own availability.
     hours:
-      1: [7, 30, 17, 0]
-      2: [7, 30, 17, 0]
-      3: [7, 30, 17, 0]
-      4: [7, 30, 17, 0]
-      5: [7, 30, 17, 0]
-    lunch_break:
-      start_hour: 12
-      end_hour: 13
+      1: [[7, 30, 12, 0], [13, 0, 17, 0]]
+      2: [[7, 30, 12, 0], [13, 0, 17, 0]]
+      3: [[7, 30, 12, 0], [13, 0, 17, 0]]
+      4: [[7, 30, 12, 0], [13, 0, 17, 0]]
+      5: [[7, 30, 12, 0], [13, 0, 17, 0]]

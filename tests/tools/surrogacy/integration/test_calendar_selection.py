@@ -3,14 +3,12 @@
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
+import pytest
 from fastapi.testclient import TestClient
-from surrogacy.api.v1.endpoints import book_appointment_google as book_endpoint
-from surrogacy.api.v1.endpoints import cancel_appointment_google as cancel_endpoint
-from surrogacy.api.v1.endpoints import edit_appointment_google as edit_endpoint
-from surrogacy.api.v1.endpoints import find_appointment_google as find_endpoint
-from surrogacy.api.v1.endpoints import get_available_slots_google as slots_endpoint
+from surrogacy.api.v1.endpoints import ghl_scheduling as endpoint
 from surrogacy.services import notifications
 
+from agent_backend import google_calendar
 from agent_backend.calendars import CalendarSettings
 from tests.tools.apps import surrogacy_app as app
 
@@ -34,6 +32,16 @@ class _Settings:
     }
 
 
+@pytest.fixture(autouse=True)
+def _no_busy_events(monkeypatch):
+    """Google reports the calendar as free unless a test says otherwise (nothing goes to the network)."""
+
+    async def _free(*args, **kwargs):
+        return []
+
+    monkeypatch.setattr(google_calendar, "get_free_busy", _free)
+
+
 def _use(monkeypatch, *modules):
     for module in modules:
         monkeypatch.setattr(module, "get_settings", lambda: _Settings())
@@ -55,9 +63,9 @@ def test_slots_use_requested_calendar(monkeypatch):
         seen["client_id"] = client_id
         return "token"
 
-    _use(monkeypatch, slots_endpoint)
-    monkeypatch.setattr(slots_endpoint, "get_access_token", _tok)
-    monkeypatch.setattr(slots_endpoint, "get_free_busy", _busy)
+    _use(monkeypatch, endpoint)
+    monkeypatch.setattr(google_calendar, "get_access_token", _tok)
+    monkeypatch.setattr(google_calendar, "get_free_busy", _busy)
 
     body = client.post("/api/v1/get-available-slots-google", json={"calendar_type": "control"}).json()
 
@@ -72,7 +80,7 @@ def test_slots_use_requested_calendar(monkeypatch):
 
 def test_calendar_type_required(monkeypatch):
     """Every scheduling tool fails when the calendar type is missing."""
-    _use(monkeypatch, slots_endpoint, book_endpoint, cancel_endpoint, edit_endpoint, find_endpoint)
+    _use(monkeypatch, endpoint, endpoint, endpoint, endpoint, endpoint)
     payloads = {
         "get-available-slots-google": {},
         "book-appointment-google": {
@@ -95,7 +103,7 @@ def test_calendar_type_required(monkeypatch):
 
 def test_unknown_calendar_lists_valid_keys(monkeypatch):
     """Every scheduling tool rejects an unknown calendar and lists the valid keys."""
-    _use(monkeypatch, slots_endpoint, book_endpoint, cancel_endpoint, edit_endpoint, find_endpoint)
+    _use(monkeypatch, endpoint, endpoint, endpoint, endpoint, endpoint)
     payloads = {
         "get-available-slots-google": {},
         "book-appointment-google": {
@@ -126,11 +134,11 @@ def test_cancel_and_find_use_calendar(monkeypatch):
         seen.append(("list", calendar_id))
         return []
 
-    _use(monkeypatch, cancel_endpoint, find_endpoint)
-    monkeypatch.setattr(cancel_endpoint, "get_access_token", _token)
-    monkeypatch.setattr(cancel_endpoint, "delete_event", _delete)
-    monkeypatch.setattr(find_endpoint, "get_access_token", _token)
-    monkeypatch.setattr(find_endpoint, "list_events", _list)
+    _use(monkeypatch, endpoint, endpoint)
+    monkeypatch.setattr(google_calendar, "get_access_token", _token)
+    monkeypatch.setattr(google_calendar, "delete_event", _delete)
+    monkeypatch.setattr(google_calendar, "get_access_token", _token)
+    monkeypatch.setattr(google_calendar, "list_events", _list)
 
     client.post("/api/v1/cancel-appointment-google", json={"event_id": "e", "calendar_type": "CONTROL"})
     client.post("/api/v1/find-appointment-google", json={"contact_name": "Ana", "calendar_type": "CONTROL"})
@@ -140,7 +148,7 @@ def test_cancel_and_find_use_calendar(monkeypatch):
 
 def test_missing_credentials_name_variables(monkeypatch):
     """A calendar without credentials names the variables to define."""
-    _use(monkeypatch, slots_endpoint)
+    _use(monkeypatch, endpoint)
 
     body = client.post(
         "/api/v1/get-available-slots-google", json={"calendar_type": "sin_credenciales"}
@@ -170,9 +178,9 @@ def test_new_calendar_booking_rules(monkeypatch):
         sent.append((to, subject))
         return {}
 
-    _use(monkeypatch, book_endpoint)
-    monkeypatch.setattr(book_endpoint, "get_access_token", _token)
-    monkeypatch.setattr(book_endpoint, "create_event", _create)
+    _use(monkeypatch, endpoint)
+    monkeypatch.setattr(google_calendar, "get_access_token", _token)
+    monkeypatch.setattr(google_calendar, "create_event", _create)
     monkeypatch.setattr(notifications, "get_access_token", _token)
     monkeypatch.setattr(notifications, "send_email", _send)
 

@@ -5,7 +5,9 @@ Prueba que /get-available-slots-ghl aplica las restricciones de horario sobre lo
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from desk.api.v1.endpoints import get_available_slots_ghl as endpoint
+from agent_backend import ghl_calendar
+from desk.api.v1.endpoints import ghl_scheduling as endpoint
+from desk.services import slot_engine
 from fastapi.testclient import TestClient
 
 from tests.tools.apps import desk_app as app
@@ -15,6 +17,7 @@ client = TestClient(app)
 
 class _FakeTool:
     ghl_calendar_id = "cal"
+    read_from_ghl = frozenset()
     duration_minutes = 30
     interval_minutes = 0
     pre_buffer_minutes = 0
@@ -25,6 +28,7 @@ class _FakeTool:
 
 class _FakeSettings:
     ghl_token = "token"
+    ghl_location_id = "loc"
     ivf = _FakeTool()
     calendars = {"IVF": ivf}
 
@@ -47,7 +51,7 @@ def test_ghl_slots_drop_closed_times(monkeypatch):
     thursday = _future_weekday(4)
     holiday = _future_weekday(2)
 
-    async def _fake_free_slots(**kwargs):
+    async def _fake_free_slots(*args, **kwargs):
         return [
             _free_slot(6, thursday),
             _free_slot(7, thursday),  # the day opens at 07:30
@@ -62,9 +66,9 @@ def test_ghl_slots_drop_closed_times(monkeypatch):
         ]
 
     monkeypatch.setattr(endpoint, "get_settings", lambda: _FakeSettings())
-    monkeypatch.setattr(endpoint, "ghl_get_available_slots", _fake_free_slots)
+    monkeypatch.setattr(ghl_calendar, "get_available_slots", _fake_free_slots)
     monkeypatch.setattr(
-        endpoint, "is_holiday", lambda y, m, d: (y, m, d) == (holiday.year, holiday.month, holiday.day)
+        slot_engine, "is_holiday", lambda y, m, d: (y, m, d) == (holiday.year, holiday.month, holiday.day)
     )
 
     response = client.post(

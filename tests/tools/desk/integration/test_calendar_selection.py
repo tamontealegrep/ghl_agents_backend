@@ -3,13 +3,13 @@
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from desk.api.v1.endpoints import book_appointment_ghl as book_endpoint
-from desk.api.v1.endpoints import book_appointment_google as google_book_endpoint
-from desk.api.v1.endpoints import get_available_slots_ghl as slots_endpoint
+from desk.api.v1.endpoints import ghl_scheduling as slots_endpoint
 from desk.core import config as calendars_endpoint
 from desk.core.config import ToolConfig
+from desk.services import slot_engine
 from fastapi.testclient import TestClient
 
+from agent_backend import ghl_calendar, google_calendar
 from tests.tools.apps import desk_app as app
 
 client = TestClient(app)
@@ -54,13 +54,13 @@ def test_slots_query_the_calendars_own_id(monkeypatch):
     while day.isoweekday() != 4:  # a Thursday, inside the default window
         day += timedelta(days=1)
 
-    async def _fake_free_slots(**kwargs):
-        seen.update(kwargs)
+    async def _fake_free_slots(token, calendar_id, start_dt, end_dt, tz, duration_minutes=None):
+        seen.update(calendar_id=calendar_id, duration_minutes=duration_minutes)
         return [f"{day.isoformat()}T14:00:00Z"]  # 09:00 Bogota
 
     _use_settings(monkeypatch, slots_endpoint)
-    monkeypatch.setattr(slots_endpoint, "ghl_get_available_slots", _fake_free_slots)
-    monkeypatch.setattr(slots_endpoint, "is_holiday", lambda y, m, d: False)
+    monkeypatch.setattr(ghl_calendar, "get_available_slots", _fake_free_slots)
+    monkeypatch.setattr(slot_engine, "is_holiday", lambda y, m, d: False)
 
     body = client.post("/api/v1/get-available-slots-ghl", json={"calendar_type": "consulta"}).json()
 
@@ -94,7 +94,7 @@ def test_calendar_without_id_names_variable(monkeypatch):
 
 def test_unknown_calendar_booking_no_ivf_fallback(monkeypatch):
     """Booking in an unknown calendar never falls back to IVF."""
-    _use_settings(monkeypatch, book_endpoint)
+    _use_settings(monkeypatch, slots_endpoint)
 
     body = client.post(
         "/api/v1/book-appointment-ghl",
@@ -144,10 +144,10 @@ def test_no_template_books_without_email(monkeypatch):
             "hangoutLink": "https://meet.example.com/x",
         }
 
-    monkeypatch.setattr(google_book_endpoint, "get_settings", lambda: _GoogleSettings())
-    monkeypatch.setattr(google_book_endpoint, "get_access_token", _token)
-    monkeypatch.setattr(google_book_endpoint, "get_free_busy", _no_busy)
-    monkeypatch.setattr(google_book_endpoint, "create_event", _create)
+    monkeypatch.setattr(slots_endpoint, "get_settings", lambda: _GoogleSettings())
+    monkeypatch.setattr(google_calendar, "get_access_token", _token)
+    monkeypatch.setattr(google_calendar, "get_free_busy", _no_busy)
+    monkeypatch.setattr(google_calendar, "create_event", _create)
 
     body = client.post(
         "/api/v1/book-appointment-google",
@@ -194,10 +194,10 @@ def _book_with_notification(monkeypatch, notification_email, send):
             "hangoutLink": "https://meet.example.com/x",
         }
 
-    monkeypatch.setattr(google_book_endpoint, "get_settings", lambda: _Settings2())
-    monkeypatch.setattr(google_book_endpoint, "get_access_token", _token)
-    monkeypatch.setattr(google_book_endpoint, "get_free_busy", _no_busy)
-    monkeypatch.setattr(google_book_endpoint, "create_event", _create)
+    monkeypatch.setattr(slots_endpoint, "get_settings", lambda: _Settings2())
+    monkeypatch.setattr(google_calendar, "get_access_token", _token)
+    monkeypatch.setattr(google_calendar, "get_free_busy", _no_busy)
+    monkeypatch.setattr(google_calendar, "create_event", _create)
     monkeypatch.setattr(notifications, "get_access_token", _token)
     monkeypatch.setattr(notifications, "send_email", send)
 

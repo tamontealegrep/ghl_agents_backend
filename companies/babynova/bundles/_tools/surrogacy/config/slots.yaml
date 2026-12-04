@@ -1,22 +1,6 @@
-holidays:
-  - "2026-01-01"
-  - "2026-01-12"
-  - "2026-03-23"
-  - "2026-04-02"
-  - "2026-04-03"
-  - "2026-05-01"
-  - "2026-05-18"
-  - "2026-06-08"
-  - "2026-06-15"
-  - "2026-06-29"
-  - "2026-07-20"
-  - "2026-07-13"
-  - "2026-08-17"
-  - "2026-10-12"
-  - "2026-11-02"
-  - "2026-11-16"
-  - "2026-12-08"
-  - "2026-12-25"
+# Closing days of this company besides the holidays of Colombia, which agent_backend.holidays already knows
+# (list them as "YYYY-MM-DD").
+holidays: []
 
 windows:
   # Appointments are 20 minutes; the last start of a window is its end minus 20 minutes.
@@ -29,7 +13,3 @@ windows:
   6:
     weeks: [1] # Primer sabado del mes
     window: [7, 0, 12, 0] # ultima cita 11:40
-
-lunch_break:
-  start_hour: 13
-  end_hour: 13
