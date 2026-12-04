@@ -14,20 +14,10 @@ from typing import Any
 
 import yaml
 
+from agent_backend.opening_hours import Window, as_windows
+
 from ..core.config import CALENDARS_PATH, ToolConfig
 from . import booking_ivf, booking_sur, slots_ivf, slots_sur
-
-Window = tuple[int, int, int, int]
-
-
-def as_windows(raw: Any) -> list[Window]:
-    """The hours of a day as a list of windows: closed (empty), one ``[h, m, h, m]`` window, or a list of them."""
-    if not raw:
-        return []
-    items = list(raw)
-    if all(isinstance(item, int) for item in items):
-        return [tuple(items)]  # type: ignore[list-item]
-    return [tuple(item) for item in items]  # type: ignore[misc]
 
 _BUILTIN_POLICIES = {"IVF": (booking_ivf, slots_ivf), "SUR": (booking_sur, slots_sur)}
 

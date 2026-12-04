@@ -17,6 +17,7 @@ espaÃ±ol que tenÃ­a antes esta herramienta).
 from collections.abc import Callable
 from datetime import date, datetime, timedelta
 
+from agent_backend.holidays import is_holiday as is_colombian_holiday
 from agent_backend.timezones import (
     build_business_instant,
     format_iso_with_offset,
@@ -36,8 +37,8 @@ ClosingHourFn = Callable[[int], tuple[int, int]]
 
 
 def is_holiday(year: int, month: int, day: int) -> bool:
-    holidays = load_slots_config().get("holidays", [])
-    return f"{year:04d}-{month:02d}-{day:02d}" in holidays
+    """Whether the date is a holiday in Colombia (the shared list) or a closing day listed in ``slots.yaml``."""
+    return is_colombian_holiday(year, month, day, load_slots_config().get("holidays", []))
 
 
 def _weekday_of_date(d: date) -> int:

@@ -30,6 +30,7 @@ from fastapi import APIRouter
 from agent_backend import ghl_calendar as ghl
 from agent_backend.appointment_labels import appointment_labels
 from agent_backend.ghl_schedule import Schedule, resolve_schedule
+from agent_backend.opening_hours import as_windows
 from agent_backend.scheduling_schemas import (
     AppointmentInfo,
     BookAppointmentRequest,
@@ -131,16 +132,6 @@ def _weekday(moment: datetime) -> int:
     return moment.isoweekday() % 7
 
 
-def _windows(raw: Any) -> list[tuple[int, int, int, int]]:
-    """The opening windows of a day as a list: ``None`` (closed), one ``(h, m, h, m)`` window or a list of them."""
-    if not raw:
-        return []
-    items = list(raw)
-    if all(isinstance(item, int) for item in items):
-        return [tuple(items)]  # type: ignore[list-item]
-    return [tuple(item) for item in items]  # type: ignore[misc]
-
-
 def _digits(value: str) -> str:
     return re.sub(r"\D", "", value or "")
 
@@ -203,7 +194,7 @@ def build_ghl_scheduling_router(hooks: GhlSchedulingHooks, tools: Iterable[str] 
         start_min = local_start.hour * 60 + local_start.minute
         end_min = local_end.hour * 60 + local_end.minute
         # A day may have several windows (a morning and an afternoon): the slot must fit inside one of them.
-        for h1, m1, h2, m2 in _windows(cal.hours.window(_weekday(local_start), local_start.day)):
+        for h1, m1, h2, m2 in as_windows(cal.hours.window(_weekday(local_start), local_start.day)):
             if h1 * 60 + m1 <= start_min and end_min <= h2 * 60 + m2:
                 return not cal.hours.is_lunch(local_start, local_end)
         return False

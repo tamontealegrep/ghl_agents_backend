@@ -5,6 +5,8 @@ y el cÃ¡lculo final de slots. No sabe nada de HTTP ni de Google.
 
 from datetime import datetime, timedelta
 
+from agent_backend.holidays import is_holiday as is_colombian_holiday
+from agent_backend.opening_hours import Window, as_windows  # noqa: F401  (as_windows is re-exported)
 from agent_backend.scheduling_schemas import Slot
 from agent_backend.slot_filters import conflicts_with_busy
 from agent_backend.timezones import (
@@ -16,23 +18,6 @@ from agent_backend.timezones import (
 )
 
 from ..core.config import BUSINESS_TZ, load_slots_config
-
-
-Window = tuple[int, int, int, int]
-
-
-def as_windows(raw) -> list[Window]:
-    """Normalize the hours of a day to a list of windows ``(start_hour, start_minute, end_hour, end_minute)``.
-
-    Accepts ``None`` (closed), one window of four numbers, or a list of windows (a day with separate parts, for
-    example a morning and an afternoon).
-    """
-    if not raw:
-        return []
-    items = list(raw)
-    if all(isinstance(item, int) for item in items):
-        return [tuple(items)]  # type: ignore[list-item]
-    return [tuple(item) for item in items]  # type: ignore[misc]
 
 
 def get_day_windows(weekday: int, day: int) -> list[Window]:
@@ -76,9 +61,8 @@ def is_lunch_break(slot_start: datetime, slot_end: datetime) -> bool:
 
 
 def is_holiday(year: int, month: int, day: int) -> bool:
-    """Indica si la fecha dada es festivo en Colombia."""
-    holidays = load_slots_config().get("holidays", [])
-    return f"{year:04d}-{month:02d}-{day:02d}" in holidays
+    """Whether the date is a holiday in Colombia (the shared list) or a closing day listed in ``slots.yaml``."""
+    return is_colombian_holiday(year, month, day, load_slots_config().get("holidays", []))
 
 
 def compute_processing_day_key(now_utc: datetime) -> str:

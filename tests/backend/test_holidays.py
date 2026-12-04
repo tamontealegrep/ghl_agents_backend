@@ -1,0 +1,41 @@
+"""The holidays of Colombia and the opening-hours format are shared by every company."""
+
+import pytest
+
+from agent_backend.holidays import COLOMBIA_HOLIDAYS, is_holiday
+from agent_backend.opening_hours import as_windows
+
+
+def test_the_holidays_of_2026_are_loaded():
+    """The 18 holidays of 2026, all inside that year; Christmas and the Immaculate Conception are among them."""
+    assert len(COLOMBIA_HOLIDAYS) == 18 and all(d.startswith("2026-") for d in COLOMBIA_HOLIDAYS)
+    assert is_holiday(2026, 12, 8) and is_holiday(2026, 12, 25) and not is_holiday(2026, 12, 9)
+
+
+def test_a_company_can_add_its_own_closing_days():
+    """The extra days a company lists in its slots.yaml also close the calendar."""
+    assert not is_holiday(2026, 12, 9)
+    assert is_holiday(2026, 12, 9, extra=["2026-12-09"])
+
+
+@pytest.mark.parametrize("module", ["surrogacy.services.slot_calculator", "desk.services.slot_engine"])
+def test_both_companies_use_the_shared_list(module):
+    """BabyNova and Family Aims read the same holidays, without keeping a copy in their own slots.yaml."""
+    import importlib
+
+    plugin = importlib.import_module(module)
+    assert plugin.is_holiday(2026, 12, 8) and not plugin.is_holiday(2026, 12, 9)
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        (None, []),
+        ([], []),
+        ([7, 0, 12, 0], [(7, 0, 12, 0)]),
+        ([[7, 0, 12, 0], [14, 0, 17, 0]], [(7, 0, 12, 0), (14, 0, 17, 0)]),
+    ],
+)
+def test_opening_hours_are_closed_one_window_or_several(raw, expected):
+    """A day is closed, one window or a list of windows, in the same way for every company."""
+    assert as_windows(raw) == expected
