@@ -1,4 +1,4 @@
-"""Background job that sends the closing message to threads inactive for a day."""
+"""Background job that nudges contacts who stopped answering and sends the closing message to threads inactive for a day."""
 
 from __future__ import annotations
 
@@ -12,12 +12,14 @@ from starlette.concurrency import run_in_threadpool
 from agent_backend.channels.ghl.client import (
     send_ghl_message_async,
 )
-from agent_backend.channels.ghl.config import CompiledAgentGhlConfig, _closing_message_text
+from agent_backend.channels.ghl.config import CompiledAgentGhlConfig, _closing_message_text, _follow_up_text
 from agent_backend.channels.ghl.text import normalize_channel
 from agent_backend.persistence.postgres import (
     claim_conversations_needing_closing_message,
+    claim_conversations_needing_follow_up,
     mark_closing_message_sent,
     reset_closing_message_claim,
+    reset_follow_up_claim,
 )
 
 
@@ -116,6 +118,60 @@ async def run_closing_sweep_once(cfg: CompiledAgentGhlConfig) -> int:
     return sent
 
 
+async def run_follow_up_sweep_once(cfg: CompiledAgentGhlConfig) -> int:
+    """One pass of the nudges: message the contacts who stopped answering before the conversation ended.
+
+    Goes through the configured follow-ups from the longest silence to the shortest, so a contact who is already
+    past a later one (the sweep was down) gets only that one, not both. Each follow-up goes out once per silence
+    (the contact's next message starts over) and never to a conversation sitting in a terminal node.
+
+    Returns:
+        How many nudges were sent.
+    """
+    logger = logging.getLogger(f"compiled_runner.ghl_endpoint.{cfg.slug}")
+    sent = 0
+    for step in range(len(cfg.follow_ups) - 1, -1, -1):
+        follow_up = cfg.follow_ups[step]
+        rows = await run_in_threadpool(
+            claim_conversations_needing_follow_up,
+            cfg.slug,
+            step,
+            follow_up.after,
+            cfg.closing_message_lookback_days,
+            cfg.terminal_states,
+        )
+        for row in rows:
+            thread_id = row["thread_id"]
+            reply_channel = row.get("channel")
+            if cfg.redirect_widget_to_whatsapp and normalize_channel(reply_channel) in {
+                "LIVE_CHAT",
+                "WEBCHAT",
+                "TYPE_WEBCHAT",
+            }:
+                reply_channel = "WHATSAPP"
+            try:
+                await send_ghl_message_async(
+                    contact_id=row["contact_id"],
+                    message=_follow_up_text(follow_up, row.get("preferred_language")),
+                    channel=reply_channel,
+                    exec_id=f"{cfg.slug}:follow_up{step + 1}:{thread_id}",
+                    config=cfg.ghl_client_config(),
+                    location_id=row["location_id"],
+                    logger=logger,
+                )
+                logger.info("[%s] Follow-up %d sent after %s of silence.", thread_id, step + 1, follow_up.after)
+                sent += 1
+            except Exception:
+                logger.error("[%s] Failed to send follow-up %d.", thread_id, step + 1, exc_info=True)
+                try:
+                    await run_in_threadpool(
+                        reset_follow_up_claim, cfg.slug, row["location_id"], row["contact_id"], step
+                    )
+                except Exception:
+                    logger.warning("[%s] Failed to release the follow-up claim (non-fatal).", thread_id, exc_info=True)
+    return sent
+
+
 async def _closing_sweep_loop(cfg: CompiledAgentGhlConfig) -> None:
     logger = logging.getLogger(f"compiled_runner.ghl_endpoint.{cfg.slug}")
     interval_seconds = float(os.getenv("CLOSING_MESSAGE_SWEEP_INTERVAL_SECONDS", "300"))
@@ -129,6 +185,7 @@ async def _closing_sweep_loop(cfg: CompiledAgentGhlConfig) -> None:
             return
     while True:
         try:
+            await run_follow_up_sweep_once(cfg)
             await run_closing_sweep_once(cfg)
         except Exception:
             logger.error("Closing-message sweep iteration failed.", exc_info=True)

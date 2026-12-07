@@ -5,11 +5,22 @@ from __future__ import annotations
 import os
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import timedelta
 
 from agent_backend.channels.ghl.client import (
     GhlClientConfig,
 )
 from agent_runtime import languages
+
+
+@dataclass(frozen=True)
+class FollowUp:
+    """A nudge for a contact who stopped answering."""
+
+    after: timedelta
+    """Silence, counted from the contact's last message, after which it is sent."""
+    message: str | dict[str, str]
+    """The text, or one text per language code."""
 
 
 @dataclass(frozen=True)
@@ -51,6 +62,11 @@ class CompiledAgentGhlConfig:
     default entirely -- deliberately generic ("puede ser de cualquiera"),
     since the sweep's only job is to get *something* out before Meta's 24h
     window closes, not to carry flow-specific content."""
+    follow_ups: tuple[FollowUp, ...] = ()
+    """Nudges for a contact who stops answering (for example after 1 h and after 12 h), sent once each per
+    silence by the same sweep as the closing message. Empty means none."""
+    terminal_states: frozenset[str] = frozenset()
+    """Ids of the graph's terminal nodes. A conversation sitting in one of them is finished, so it gets no nudge."""
     redirect_widget_to_whatsapp: bool = True
     """(2026-10-02, pedido directamente) If True, an inbound message from
     the widget (LIVE_CHAT) is responded to via WhatsApp instead. Enabled
@@ -88,6 +104,10 @@ def _message_text(overrides: str | dict[str, str] | None, key: str, language: st
 
 def _closing_message_text(cfg: CompiledAgentGhlConfig, preferred_language: str | None) -> str:
     return _message_text(cfg.closing_message, "closing", preferred_language, default_code="en")
+
+
+def _follow_up_text(follow_up: FollowUp, preferred_language: str | None) -> str:
+    return _message_text(follow_up.message, "closing", preferred_language, default_code="es")
 
 
 def _unsupported_media_text(cfg: CompiledAgentGhlConfig, language: str | None) -> str:

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import logging
+from datetime import timedelta
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Request
@@ -14,7 +16,7 @@ from agent_backend.auth import require_api_token, require_webhook_token, warn_ab
 from agent_backend.builtin_tools.router import router as builtin_tools_router
 from agent_backend.bundle import AgentBundle, discover_bundles
 from agent_backend.channels.ghl.client import ghl_client_config_for
-from agent_backend.channels.ghl.config import CompiledAgentGhlConfig, load_phone_whitelist
+from agent_backend.channels.ghl.config import CompiledAgentGhlConfig, FollowUp, load_phone_whitelist
 from agent_backend.channels.ghl.endpoint import build_compiled_agent_router
 from agent_backend.loader import AgentRegistry
 from agent_backend.plugins import load_tool_router
@@ -22,6 +24,23 @@ from agent_backend.settings import Settings, get_settings
 from agent_backend.tool_client import BUILTIN_TOOLS_PREFIX
 
 logger = logging.getLogger("agent_backend")
+
+
+def _terminal_state_ids(bundle: AgentBundle) -> frozenset[str]:
+    """Ids of the terminal nodes of a bundle's compiled graph: a conversation that reaches one is finished.
+
+    Args:
+        bundle: Bundle whose ``graph.json`` is read.
+
+    Returns:
+        The node ids; empty when the file cannot be read.
+    """
+    try:
+        nodes = json.loads(bundle.graph_path.read_text(encoding="utf-8"))["graph"]["nodes"]
+    except (OSError, KeyError, ValueError):
+        logger.warning("Could not read the terminal nodes of %s.", bundle.slug, exc_info=True)
+        return frozenset()
+    return frozenset(node["node_id"] for node in nodes if node.get("node_type") == "terminal")
 
 
 def _ghl_config(bundle: AgentBundle) -> CompiledAgentGhlConfig | None:
@@ -51,6 +70,11 @@ def _ghl_config(bundle: AgentBundle) -> CompiledAgentGhlConfig | None:
         enforce_phone_whitelist=enforce,
         closing_message_lookback_days=ghl.closing_message_lookback_days,
         closing_message=ghl.closing_message,
+        follow_ups=tuple(
+            FollowUp(after=timedelta(minutes=item.after_minutes), message=item.message)
+            for item in sorted(ghl.follow_ups, key=lambda item: item.after_minutes)
+        ),
+        terminal_states=_terminal_state_ids(bundle),
         unsupported_media_message=ghl.unsupported_media_message,
         redirect_widget_to_whatsapp=ghl.redirect_widget_to_whatsapp,
     )
