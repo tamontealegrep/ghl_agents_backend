@@ -6,3 +6,8 @@ ghl:
   allowed_phones_env: BN_DEV_ALLOWED_PHONES
   enforce_whitelist_env: BN_DEV_ENFORCE_PHONE_WHITELIST
   debounce_seconds: 7
+  follow_ups:
+    - after_minutes: 60
+      message: "¡Hola! 😊 ¿Sigues por aquí? Estamos atentos para ayudarte. Si tienes alguna pregunta, no dudes en escribirnos. ¡Nos encantaría continuar esta conversación contigo!"
+    - after_minutes: 720
+      message: "¡Hola! Queremos asegurarnos de que tengas toda la información que necesitas. ¿Te gustaría que continuáramos con tu consulta? Estamos aquí para ayudarte. 😊"

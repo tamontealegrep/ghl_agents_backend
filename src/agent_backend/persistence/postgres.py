@@ -92,10 +92,14 @@ CREATE TABLE IF NOT EXISTS conversations (
     slots_summary JSONB NOT NULL DEFAULT '{}',
     last_message_at TIMESTAMPTZ,
     closing_message_sent_at TIMESTAMPTZ,
+    follow_ups_sent INTEGER NOT NULL DEFAULT 0,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 """
+
+# Tables created before the follow-ups existed get the column here.
+FOLLOW_UPS_COLUMN_SQL = "ALTER TABLE conversations ADD COLUMN IF NOT EXISTS follow_ups_sent INTEGER NOT NULL DEFAULT 0;"
 
 _UPSERT_SQL = """
 INSERT INTO conversations (
@@ -132,6 +136,7 @@ ON CONFLICT (thread_id) DO UPDATE SET
     -- restarted from this new last_message_at -- whatever closing-message
     -- bookkeeping applied to the PREVIOUS window no longer means anything.
     closing_message_sent_at = NULL,
+    follow_ups_sent = 0,
     updated_at = now();
 """
 
@@ -249,6 +254,7 @@ def _pool():
         )
         with pool.connection() as conn, conn.cursor() as cur:
             cur.execute(CONVERSATIONS_TABLE_SQL)
+            cur.execute(FOLLOW_UPS_COLUMN_SQL)
         _pool_instance = pool
         return _pool_instance
 
@@ -496,6 +502,128 @@ def mark_closing_message_sent(agent_slug: str, location_id: str, contact_id: str
 
         logging.getLogger(__name__).warning(
             "[%s:%s:%s] Failed to mark closing message sent (non-fatal).",
+            agent_slug,
+            location_id,
+            contact_id,
+            exc_info=True,
+        )
+
+
+def claim_conversations_needing_follow_up(
+    agent_slug: str,
+    step: int,
+    after: timedelta,
+    lookback_days: float,
+    terminal_states: frozenset[str],
+    limit: int = 200,
+) -> list[dict[str, Any]]:
+    """Atomically claims the contacts due follow-up number `step` (0 is the first one, in time order).
+
+    A contact is due when its last message is `after` old, the conversation is not sitting in a terminal node,
+    it has not been answered since, and it has not got this follow-up (or a later one) yet. Claiming sets
+    `follow_ups_sent` to `step + 1` for every thread of the contact, so no other sweep sends it again; the next
+    message of the contact resets it to 0. Callers go through the steps from the last to the first, so a contact
+    who is already past a later follow-up skips the earlier one.
+
+    If the send fails, callers release the claim with `reset_follow_up_claim`.
+
+    Args:
+        agent_slug: Agent whose conversations are swept.
+        step: Index of the follow-up, ordered by silence.
+        after: Silence after which this follow-up is due.
+        lookback_days: Older conversations are left alone (same bound as the closing message).
+        terminal_states: Node ids that mean the conversation is finished.
+        limit: Most contacts claimed in one call.
+
+    Returns:
+        One row per claimed (contact, location): thread_id, contact_id, location_id, channel, preferred_language.
+    """
+    if not postgres_enabled():
+        return []
+    from psycopg.rows import dict_row
+
+    try:
+        with _pool().connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+            cur.execute(
+                """
+                WITH candidates AS (
+                  SELECT DISTINCT ON (contact_id, location_id)
+                         thread_id, contact_id, location_id, channel, preferred_language
+                  FROM conversations
+                  WHERE agent_slug = %s
+                    AND follow_ups_sent <= %s
+                    AND closing_message_sent_at IS NULL
+                    AND NOT (COALESCE(current_state, '') = ANY(%s))
+                    AND last_message_at IS NOT NULL
+                    AND last_message_at <= now() - %s::interval
+                    AND last_message_at >= now() - %s::interval
+                  ORDER BY contact_id, location_id, last_message_at DESC
+                  LIMIT %s
+                )
+                UPDATE conversations c
+                   SET follow_ups_sent = %s
+                  FROM candidates d
+                 WHERE c.agent_slug = %s
+                   AND c.location_id = d.location_id
+                   AND c.contact_id = d.contact_id
+                   AND c.follow_ups_sent <= %s
+                RETURNING d.thread_id, d.contact_id, d.location_id, d.channel, d.preferred_language;
+                """,
+                (
+                    agent_slug,
+                    step,
+                    sorted(terminal_states),
+                    after,
+                    f"{lookback_days} days",
+                    limit,
+                    step + 1,
+                    agent_slug,
+                    step,
+                ),
+            )
+            seen: set[tuple[str, str]] = set()
+            unique: list[dict[str, Any]] = []
+            for row in cur.fetchall():
+                key = (row["contact_id"], row["location_id"])
+                if key not in seen:
+                    seen.add(key)
+                    unique.append(row)
+            return unique
+    except Exception:
+        import logging
+
+        logging.getLogger(__name__).warning(
+            "[%s] Failed to claim follow-up candidates (non-fatal).", agent_slug, exc_info=True
+        )
+        return []
+
+
+def reset_follow_up_claim(agent_slug: str, location_id: str, contact_id: str, step: int) -> None:
+    """Gives back a claimed follow-up so a later sweep retries it (the send failed).
+
+    Args:
+        agent_slug: Agent of the conversation.
+        location_id: GHL location of the contact.
+        contact_id: GHL contact.
+        step: Index of the follow-up that failed; the counter goes back to `step`.
+    """
+    if not postgres_enabled():
+        return
+    try:
+        with _pool().connection() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE conversations
+                   SET follow_ups_sent = %s
+                 WHERE agent_slug = %s AND location_id = %s AND contact_id = %s AND follow_ups_sent = %s
+                """,
+                (step, agent_slug, location_id, contact_id, step + 1),
+            )
+    except Exception:
+        import logging
+
+        logging.getLogger(__name__).warning(
+            "[%s:%s:%s] Failed to reset the follow-up claim (non-fatal).",
             agent_slug,
             location_id,
             contact_id,

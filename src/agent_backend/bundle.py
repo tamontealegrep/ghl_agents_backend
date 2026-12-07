@@ -34,6 +34,20 @@ TOOLS_DIR = "tools"
 SHARED_TOOLS_DIR = "_tools"
 
 
+class FollowUpConfig(BaseModel):
+    """One nudge sent to a contact who stopped answering.
+
+    Attributes:
+        after_minutes: Minutes of silence, counted from the contact's last message, after which it is sent.
+        message: The text, or one text per language code (looked up by the conversation's language).
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    after_minutes: float = Field(gt=0)
+    message: str | dict[str, str]
+
+
 class GhlChannelConfig(BaseModel):
     """GoHighLevel webhook settings for one agent.
 
@@ -49,6 +63,8 @@ class GhlChannelConfig(BaseModel):
         default_allowed_phones: Allow-list used when the variable is unset.
         closing_message_lookback_days: Safety bound of the closing sweep.
         closing_message: Override text (or per-language texts) of the sweep.
+        follow_ups: Nudges sent to a contact who stops answering before the flow ends, in any order; each one
+            goes out once per silence, only while the conversation has not reached a terminal node.
         unsupported_media_message: Override reply for text-less messages.
         redirect_widget_to_whatsapp: Answer widget messages over WhatsApp.
     """
@@ -63,6 +79,7 @@ class GhlChannelConfig(BaseModel):
     default_allowed_phones: str = ""
     closing_message_lookback_days: float = 3.0
     closing_message: str | dict[str, str] | None = None
+    follow_ups: tuple[FollowUpConfig, ...] = ()
     unsupported_media_message: str | dict[str, str] | None = None
     redirect_widget_to_whatsapp: bool = True
 
