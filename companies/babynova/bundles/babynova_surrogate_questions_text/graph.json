@@ -8112,7 +8112,7 @@
         "eval": "code",
         "route": [
           {
-            "target": "SC__SC_BYE",
+            "target": "SC__SC_TAG_DONE",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -8122,19 +8122,20 @@
         "fallback": []
       },
       {
-        "node_id": "SC__SC_BYE",
-        "node_type": "message",
+        "node_id": "SC__SC_TAG_DONE",
+        "node_type": "action",
         "goal": [
-          "Say goodbye after a successful scheduling."
+          "The booking close was sent: add the tag sofia - finalizado. Silent: say nothing about it."
         ],
-        "do": [],
+        "do": [
+          "tags = ['sofia - finalizado']",
+          "contact_id = [contact.contact_id]"
+        ],
         "trigger": [],
         "disabled_in": [],
-        "say": [
-          "Thank you very much. We remain available if you have any additional questions."
-        ],
+        "say": [],
         "say_verbatim": false,
-        "execute": null,
+        "execute": "add_tags",
         "store": [],
         "capture": [],
         "eval": "code",
@@ -8147,7 +8148,15 @@
             "reason": null
           }
         ],
-        "fallback": []
+        "fallback": [
+          {
+            "target": "SC__SC_TRUE_END",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
       },
       {
         "node_id": "SC__SC_NO_BOOK",
@@ -8293,7 +8302,7 @@
         "node_id": "SC__SC_TRUE_END",
         "node_type": "terminal",
         "goal": [
-          "Formal exit point for the scheduling subflow. Reached after the booking goodbye (SC_BYE) or when no appointment is booked (SC_NO_BOOK)."
+          "Formal exit point for the scheduling subflow. Reached after the booking close (SC_COMMIT) and the finished tag (SC_TAG_DONE) or when no appointment is booked (SC_NO_BOOK)."
         ],
         "do": [],
         "trigger": [],
