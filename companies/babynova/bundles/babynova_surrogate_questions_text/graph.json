@@ -5341,7 +5341,7 @@
         "eval": "code",
         "route": [
           {
-            "target": "Q__SQ_END",
+            "target": "Q__SQ_TAG_FINISHED_NOFIT",
             "condition_text": null,
             "is_mechanical": true,
             "python_expression": null,
@@ -5349,6 +5349,43 @@
           }
         ],
         "fallback": []
+      },
+      {
+        "node_id": "Q__SQ_TAG_FINISHED_NOFIT",
+        "node_type": "action",
+        "goal": [
+          "The rejection goodbye was sent: add the tag sofia - finalizado. Silent: say nothing about it."
+        ],
+        "do": [
+          "tags = ['sofia - finalizado']",
+          "contact_id = [contact.contact_id]"
+        ],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": "add_tags",
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "Q__SQ_END",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "Q__SQ_END",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
       },
       {
         "node_id": "Q__SQ_SYNC_ABANDONED",
