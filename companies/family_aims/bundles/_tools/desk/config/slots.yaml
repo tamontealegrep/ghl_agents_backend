@@ -1,3 +1,8 @@
 # Closing days of this company besides the holidays of Colombia, which agent_backend.holidays already knows
 # (list them as "YYYY-MM-DD"). The opening hours are in calendars.yaml.
-holidays: []
+holidays:
+  # Family Aims also closes on Christmas Eve and New Year's Eve (the 25th and the 1st are in the shared list).
+  - "2026-12-24"
+  - "2026-12-31"
+  - "2027-12-24"
+  - "2027-12-31"

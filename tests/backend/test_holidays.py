@@ -52,3 +52,18 @@ def test_both_companies_use_the_shared_list(module):
 def test_opening_hours_are_closed_one_window_or_several(raw, expected):
     """A day is closed, one window or a list of windows, in the same way for every company."""
     assert as_windows(raw) == expected
+
+
+def test_family_aims_also_closes_on_christmas_eve_and_new_years_eve():
+    from pathlib import Path
+
+    import yaml
+
+    from agent_backend.holidays import is_holiday
+
+    path = Path(__file__).resolve().parents[2] / "companies/family_aims/bundles/_tools/desk/config/slots.yaml"
+    extra = yaml.safe_load(path.read_text(encoding="utf-8"))["holidays"]
+    for year in (2026, 2027):
+        for day in ((12, 24), (12, 25), (12, 31)):
+            assert is_holiday(year, *day, extra=extra)
+    assert not is_holiday(2026, 12, 24)  # the shared list stays untouched: BabyNova keeps working that day
