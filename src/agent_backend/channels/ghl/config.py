@@ -24,6 +24,26 @@ class FollowUp:
 
 
 @dataclass(frozen=True)
+class AppointmentReminder:
+    """A reminder sent before an appointment."""
+
+    before: timedelta
+    """How long before the appointment starts it is sent."""
+    message: str | dict[str, str]
+    """The text, or one text per language code; ``{name}``, ``{date}`` and ``{time}`` are replaced."""
+
+
+@dataclass(frozen=True)
+class AppointmentReminders:
+    """Which appointments are reminded and when."""
+
+    calendar_id_env: str
+    location_id_env: str
+    default_timezone: str
+    reminders: tuple[AppointmentReminder, ...]
+
+
+@dataclass(frozen=True)
 class CompiledAgentGhlConfig:
     """Everything that differs from one compiled agent's GHL endpoint to another."""
 
@@ -65,6 +85,9 @@ class CompiledAgentGhlConfig:
     follow_ups: tuple[FollowUp, ...] = ()
     """Nudges for a contact who stops answering (for example after 1 h and after 12 h), sent once each per
     silence by the same sweep as the closing message. Empty means none."""
+    appointment_reminders: AppointmentReminders | None = None
+    """Reminders sent before the appointments of a calendar (for example 48 h and 24 h before), by the same
+    sweep as the nudges. None means none."""
     terminal_states: frozenset[str] = frozenset()
     """Ids of the graph's terminal nodes. A conversation sitting in one of them is finished, so it gets no nudge."""
     redirect_widget_to_whatsapp: bool = True
@@ -108,6 +131,10 @@ def _closing_message_text(cfg: CompiledAgentGhlConfig, preferred_language: str |
 
 def _follow_up_text(follow_up: FollowUp, preferred_language: str | None) -> str:
     return _message_text(follow_up.message, "closing", preferred_language, default_code="es")
+
+
+def _reminder_text(reminder: AppointmentReminder, preferred_language: str | None) -> str:
+    return _message_text(reminder.message, "closing", preferred_language, default_code="es")
 
 
 def _unsupported_media_text(cfg: CompiledAgentGhlConfig, language: str | None) -> str:

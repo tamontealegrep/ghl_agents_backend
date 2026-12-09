@@ -101,6 +101,19 @@ CREATE TABLE IF NOT EXISTS conversations (
 # Tables created before the follow-ups existed get the column here.
 FOLLOW_UPS_COLUMN_SQL = "ALTER TABLE conversations ADD COLUMN IF NOT EXISTS follow_ups_sent INTEGER NOT NULL DEFAULT 0;"
 
+# One row per reminder sent for an appointment, so a sweep never sends the same one twice. The start time is part of
+# the key: an appointment that is rescheduled is reminded again for its new time.
+APPOINTMENT_REMINDERS_TABLE_SQL = """
+CREATE TABLE IF NOT EXISTS appointment_reminders (
+    agent_slug TEXT NOT NULL,
+    event_id TEXT NOT NULL,
+    start_time TEXT NOT NULL,
+    before_minutes INTEGER NOT NULL,
+    sent_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (agent_slug, event_id, start_time, before_minutes)
+);
+"""
+
 _UPSERT_SQL = """
 INSERT INTO conversations (
     thread_id, agent_slug, location_id, contact_id,
@@ -255,6 +268,7 @@ def _pool():
         with pool.connection() as conn, conn.cursor() as cur:
             cur.execute(CONVERSATIONS_TABLE_SQL)
             cur.execute(FOLLOW_UPS_COLUMN_SQL)
+            cur.execute(APPOINTMENT_REMINDERS_TABLE_SQL)
         _pool_instance = pool
         return _pool_instance
 
@@ -629,3 +643,97 @@ def reset_follow_up_claim(agent_slug: str, location_id: str, contact_id: str, st
             contact_id,
             exc_info=True,
         )
+
+
+def claim_appointment_reminder(agent_slug: str, event_id: str, start_time: str, before_minutes: int) -> bool:
+    """Atomically claims one reminder of an appointment: only the first caller gets True.
+
+    If the send fails, the caller gives it back with `release_appointment_reminder`.
+
+    Args:
+        agent_slug: Agent that sends the reminder.
+        event_id: GHL appointment id.
+        start_time: Start of the appointment as GHL reports it (a rescheduled appointment gets its reminders again).
+        before_minutes: How long before the appointment the reminder is for.
+
+    Returns:
+        True when this call claimed it, False when it was already sent (or the database is not available).
+    """
+    if not postgres_enabled():
+        return False
+    try:
+        with _pool().connection() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO appointment_reminders (agent_slug, event_id, start_time, before_minutes)
+                VALUES (%s, %s, %s, %s)
+                ON CONFLICT DO NOTHING
+                RETURNING 1
+                """,
+                (agent_slug, event_id, start_time, before_minutes),
+            )
+            return cur.fetchone() is not None
+    except Exception:
+        import logging
+
+        logging.getLogger(__name__).warning(
+            "[%s] Failed to claim the reminder of appointment %s (non-fatal).", agent_slug, event_id, exc_info=True
+        )
+        return False
+
+
+def release_appointment_reminder(agent_slug: str, event_id: str, start_time: str, before_minutes: int) -> None:
+    """Gives back a claimed reminder so a later sweep retries it (the send failed)."""
+    if not postgres_enabled():
+        return
+    try:
+        with _pool().connection() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                DELETE FROM appointment_reminders
+                 WHERE agent_slug = %s AND event_id = %s AND start_time = %s AND before_minutes = %s
+                """,
+                (agent_slug, event_id, start_time, before_minutes),
+            )
+    except Exception:
+        import logging
+
+        logging.getLogger(__name__).warning(
+            "[%s] Failed to release the reminder of appointment %s (non-fatal).", agent_slug, event_id, exc_info=True
+        )
+
+
+def get_contact_conversation(agent_slug: str, contact_id: str) -> dict[str, Any] | None:
+    """The latest conversation of a contact with an agent: language, name, channel and what it captured.
+
+    Args:
+        agent_slug: Agent of the conversation.
+        contact_id: GHL contact.
+
+    Returns:
+        A row with contact_name, channel, preferred_language and slots_summary, or None when there is none.
+    """
+    if not postgres_enabled():
+        return None
+    from psycopg.rows import dict_row
+
+    try:
+        with _pool().connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+            cur.execute(
+                """
+                SELECT contact_name, channel, preferred_language, slots_summary, location_id
+                  FROM conversations
+                 WHERE agent_slug = %s AND contact_id = %s
+                 ORDER BY last_message_at DESC NULLS LAST
+                 LIMIT 1
+                """,
+                (agent_slug, contact_id),
+            )
+            return cur.fetchone()
+    except Exception:
+        import logging
+
+        logging.getLogger(__name__).warning(
+            "[%s] Failed to read the conversation of contact %s (non-fatal).", agent_slug, contact_id, exc_info=True
+        )
+        return None

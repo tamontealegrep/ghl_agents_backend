@@ -48,6 +48,39 @@ class FollowUpConfig(BaseModel):
     message: str | dict[str, str]
 
 
+class AppointmentReminderConfig(BaseModel):
+    """One reminder sent before an appointment.
+
+    Attributes:
+        before_hours: Hours before the appointment starts at which it is sent.
+        message: The text, or one text per language code. ``{name}`` (first name), ``{date}`` and ``{time}`` are
+            replaced; the date and time are in the contact's time zone and language.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    before_hours: float = Field(gt=0)
+    message: str | dict[str, str]
+
+
+class AppointmentRemindersConfig(BaseModel):
+    """Reminders sent to the contacts who have an appointment in a GHL calendar.
+
+    Attributes:
+        calendar_id_env: Variable holding the id of the calendar whose appointments are reminded.
+        location_id_env: Variable holding the GHL location id.
+        default_timezone: Time zone used when the conversation did not record the contact's own.
+        reminders: The reminders, in any order; each goes out once per appointment.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    calendar_id_env: str
+    location_id_env: str = "GHL_LOCATION_ID"
+    default_timezone: str = "America/Bogota"
+    reminders: tuple[AppointmentReminderConfig, ...]
+
+
 class GhlChannelConfig(BaseModel):
     """GoHighLevel webhook settings for one agent.
 
@@ -65,6 +98,7 @@ class GhlChannelConfig(BaseModel):
         closing_message: Override text (or per-language texts) of the sweep.
         follow_ups: Nudges sent to a contact who stops answering before the flow ends, in any order; each one
             goes out once per silence, only while the conversation has not reached a terminal node.
+        appointment_reminders: Reminders sent before the appointments of a calendar (for example 48 h and 24 h).
         unsupported_media_message: Override reply for text-less messages.
         redirect_widget_to_whatsapp: Answer widget messages over WhatsApp.
     """
@@ -80,6 +114,7 @@ class GhlChannelConfig(BaseModel):
     closing_message_lookback_days: float = 3.0
     closing_message: str | dict[str, str] | None = None
     follow_ups: tuple[FollowUpConfig, ...] = ()
+    appointment_reminders: AppointmentRemindersConfig | None = None
     unsupported_media_message: str | dict[str, str] | None = None
     redirect_widget_to_whatsapp: bool = True
 
