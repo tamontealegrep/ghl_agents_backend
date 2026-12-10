@@ -497,7 +497,7 @@
         "node_id": "O__OP_ASK_PART",
         "node_type": "question",
         "goal": [
-          "Explain the program briefly and ask whether she wants to take part as a surrogate. 'Yes' means she wants to take part; 'maybe' means she wants more details or has doubts (continue, never promise results); 'no' means she is not interested."
+          "Explain the program briefly and ask whether she wants to take part as a surrogate. 'Yes' means she wants to take part (a plain acknowledgement such as ok, vale, listo, dale or claro is a yes); 'maybe' means she explicitly says she has doubts or wants more details (continue, never promise results); 'no' means she is not interested."
         ],
         "do": [],
         "trigger": [],
@@ -1386,6 +1386,9 @@
           "[q__pree_try] = 0",
           "[q__weight_try] = 0",
           "[q__height_try] = 0",
+          "[q__height_chk_try] = 0",
+          "[q__height_new] = NULL",
+          "[q__height_confirm] = NULL",
           "[q__drugs_try] = 0",
           "[q__avail_try] = 0",
           "[q__missing_try] = 0",
@@ -1584,7 +1587,8 @@
         "say_verbatim": false,
         "execute": null,
         "store": [
-          "[q__doc_type] = NULL when [q__doc_type_raw] is NULL or empty (never assume a document type); otherwise [q__doc_type_raw] normalized to exactly one of: cedula_ciudadania (CC, cédula, cédula de ciudadanía), ppt (PPT, permiso por protección temporal) or other (any other document, such as a passport or a cédula de extranjería)"
+          "[q__doc_type] = NULL when [q__doc_type_raw] is NULL, empty or an unresolved placeholder (a text with curly braces or the words contact.document_type); never assume a document type; otherwise [q__doc_type_raw] normalized to exactly one of: cedula_ciudadania (CC, cédula, cédula de ciudadanía), ppt (PPT, permiso por protección temporal) or other (any other document, such as a passport or a cédula de extranjería)",
+          "[q__doc_number] = NULL when it is empty or an unresolved placeholder (a text with curly braces or the words contact.document_number); otherwise leave it as it is"
         ],
         "capture": [],
         "eval": "code",
@@ -1603,7 +1607,7 @@
         "node_id": "Q__SQ_PRELOAD",
         "node_type": "registration",
         "goal": [
-          "Reuse what the candidate already answered in a previous conversation so it is not asked again. [custom_fields] holds the custom fields the CRM already has for her (field name -> value). Copy a value only when the field is present there with a real value; otherwise leave the slot as it is (NULL). Never invent, estimate or correct a value, and never say anything about this to the candidate. The EPS affiliation is never copied from the CRM: it changes over time, so check_adres always runs again once the document type and number are known."
+          "Reuse what the candidate already answered in a previous conversation so it is not asked again. [custom_fields] holds the custom fields the CRM already has for her (field name -> value). Copy a value only when the field is present there with a real value; otherwise leave the slot as it is (NULL). Never invent, estimate or correct a value, and never say anything about this to the candidate. The city of residence is never copied from the CRM: it is always asked. The EPS affiliation is never copied from the CRM: it changes over time, so check_adres always runs again once the document type and number are known."
         ],
         "do": [],
         "trigger": [],
@@ -1616,7 +1620,6 @@
           "[q__doc_number] = the document_number field of [custom_fields] when [q__doc_number] is still NULL and that field has a value",
           "[q__surrogate_age] = the surrogate_age field of [custom_fields] as a number; NULL when the field is absent or empty (never 0 or a guess)",
           "[q__nationality] = the nationality field of [custom_fields] (an ISO 3166-1 alpha-3 code); NULL when it is UNKNOWN, absent or empty (never a guess)",
-          "[q__city_residence] = the city_residence field of [custom_fields] only when it has a real value that is in <CITIES> (never infer a city from any other data such as the phone number, the name or the address) and [q__city_raw] = the city_raw field; NULL both when city_residence is Otro, absent or empty (she is asked again)",
           "[q__children_count] = the children_count field of [custom_fields] as a number; NULL when the field is absent or empty (never 0 or a guess)",
           "[q__last_birth_date] = the last_birth_date field of [custom_fields], copied exactly as it is (YYYY/MM/DD); NULL when the field is absent or empty",
           "[q__birth_window] = 'under_12' when less than 12 whole months have passed between [q__last_birth_date] and [q__now]; '12_to_18' when 12 or more but less than 18 whole months have passed; 'over_18' when 18 or more whole months have passed; NULL when [q__last_birth_date] is NULL",
@@ -1625,7 +1628,7 @@
           "[q__abortos] = the abortions_history field of [custom_fields] only when it is yes or no (NULL when it is unknown or absent)",
           "[q__pree] = the preeclampsia_history field of [custom_fields] only when it is yes or no (NULL when it is unknown or absent)",
           "[q__weight] = the weight_kg field of [custom_fields] as a number; NULL when the field is absent or empty (never 0 or a guess)",
-          "[q__height] = the height_cm field of [custom_fields] as a number; NULL when the field is absent or empty (never 0 or a guess)",
+          "[q__height] = the height_cm field of [custom_fields] as a number, only when it is between 120 and 190; NULL when the field is absent, empty or outside that range (never 0 or a guess)",
           "[q__imc] = the bmi field of [custom_fields] as a number, only when both [q__weight] and [q__height] were copied; otherwise NULL",
           "[q__uses_drugs] = the uses_drugs field of [custom_fields] only when it is yes or no (NULL when it is unknown or absent)",
           "[q__availability] = the time_availability field of [custom_fields] only when it is yes or no (NULL when it is unknown or absent)"
@@ -2608,7 +2611,7 @@
         "node_id": "Q__SQ_ASK_CHILDREN",
         "node_type": "question",
         "goal": [
-          "Capture the number of children born alive. If she has none, store 0."
+          "Capture the number of children born alive. Store 0 ONLY when she clearly says she has none (ninguno, no tengo hijos, cero). Store the number she gives (two children, 'una hija y un hijo' = 2, 'tengo 3'). If the message does not state a number or an explicit none (for example only 'tengo' or 'sí'), leave it empty so the question is asked again: never guess 0."
         ],
         "do": [],
         "trigger": [],
@@ -2978,7 +2981,7 @@
         "node_id": "Q__SQ_ASK_CSEC",
         "node_type": "question",
         "goal": [
-          "Capture the total number of C-sections. If she has had none, store 0."
+          "Capture the total number of C-sections. Store 0 ONLY when she clearly says she has had none (ninguna, no, cero). Store the number she gives. If the message does not state a number or an explicit none, leave it empty so the question is asked again: never guess 0."
         ],
         "do": [],
         "trigger": [],
@@ -3503,8 +3506,8 @@
             "reason": null
           },
           {
-            "target": "Q__SQ_SYNC_HEIGHT",
-            "condition_text": "IF [q__height] IS NOT NULL -> GO_TO: Q__SQ_SYNC_HEIGHT",
+            "target": "Q__SQ_CHK_HEIGHT",
+            "condition_text": "IF [q__height] IS NOT NULL -> GO_TO: Q__SQ_CHK_HEIGHT",
             "is_mechanical": true,
             "python_expression": "q__height is not None",
             "reason": null
@@ -3519,6 +3522,176 @@
             "reason": null
           }
         ]
+      },
+      {
+        "node_id": "Q__SQ_CHK_HEIGHT",
+        "node_type": "decision",
+        "goal": [
+          "A height under 120 cm or over 190 cm is very likely a typing mistake (53 instead of 1.53 or 153): confirm it before it is used for the BMI."
+        ],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "Q__SQ_CONFIRM_HEIGHT",
+            "condition_text": "IF [q__height] < 120 AND [q__height_chk_try] < 2 -> GO_TO: Q__SQ_CONFIRM_HEIGHT",
+            "is_mechanical": true,
+            "python_expression": "q__height < 120 and q__height_chk_try < 2",
+            "reason": null
+          },
+          {
+            "target": "Q__SQ_CONFIRM_HEIGHT",
+            "condition_text": "IF [q__height] > 190 AND [q__height_chk_try] < 2 -> GO_TO: Q__SQ_CONFIRM_HEIGHT",
+            "is_mechanical": true,
+            "python_expression": "q__height > 190 and q__height_chk_try < 2",
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "Q__SQ_SYNC_HEIGHT",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "Q__SQ_CONFIRM_HEIGHT",
+        "node_type": "question",
+        "goal": [
+          "The height she gave is unusual: ask her to confirm it or write it again. Capture [q__height_confirm] = yes only when she confirms that exact height, no when she says it is wrong. Capture [q__height_new] as the height in centimeters she writes again (convert meters: 1.53 m = 153 cm; feet and inches: 1 in = 2.54 cm); leave it empty when she only answers yes or no."
+        ],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [
+          "Solo para confirmar: ¿tu estatura es de [q__height] cm? A veces se escribe 1.53 como 53 o 153, así que si te equivocaste, escríbela de nuevo en centímetros (por ejemplo, 165)."
+        ],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [
+          [
+            "q__height_new",
+            "int"
+          ],
+          [
+            "q__height_confirm",
+            "Literal[yes, no]"
+          ]
+        ],
+        "eval": "code",
+        "route": [
+          {
+            "target": "Q__SQ_DEC_HEIGHT_CHK",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "Q__SQ_DEC_HEIGHT_CHK",
+        "node_type": "decision",
+        "goal": [],
+        "do": [
+          "[q__height_chk_try] = [q__height_chk_try] + 1"
+        ],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "Q__SQ_HEIGHT_TAKE_NEW",
+            "condition_text": "IF [q__height_new] IS NOT NULL -> GO_TO: Q__SQ_HEIGHT_TAKE_NEW",
+            "is_mechanical": true,
+            "python_expression": "q__height_new is not None",
+            "reason": null
+          },
+          {
+            "target": "Q__SQ_SYNC_HEIGHT",
+            "condition_text": "IF [q__height_confirm] == 'yes' -> GO_TO: Q__SQ_SYNC_HEIGHT",
+            "is_mechanical": true,
+            "python_expression": "q__height_confirm == 'yes'",
+            "reason": null
+          },
+          {
+            "target": "Q__SQ_RESET_HEIGHT",
+            "condition_text": "IF [q__height_confirm] == 'no' -> GO_TO: Q__SQ_RESET_HEIGHT",
+            "is_mechanical": true,
+            "python_expression": "q__height_confirm == 'no'",
+            "reason": null
+          },
+          {
+            "target": "Q__SQ_SYNC_ABANDONED",
+            "condition_text": "IF [q__height_chk_try] >= <MAX_TRY> AND [q__force_cls] == TRUE -> GO_TO: Q__SQ_SYNC_ABANDONED",
+            "is_mechanical": true,
+            "python_expression": "q__height_chk_try >= MAX_TRY and q__force_cls == True",
+            "reason": null
+          },
+          {
+            "target": "Q__SQ_FORCE_CLS",
+            "condition_text": "IF [q__height_chk_try] >= <MAX_TRY> -> GO_TO: Q__SQ_FORCE_CLS",
+            "is_mechanical": true,
+            "python_expression": "q__height_chk_try >= MAX_TRY",
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "Q__SQ_CONFIRM_HEIGHT",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "Q__SQ_HEIGHT_TAKE_NEW",
+        "node_type": "registration",
+        "goal": [
+          "She wrote her height again: use it and check it again."
+        ],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [
+          "[q__height] = [q__height_new]",
+          "[q__height_new] = NULL",
+          "[q__height_confirm] = NULL"
+        ],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "Q__SQ_CHK_HEIGHT",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
       },
       {
         "node_id": "Q__SQ_SYNC_HEIGHT",
@@ -4271,7 +4444,9 @@
         "say_verbatim": false,
         "execute": null,
         "store": [
-          "[q__height] = NULL"
+          "[q__height] = NULL",
+          "[q__height_new] = NULL",
+          "[q__height_confirm] = NULL"
         ],
         "capture": [],
         "eval": "code",
@@ -4609,6 +4784,9 @@
           "[q__pree_try] = 0",
           "[q__weight_try] = 0",
           "[q__height_try] = 0",
+          "[q__height_chk_try] = 0",
+          "[q__height_new] = NULL",
+          "[q__height_confirm] = NULL",
           "[q__drugs_try] = 0",
           "[q__avail_try] = 0",
           "[q__nat_try] = 0",
@@ -10487,6 +10665,7 @@
     "Handle appointment assignment in two steps: first present the available days and, only after a day has been chosen, offer the times of that day.",
     "All appointment times are Colombia time. Never ask the contact for a country, city or time zone.",
     "When the user confirms interest or consent, acknowledge it briefly and move to the next step.",
+    "A PLAIN ACKNOWLEDGEMENT IS A YES: when a yes/no question asks whether she is interested, wants to take part, authorizes, or agrees to go on, and she answers only with a short acknowledgement (ok, okey, vale, listo, dale, claro, de acuerdo, bueno, perfecto, sí, thumbs up), that is a yes. Never ask the same question again because the answer was only \"ok\".",
     "UP-FRONT CONTRACT: before a new stage (the questions, the appointment), say what will happen, how long it takes and what the outcome can be, and ask for agreement. Always leave explicit room for 'no'.",
     "PERMISSION TO SAY NO: 'no' and 'maybe not' are acceptable answers. Never argue, never chase, never beg. Accept them kindly and leave the door open.",
     "ASK BEFORE TELLING: prefer a short question to a long explanation. Give information in small pieces and only when it answers what the candidate asked.",
