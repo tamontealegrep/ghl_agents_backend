@@ -57,14 +57,3 @@ templates:
     header_document:
       url: https://files.leadconnectorhq.com/file/6b102aaf6583b3e214cbcb4c/infografia-compensacion-pg.pdf
       filename: Infografia compensación PG.pdf
-
-  - name: sofia_confirmation
-    language: es
-    category: UTILITY
-    body: |-
-      👋🏻 ¡Hola!
-      Te recordamos tu cita de valoración en la Clínica Babynova para el proceso de portadora de vida. 🤰
-
-      📲 Por favor, responde este mensaje confirmando tu asistencia
-
-      Tu respuesta es muy importante para continuar con el proceso.
