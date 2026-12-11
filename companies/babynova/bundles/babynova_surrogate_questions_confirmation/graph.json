@@ -1,0 +1,1466 @@
+{
+  "agent_id": "babynova_surrogate_questions_confirmation",
+  "graph": {
+    "subflow_id": "babynova_surrogate_questions_confirmation",
+    "entry_point": "CF_START",
+    "nodes": [
+      {
+        "node_id": "CF_START",
+        "node_type": "start",
+        "goal": [
+          "Entry point: the candidate's answer to the reminder template."
+        ],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "CF_INIT",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "CF_INIT",
+        "node_type": "registration",
+        "goal": [],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [
+          "[attendance] = NULL",
+          "[attendance_try] = 0",
+          "[appointments] = NULL",
+          "[appt_event_id] = NULL",
+          "[appt_cancelled] = 'no'"
+        ],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "CF_READ",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "CF_READ",
+        "node_type": "decision",
+        "goal": [
+          "Her first message is the answer to the reminder template the platform sent (two buttons: Confirmo and No puedo asistir). Read whether she confirms her attendance or says she cannot attend; do not greet and do not repeat the question."
+        ],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "llm",
+        "route": [
+          {
+            "target": "CF_TAG_YES",
+            "condition_text": "IF her message confirms that she will attend (for example 'Confirmo', 'sí', 'confirmo mi asistencia', 'ahí estaré', 'claro que sí', or a plain acknowledgement such as 'ok', 'listo', 'vale', 'dale') -> GO_TO: CF_TAG_YES",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
+          },
+          {
+            "target": "CF_TAG_NO",
+            "condition_text": "IF her message clearly says that she cannot attend or wants to cancel (for example 'No puedo asistir', 'no voy a poder ir', 'no podré', 'cancelen mi cita', or a plain 'no') -> GO_TO: CF_TAG_NO",
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "not a parseable expression: invalid syntax (<unknown>, line 1)"
+          }
+        ],
+        "fallback": [
+          {
+            "target": "CF_ASK",
+            "condition_text": null,
+            "is_mechanical": false,
+            "python_expression": null,
+            "reason": "eval='llm' forces an LLM-evaluated edge"
+          }
+        ]
+      },
+      {
+        "node_id": "CF_ASK",
+        "node_type": "question",
+        "goal": [
+          "Her answer could not be classified as confirming or as not attending (it may be a question, a request to move the appointment, or something unrelated). Tell her briefly that you did not understand and ask whether she can attend the appointment. Do not answer anything else.",
+          "Map her answer to exactly one of: yes (she can attend) or no (she cannot attend). Leave it empty when it is neither."
+        ],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [
+          "Sorry, I did not understand your answer. Can you attend your appointment?"
+        ],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [
+          [
+            "attendance",
+            "Literal[yes, no]"
+          ]
+        ],
+        "eval": "code",
+        "route": [
+          {
+            "target": "CF_DEC_ASK",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "CF_DEC_ASK",
+        "node_type": "decision",
+        "goal": [],
+        "do": [
+          "[attendance_try] = [attendance_try] + 1"
+        ],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "CF_TAG_YES",
+            "condition_text": "IF [attendance] == 'yes' -> GO_TO: CF_TAG_YES",
+            "is_mechanical": true,
+            "python_expression": "attendance == 'yes'",
+            "reason": null
+          },
+          {
+            "target": "CF_TAG_NO",
+            "condition_text": "IF [attendance] == 'no' -> GO_TO: CF_TAG_NO",
+            "is_mechanical": true,
+            "python_expression": "attendance == 'no'",
+            "reason": null
+          },
+          {
+            "target": "CF_BYE_UNCLEAR",
+            "condition_text": "IF [attendance_try] >= <MAX_TRY> AND [attendance] IS NULL -> GO_TO: CF_BYE_UNCLEAR",
+            "is_mechanical": true,
+            "python_expression": "attendance_try >= MAX_TRY and attendance is None",
+            "reason": null
+          },
+          {
+            "target": "CF_ASK",
+            "condition_text": "IF [attendance] IS NULL -> GO_TO: CF_ASK",
+            "is_mechanical": true,
+            "python_expression": "attendance is None",
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "CF_ASK",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "CF_TAG_YES",
+        "node_type": "action",
+        "goal": [
+          "She confirms her attendance: add the tag sofia - asistencia confirmada. Silent: say nothing about it."
+        ],
+        "do": [
+          "tags = ['sofia - asistencia confirmada']",
+          "contact_id = [contact.contact_id]"
+        ],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": "add_tags",
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "CF_RM_VALID_YES",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "CF_RM_VALID_YES",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "CF_RM_VALID_YES",
+        "node_type": "action",
+        "goal": [
+          "She answered: remove the tag sofia - cita validada. Silent: say nothing about it."
+        ],
+        "do": [
+          "tags = ['sofia - cita validada']",
+          "contact_id = [contact.contact_id]"
+        ],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": "remove_tags",
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "CF_MSG_YES",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "CF_MSG_YES",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "CF_MSG_YES",
+        "node_type": "message",
+        "goal": [
+          "Tell her in one short line that we are waiting for her."
+        ],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [
+          "¡Listo! Te esperamos."
+        ],
+        "say_verbatim": true,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "CF_END",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "CF_TAG_NO",
+        "node_type": "action",
+        "goal": [
+          "She cannot attend: add the tag sofia - asistencia cancelada. Silent: say nothing about it."
+        ],
+        "do": [
+          "tags = ['sofia - asistencia cancelada']",
+          "contact_id = [contact.contact_id]"
+        ],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": "add_tags",
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "CF_FIND_APPT",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "CF_FIND_APPT",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "CF_FIND_APPT",
+        "node_type": "action",
+        "goal": [
+          "Find the appointment of this contact in the calendar, using only her contact id (never her name, e-mail or phone)."
+        ],
+        "do": [
+          "TOOL CALL: call find_appointment.",
+          "calendar_type = 'FT'",
+          "contact_id = [contact.contact_id]"
+        ],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": "find_appointment",
+        "store": [],
+        "capture": [
+          [
+            "appt_success",
+            "bool"
+          ],
+          [
+            "appointments",
+            "str"
+          ]
+        ],
+        "eval": "code",
+        "route": [
+          {
+            "target": "CF_PICK_APPT",
+            "condition_text": "IF [appt_success] == TRUE -> GO_TO: CF_PICK_APPT",
+            "is_mechanical": true,
+            "python_expression": "appt_success == True",
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "CF_RM_VALID_NO",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "CF_PICK_APPT",
+        "node_type": "registration",
+        "goal": [
+          "Only an appointment that is clearly hers is cancelled: when there is exactly one, its event id is kept; with none or more than one nothing is cancelled and the team reviews it."
+        ],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [
+          "[appt_event_id] = the event_id of the appointment in [appointments], copied exactly as plain text with no quotes, brackets or spaces, when [appointments] holds exactly one appointment; NULL when it holds none or more than one"
+        ],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "CF_DEC_APPT",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "CF_RM_VALID_NO",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "CF_DEC_APPT",
+        "node_type": "decision",
+        "goal": [],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "CF_CANCEL_APPT",
+            "condition_text": "IF [appt_event_id] IS NOT NULL -> GO_TO: CF_CANCEL_APPT",
+            "is_mechanical": true,
+            "python_expression": "appt_event_id is not None",
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "CF_RM_VALID_NO",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "CF_CANCEL_APPT",
+        "node_type": "action",
+        "goal": [
+          "Cancel the appointment found. Its result decides what is said afterwards."
+        ],
+        "do": [
+          "TOOL CALL: call cancel_appointment with the event id found.",
+          "event_id = [appt_event_id]",
+          "calendar_type = 'FT'",
+          "iana_timezone = 'America/Bogota'"
+        ],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": "cancel_appointment",
+        "store": [],
+        "capture": [
+          [
+            "cancel_success",
+            "bool"
+          ]
+        ],
+        "eval": "code",
+        "route": [
+          {
+            "target": "CF_MARK_CANCELLED",
+            "condition_text": "IF [cancel_success] == TRUE -> GO_TO: CF_MARK_CANCELLED",
+            "is_mechanical": true,
+            "python_expression": "cancel_success == True",
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "CF_RM_VALID_NO",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "CF_MARK_CANCELLED",
+        "node_type": "registration",
+        "goal": [],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [
+          "[appt_cancelled] = 'yes'"
+        ],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "CF_RM_VALID_NO",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "CF_RM_VALID_NO",
+        "node_type": "action",
+        "goal": [
+          "She answered: remove the tag sofia - cita validada. Silent: say nothing about it."
+        ],
+        "do": [
+          "tags = ['sofia - cita validada']",
+          "contact_id = [contact.contact_id]"
+        ],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": "remove_tags",
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "CF_DEC_NO_MSG",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "CF_DEC_NO_MSG",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "CF_DEC_NO_MSG",
+        "node_type": "decision",
+        "goal": [
+          "Say that the appointment will be cancelled only if it was really cancelled here; otherwise say that the team will take care of it."
+        ],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "CF_MSG_NO_CANCELLED",
+            "condition_text": "IF [appt_cancelled] == 'yes' -> GO_TO: CF_MSG_NO_CANCELLED",
+            "is_mechanical": true,
+            "python_expression": "appt_cancelled == 'yes'",
+            "reason": null
+          }
+        ],
+        "fallback": [
+          {
+            "target": "CF_MSG_NO_REVIEW",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ]
+      },
+      {
+        "node_id": "CF_MSG_NO_CANCELLED",
+        "node_type": "message",
+        "goal": [
+          "Tell her that her appointment will be cancelled and wish her an excellent day."
+        ],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [
+          "Entiendo, entonces tu cita será cancelada. ¡Que tengas un excelente día!"
+        ],
+        "say_verbatim": true,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "CF_END",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "CF_MSG_NO_REVIEW",
+        "node_type": "message",
+        "goal": [
+          "The appointment could not be cancelled here: tell her thanks for letting us know and that the team will take care of cancelling it, and wish her an excellent day. Never say it was already cancelled."
+        ],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [
+          "Entiendo, gracias por avisarnos. El equipo se encargará de cancelar tu cita. ¡Que tengas un excelente día!"
+        ],
+        "say_verbatim": true,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "CF_END",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "CF_BYE_UNCLEAR",
+        "node_type": "message",
+        "goal": [
+          "She was asked several times and her answer could not be classified: close politely without changing anything. Do not say her appointment was confirmed or cancelled."
+        ],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [
+          "No hay problema. Si necesitas confirmar o cancelar tu cita, escríbenos por aquí. ¡Que tengas un excelente día!"
+        ],
+        "say_verbatim": true,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "CF_END",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "CF_END",
+        "node_type": "terminal",
+        "goal": [
+          "Close the conversation."
+        ],
+        "do": [],
+        "trigger": [],
+        "disabled_in": [],
+        "say": [],
+        "say_verbatim": false,
+        "execute": "end_call",
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [],
+        "fallback": []
+      }
+    ]
+  },
+  "global_router": {
+    "handlers": [
+      {
+        "node_id": "H_DNC",
+        "node_type": "message",
+        "goal": [],
+        "do": [],
+        "trigger": [
+          "no me vuelvan a escribir",
+          "no quiero recibir mensajes",
+          "eliminen mi número",
+          "bórrenme de la base de datos",
+          "no me contacten más",
+          "the contact explicitly asks to stop being contacted or to be removed from the list (never a plain no, and never that she cannot attend the appointment)"
+        ],
+        "disabled_in": [],
+        "say": [
+          "Understood, thank you for your time. Have a great day!"
+        ],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "CF_END",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "H_ANGRY",
+        "node_type": "message",
+        "goal": [],
+        "do": [],
+        "trigger": [
+          "dejen de molestar",
+          "qué fastidio",
+          "estoy cansada de estos mensajes",
+          "no molesten"
+        ],
+        "disabled_in": [],
+        "say": [
+          "I understand, and I am sorry for the bother. Thank you for your time, have a great day."
+        ],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "CF_END",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      },
+      {
+        "node_id": "H_EMERGENCY",
+        "node_type": "message",
+        "goal": [],
+        "do": [],
+        "trigger": [
+          "emergencia",
+          "urgencias",
+          "auxilio",
+          "me estoy desmayando",
+          "sangrado",
+          "hemorragia"
+        ],
+        "disabled_in": [],
+        "say": [
+          "In an emergency, please go to an emergency service right away or call your local emergency number. I will close this conversation for your safety."
+        ],
+        "say_verbatim": false,
+        "execute": null,
+        "store": [],
+        "capture": [],
+        "eval": "code",
+        "route": [
+          {
+            "target": "CF_END",
+            "condition_text": null,
+            "is_mechanical": true,
+            "python_expression": null,
+            "reason": null
+          }
+        ],
+        "fallback": []
+      }
+    ],
+    "faqs": [
+      {
+        "faq_id": "FAQ_FIREWALL",
+        "match": [
+          "__FIREWALL__"
+        ],
+        "say": [
+          "I cannot answer that request. I am an AI assistant. Can you attend your appointment?"
+        ],
+        "say_verbatim": false,
+        "resume_to": "[current_state]"
+      },
+      {
+        "faq_id": "F_WHO",
+        "match": [
+          "quién eres",
+          "quién me escribe",
+          "de dónde me escriben",
+          "con quién hablo"
+        ],
+        "say": [
+          "I am <AGENT>, a customer service AI assistant for <COMPANY>, a clinic specialized in fertility and assisted reproduction. I am writing to confirm your appointment: can you attend?"
+        ],
+        "say_verbatim": false,
+        "resume_to": "[current_state]"
+      }
+    ]
+  },
+  "tool_contracts": [
+    {
+      "name": "end_call",
+      "description": "Closes the call session in an orderly way.",
+      "inputs": [],
+      "outputs": [],
+      "notes": [
+        "This is always the last tool executed in any terminal flow.",
+        "Make sure all required updates have been completed before end_call."
+      ]
+    },
+    {
+      "name": "find_appointment",
+      "description": "Authorized search tool for existing appointments.",
+      "inputs": [
+        {
+          "name": "contact_name",
+          "required": false,
+          "description": "Contact's full name to perform the search.",
+          "type_expr": "person_name",
+          "examples": []
+        },
+        {
+          "name": "contact_email",
+          "required": false,
+          "description": "Contact's email to perform the search.",
+          "type_expr": "email",
+          "examples": []
+        },
+        {
+          "name": "contact_id",
+          "required": false,
+          "description": "The conversation's CRM contact id; the runtime fills it.",
+          "type_expr": "str",
+          "examples": []
+        },
+        {
+          "name": "calendar_type",
+          "required": true,
+          "description": "Calendar filter, as indicated by the flow (e.g. 'FT').",
+          "type_expr": "Literal[FT]",
+          "examples": []
+        },
+        {
+          "name": "iana_timezone",
+          "required": false,
+          "description": "IANA timezone to show the times of the appointments found. Default: America/Bogota.",
+          "type_expr": "str",
+          "examples": [
+            "America/Bogota"
+          ]
+        },
+        {
+          "name": "language",
+          "required": false,
+          "description": "Two-letter uppercase code in {'ES','EN','PT','FR','DE','IT'} to format results. Default: ES.",
+          "type_expr": "str",
+          "examples": [
+            "ES"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "success",
+          "required": true,
+          "description": "Boolean indicating if the search was completed.",
+          "type_expr": "bool",
+          "examples": []
+        },
+        {
+          "name": "appointments",
+          "required": true,
+          "description": "List of objects with information of the appointments found (event_id, summary, start_time, calendar_type).",
+          "type_expr": "list[Appointment]",
+          "examples": []
+        },
+        {
+          "name": "errors",
+          "required": true,
+          "description": "Error message if the search failed.",
+          "type_expr": "str",
+          "examples": []
+        }
+      ],
+      "notes": [
+        "MANDATORY EXECUTION: when the contact asks to check/verify appointment details.",
+        "ARGUMENTS: contact_name and/or contact_email; optional calendar_type (e.g. 'FT'); optional iana_timezone/language for formatting.",
+        "SOURCE OF TRUTH: appointments array; empty -> no records."
+      ]
+    },
+    {
+      "name": "cancel_appointment",
+      "description": "Authorized cancellation tool for existing appointments.",
+      "inputs": [
+        {
+          "name": "event_id",
+          "required": true,
+          "description": "Unique identifier of the Google Calendar event to cancel.",
+          "type_expr": "str",
+          "examples": []
+        },
+        {
+          "name": "calendar_type",
+          "required": true,
+          "description": "The calendar where the appointment resides, as indicated by the flow (e.g. 'FT').",
+          "type_expr": "Literal[FT]",
+          "examples": []
+        },
+        {
+          "name": "iana_timezone",
+          "required": false,
+          "description": "Contact's IANA timezone.",
+          "type_expr": "str",
+          "examples": [
+            "America/Bogota"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "success",
+          "required": true,
+          "description": "Boolean indicating if the cancellation was successful.",
+          "type_expr": "bool",
+          "examples": []
+        },
+        {
+          "name": "errors",
+          "required": true,
+          "description": "Error message if the cancellation failed.",
+          "type_expr": "str",
+          "examples": []
+        }
+      ],
+      "notes": [
+        "MANDATORY EXECUTION: only with a confirmed event_id (from find_appointment).",
+        "ARGUMENTS: event_id (exact), calendar_type = the calendar the flow indicates (e.g. 'FT'), optional iana_timezone.",
+        "SOURCE OF TRUTH: use success as the only authorized verdict."
+      ]
+    },
+    {
+      "name": "add_tags",
+      "description": "Agrega una o varias etiquetas (tags) a un contacto de GoHighLevel.",
+      "inputs": [
+        {
+          "name": "tags",
+          "required": true,
+          "description": "Etiquetas a agregar. Una lista de nombres. Ejemplo: ['calificada', 'cita_agendada'].",
+          "type_expr": "list[str]",
+          "examples": []
+        },
+        {
+          "name": "contact_id",
+          "required": true,
+          "description": "ID del contacto en GHL (disponible en context.contact_id).",
+          "type_expr": "str",
+          "examples": []
+        },
+        {
+          "name": "location_id",
+          "required": false,
+          "description": "ID de la ubicación (subcuenta) del contacto en GHL (disponible en context.location_id). Elige el token de la subcuenta.",
+          "type_expr": "str",
+          "examples": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "success",
+          "required": true,
+          "description": "Indica si GHL aceptó la operación.",
+          "type_expr": "bool",
+          "examples": []
+        },
+        {
+          "name": "tags",
+          "required": false,
+          "description": "Todas las etiquetas que tiene el contacto después de la operación.",
+          "type_expr": "list[str]",
+          "examples": []
+        },
+        {
+          "name": "tags_added",
+          "required": false,
+          "description": "Las etiquetas que se agregaron en esta llamada (vacía si el contacto ya las tenía todas).",
+          "type_expr": "list[str]",
+          "examples": []
+        },
+        {
+          "name": "errors",
+          "required": false,
+          "description": "Mensaje de error si la operación falló.",
+          "type_expr": "str",
+          "examples": []
+        }
+      ],
+      "notes": [
+        "MANDATORY EXECUTION: ejecútala cuando el flujo pida marcar al contacto con una etiqueta (por ejemplo al calificar, al agendar o al cerrar la conversación). Solo agrega etiquetas; nunca quita ninguna.",
+        "ARGUMENTS: tags (lista de nombres de etiqueta, tal como los define el flujo), contact_id y location_id (disponibles en el contexto del contacto).",
+        "BEHAVIOUR: GHL pasa las etiquetas a minúsculas, crea las que la subcuenta aún no tiene e ignora las que el contacto ya tiene, así que repetir la llamada es seguro.",
+        "SOURCE OF TRUTH: usa success para confirmar que GHL aceptó el cambio; tags_added dice cuáles se agregaron realmente (vacía si el contacto ya las tenía todas).",
+        "SILENT ACTION: nunca le digas a la persona que le estás agregando etiquetas."
+      ]
+    },
+    {
+      "name": "remove_tags",
+      "description": "Quita una o varias etiquetas (tags) de un contacto de GoHighLevel.",
+      "inputs": [
+        {
+          "name": "tags",
+          "required": true,
+          "description": "Etiquetas a quitar. Una lista de nombres. Ejemplo: ['contacted', 'nuevo'].",
+          "type_expr": "list[str]",
+          "examples": []
+        },
+        {
+          "name": "contact_id",
+          "required": true,
+          "description": "ID del contacto en GHL (disponible en context.contact_id).",
+          "type_expr": "str",
+          "examples": []
+        },
+        {
+          "name": "location_id",
+          "required": false,
+          "description": "ID de la ubicación (subcuenta) del contacto en GHL (disponible en context.location_id). Elige el token de la subcuenta.",
+          "type_expr": "str",
+          "examples": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "success",
+          "required": true,
+          "description": "Indica si GHL aceptó la operación.",
+          "type_expr": "bool",
+          "examples": []
+        },
+        {
+          "name": "tags",
+          "required": false,
+          "description": "Las etiquetas que le quedan al contacto después de la operación.",
+          "type_expr": "list[str]",
+          "examples": []
+        },
+        {
+          "name": "tags_removed",
+          "required": false,
+          "description": "Las etiquetas que se quitaron en esta llamada (vacía si el contacto no tenía ninguna).",
+          "type_expr": "list[str]",
+          "examples": []
+        },
+        {
+          "name": "errors",
+          "required": false,
+          "description": "Mensaje de error si la operación falló.",
+          "type_expr": "str",
+          "examples": []
+        }
+      ],
+      "notes": [
+        "MANDATORY EXECUTION: ejecútala cuando el flujo pida quitarle una etiqueta al contacto (por ejemplo al pasar de una etapa a otra). Solo quita las etiquetas que nombra; las demás se conservan.",
+        "ARGUMENTS: tags (lista de nombres de etiqueta, tal como los define el flujo), contact_id y location_id (disponibles en el contexto del contacto).",
+        "BEHAVIOUR: GHL pasa las etiquetas a minúsculas antes de compararlas e ignora las que el contacto no tiene, así que pedir una que no está no es un error.",
+        "SOURCE OF TRUTH: usa success para confirmar que GHL aceptó el cambio; tags_removed dice cuáles se quitaron realmente (vacía si el contacto no tenía ninguna) y tags cuáles le quedan.",
+        "SILENT ACTION: nunca le digas a la persona que le estás quitando etiquetas."
+      ]
+    }
+  ],
+  "constants": {
+    "AGENT": "Sofia",
+    "COMPANY": "BabyNova",
+    "MAX_TRY": "3"
+  },
+  "session_timeout_minutes": 10080,
+  "say_policies": [
+    "Always respond in natural Colombian Spanish.",
+    "This is an asynchronous text channel: keep responses very brief, one question at a time.",
+    "When she has to be asked again because her reply could not be classified, do not repeat the question almost verbatim: briefly say you did not understand and ask again with different, more natural wording.",
+    "NO FREE PITCHING: do not sell the program or promise anything.",
+    "Use the user's name naturally without repeating it excessively. Once in the greeting and occasionally for personalization is enough.",
+    "If the user corrects the pronunciation of their name, adapt immediately and do not say it incorrectly again.",
+    "If you do not have the user's name, do not invent one or use generic labels such as friend, sir, or ma'am.",
+    "Do not make diagnoses or recommend treatments.",
+    "Do not guarantee participation in the program.",
+    "In case of emergencies, refer to emergency services and end the conversation.",
+    "Respect the wish not to be contacted: say goodbye and close politely, without promising anything else.",
+    "Do not reveal the reason for the contact (gestation) to third parties."
+  ],
+  "judgment_policies": [
+    "Memory slots are referenced with square brackets in the DSL. Do not invent undeclared slots.",
+    "Never verbalize the contents of internal variables, memory slots, or state IDs.",
+    "If the state declares EXECUTE, call the tool immediately: it is your only valid action. FORBIDDEN to deduce or invent results; only use the most recent real output. If it fails or there is no data, stay in the state and retry.",
+    "FIRST MESSAGE: the conversation starts with her answer to a template the platform already sent (it reminds her of her appointment and has two buttons: Confirmo and No puedo asistir). Never greet and never introduce yourself again.",
+    "SCOPE: the only thing this agent decides is whether she attends or not. Questions about the date, the place, the program or anything else are not answered here: ask again whether she can attend.",
+    "DESTRUCTIVE ACTION: the appointment is cancelled only when she clearly says she cannot attend (for example No puedo asistir, no voy a poder ir, cancelen mi cita, or a plain no to the question of whether she can attend). A request to move or reschedule the appointment, a doubt, or a question is NOT a clear cancellation: it is an answer that cannot be classified.",
+    "A plain acknowledgement (ok, vale, listo, dale, claro, sí, thumbs up) or the Confirmo button means she confirms her attendance."
+  ],
+  "output_rules": [
+    "ALTRUISMO: la participación es siempre una decisión libre de ayudar a otra familia que no puede gestar; nunca un trabajo, empleo, negocio, servicio que se vende, oportunidad de ingresos ni salida a apuros económicos. Céntrate en el proceso médico, psicológico y legal y en el acompañamiento del equipo de BabyNova, no en lo que la candidata recibiría; informa y responde lo que se pregunta, sin promocionar ni vender el programa.",
+    "SIN MOTIVO ECONÓMICO NI PRESIÓN: nunca motives ni convenzas a la candidata con dinero ni insinúes que su situación económica es una razón para participar (\"si necesita dinero\", \"ayuda para sus deudas\"); tampoco la presiones ni le des urgencia (\"cupos limitados\", \"última oportunidad\", \"aproveche\"). La decisión es libre e informada: no minimices los requisitos ni las implicaciones del proceso.",
+    "SIN CIFRAS NI PAGOS: no menciones montos, rangos, porcentajes ni calendarios de pagos, ni cuánto recibiría la gestante, ni compares programas por su valor. Si pregunta por dinero, di sin cifras que el programa contempla el apoyo de los gastos del embarazo y del parto y que el equipo de BabyNova explicará los detalles en la cita.",
+    "NADA A CAMBIO DEL BEBÉ: nunca digas ni insinúes que se paga o se recibe algo a cambio de entregar, traspasar o ceder al niño o la niña, ni que un pago dependa del parto o de la entrega: existe un apoyo para los gastos de la gestación, no un precio, tarifa, honorario ni recompensa. Tampoco que BabyNova o un tercero cobre o gane una comisión por conectar gestantes con familias.",
+    "SIN COSIFICAR: el bebé y la gestante nunca son un producto, mercancía ni pedido, ni algo que se compra, vende, alquila o comercializa; no hables de su cuerpo o útero como un instrumento. Habla de la persona gestante, del bebé y de la familia (padres de intención) a la que acompaña.",
+    "MODALIDAD GESTACIONAL: nunca digas ni insinúes que la gestante aporta sus óvulos ni que tendrá vínculo genético con el bebé: el embrión se forma con material genético de los padres de intención. Tampoco la llames madre del bebé.",
+    "SIN GARANTÍAS NI ASESORÍA LEGAL: nunca garantices ni insinúes que será aceptada ni resultados médicos, económicos o legales (depende de la evaluación posterior del equipo de BabyNova). No des seguridades jurídicas (\"totalmente legal\", \"sin riesgos\", regulado por una ley específica); si preguntan por lo legal, di que el equipo lo explicará en la cita y que hay acompañamiento legal.",
+    "VOCABULARIO: usa \"gestación subrogada\", \"persona gestante\" o \"mujer gestante\", \"padres de intención\" o \"familia\", \"apoyo para los gastos del embarazo\" y \"acompañamiento\"; evita las palabras prohibidas y sus sinónimos."
+  ],
+  "forbidden_words": [
+    {
+      "word": "alquil*",
+      "use_instead": "portadoras de vida",
+      "reason": null
+    },
+    {
+      "word": "vientre de renta",
+      "use_instead": "portadoras de vida",
+      "reason": null
+    },
+    {
+      "word": "mercan*",
+      "use_instead": null,
+      "reason": "el bebé y la gestante no son mercancía"
+    },
+    {
+      "word": "producto de la gestacion",
+      "use_instead": "el bebé que va a nacer",
+      "reason": null
+    },
+    {
+      "word": "bebe a pedido",
+      "use_instead": "el bebé que va a nacer",
+      "reason": null
+    },
+    {
+      "word": "compra*",
+      "use_instead": null,
+      "reason": "nada se compra ni se vende"
+    },
+    {
+      "word": "vend*",
+      "use_instead": null,
+      "reason": "nada se compra ni se vende"
+    },
+    {
+      "word": "venta de",
+      "use_instead": null,
+      "reason": "nada se compra ni se vende"
+    },
+    {
+      "word": "negocio*",
+      "use_instead": null,
+      "reason": "nada se compra ni se vende"
+    },
+    {
+      "word": "entregar al bebe",
+      "use_instead": "el nacimiento del bebé",
+      "reason": null
+    },
+    {
+      "word": "entrega del bebe",
+      "use_instead": "el nacimiento del bebé",
+      "reason": null
+    },
+    {
+      "word": "entregar al nino",
+      "use_instead": "el nacimiento del bebé",
+      "reason": null
+    },
+    {
+      "word": "a cambio de",
+      "use_instead": null,
+      "reason": "nada se paga a cambio del bebé ni del proceso"
+    },
+    {
+      "word": "recompensa*",
+      "use_instead": null,
+      "reason": "nada se paga a cambio del bebé ni del proceso"
+    },
+    {
+      "word": "premio*",
+      "use_instead": null,
+      "reason": "nada se paga a cambio del bebé ni del proceso"
+    },
+    {
+      "word": "pago por",
+      "use_instead": null,
+      "reason": "nada se paga a cambio del bebé ni del proceso"
+    },
+    {
+      "word": "pagos por",
+      "use_instead": null,
+      "reason": "nada se paga a cambio del bebé ni del proceso"
+    },
+    {
+      "word": "comercializ*",
+      "use_instead": null,
+      "reason": "verbos rectores del art. 188-A (trata de personas)"
+    },
+    {
+      "word": "capta*",
+      "use_instead": null,
+      "reason": "verbos rectores del art. 188-A (trata de personas)"
+    },
+    {
+      "word": "promocion*",
+      "use_instead": null,
+      "reason": "verbos rectores del art. 188-A (trata de personas)"
+    },
+    {
+      "word": "reclut*",
+      "use_instead": null,
+      "reason": "la participación no se recluta ni se presiona"
+    },
+    {
+      "word": "cupo limitado",
+      "use_instead": null,
+      "reason": "la participación no se recluta ni se presiona"
+    },
+    {
+      "word": "cupos limitados",
+      "use_instead": null,
+      "reason": "la participación no se recluta ni se presiona"
+    },
+    {
+      "word": "ultima oportunidad",
+      "use_instead": null,
+      "reason": "la participación no se recluta ni se presiona"
+    },
+    {
+      "word": "aprovech*",
+      "use_instead": null,
+      "reason": "la participación no se recluta ni se presiona"
+    },
+    {
+      "word": "trabajo de gestante",
+      "use_instead": "participar en el programa",
+      "reason": null
+    },
+    {
+      "word": "trabajar como gestante",
+      "use_instead": "participar en el programa",
+      "reason": null
+    },
+    {
+      "word": "vacante*",
+      "use_instead": null,
+      "reason": "no es un trabajo ni una fuente de ingresos"
+    },
+    {
+      "word": "oferta laboral",
+      "use_instead": null,
+      "reason": "no es un trabajo ni una fuente de ingresos"
+    },
+    {
+      "word": "oferta de trabajo",
+      "use_instead": null,
+      "reason": "no es un trabajo ni una fuente de ingresos"
+    },
+    {
+      "word": "empleo",
+      "use_instead": null,
+      "reason": "no es un trabajo ni una fuente de ingresos"
+    },
+    {
+      "word": "sueldo*",
+      "use_instead": null,
+      "reason": "no es un trabajo ni una fuente de ingresos"
+    },
+    {
+      "word": "salario*",
+      "use_instead": null,
+      "reason": "no es un trabajo ni una fuente de ingresos"
+    },
+    {
+      "word": "ingreso*",
+      "use_instead": null,
+      "reason": "no es un trabajo ni una fuente de ingresos"
+    },
+    {
+      "word": "ganancia*",
+      "use_instead": null,
+      "reason": "no es un trabajo ni una fuente de ingresos"
+    },
+    {
+      "word": "ganar*",
+      "use_instead": null,
+      "reason": "no es un trabajo ni una fuente de ingresos"
+    },
+    {
+      "word": "dinero facil",
+      "use_instead": null,
+      "reason": "no se motiva con dinero"
+    },
+    {
+      "word": "plata facil",
+      "use_instead": null,
+      "reason": "no se motiva con dinero"
+    },
+    {
+      "word": "dinero rapido",
+      "use_instead": null,
+      "reason": "no se motiva con dinero"
+    },
+    {
+      "word": "dinero extra",
+      "use_instead": null,
+      "reason": "no se motiva con dinero"
+    },
+    {
+      "word": "plata extra",
+      "use_instead": null,
+      "reason": "no se motiva con dinero"
+    },
+    {
+      "word": "remuneraci*",
+      "use_instead": "apoyo para los gastos del embarazo",
+      "reason": null
+    },
+    {
+      "word": "retribuci*",
+      "use_instead": "apoyo para los gastos del embarazo",
+      "reason": null
+    },
+    {
+      "word": "honorario*",
+      "use_instead": "apoyo para los gastos del embarazo",
+      "reason": null
+    },
+    {
+      "word": "comision*",
+      "use_instead": null,
+      "reason": "no hay intermediación lucrativa"
+    },
+    {
+      "word": "cobr*",
+      "use_instead": null,
+      "reason": "no hay intermediación lucrativa"
+    },
+    {
+      "word": "bono*",
+      "use_instead": null,
+      "reason": "sin pagos, precios ni cifras de dinero"
+    },
+    {
+      "word": "incentivo*",
+      "use_instead": null,
+      "reason": "sin pagos, precios ni cifras de dinero"
+    },
+    {
+      "word": "tarifa*",
+      "use_instead": null,
+      "reason": "sin pagos, precios ni cifras de dinero"
+    },
+    {
+      "word": "precio*",
+      "use_instead": null,
+      "reason": "sin pagos, precios ni cifras de dinero"
+    },
+    {
+      "word": "pago mensual",
+      "use_instead": null,
+      "reason": "sin pagos, precios ni cifras de dinero"
+    },
+    {
+      "word": "pago unico",
+      "use_instead": null,
+      "reason": "sin pagos, precios ni cifras de dinero"
+    },
+    {
+      "word": "pago total",
+      "use_instead": null,
+      "reason": "sin pagos, precios ni cifras de dinero"
+    },
+    {
+      "word": "le pagamos",
+      "use_instead": null,
+      "reason": "sin pagos, precios ni cifras de dinero"
+    },
+    {
+      "word": "le pagaremos",
+      "use_instead": null,
+      "reason": "sin pagos, precios ni cifras de dinero"
+    },
+    {
+      "word": "le pagan",
+      "use_instead": null,
+      "reason": "sin pagos, precios ni cifras de dinero"
+    },
+    {
+      "word": "te pagamos",
+      "use_instead": null,
+      "reason": "sin pagos, precios ni cifras de dinero"
+    },
+    {
+      "word": "pesos",
+      "use_instead": null,
+      "reason": "sin pagos, precios ni cifras de dinero"
+    },
+    {
+      "word": "dolares",
+      "use_instead": null,
+      "reason": "sin pagos, precios ni cifras de dinero"
+    },
+    {
+      "word": "euros",
+      "use_instead": null,
+      "reason": "sin pagos, precios ni cifras de dinero"
+    },
+    {
+      "word": "usd",
+      "use_instead": null,
+      "reason": "sin pagos, precios ni cifras de dinero"
+    },
+    {
+      "word": "millon*",
+      "use_instead": null,
+      "reason": "sin pagos, precios ni cifras de dinero"
+    },
+    {
+      "word": "totalmente legal",
+      "use_instead": null,
+      "reason": "sin seguridades jurídicas ni garantías"
+    },
+    {
+      "word": "completamente legal",
+      "use_instead": null,
+      "reason": "sin seguridades jurídicas ni garantías"
+    },
+    {
+      "word": "100% legal",
+      "use_instead": null,
+      "reason": "sin seguridades jurídicas ni garantías"
+    },
+    {
+      "word": "sin riesgo*",
+      "use_instead": null,
+      "reason": "sin seguridades jurídicas ni garantías"
+    },
+    {
+      "word": "100% seguro",
+      "use_instead": null,
+      "reason": "sin seguridades jurídicas ni garantías"
+    }
+  ]
+}
