@@ -1239,10 +1239,10 @@
         "node_id": "I__ID_TAG_PASS",
         "node_type": "action",
         "goal": [
-          "Her EPS is active: add the tags sofia - aprobada and sofia - cita confirmada (the appointment was only scheduled until now). Silent: say nothing about it."
+          "Her EPS is active: add the tags sofia - aprobada and sofia - cita validada (the appointment was only scheduled until now). Silent: say nothing about it."
         ],
         "do": [
-          "tags = ['sofia - aprobada', 'sofia - cita confirmada']",
+          "tags = ['sofia - aprobada', 'sofia - cita validada']",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],

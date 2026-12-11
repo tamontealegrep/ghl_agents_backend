@@ -90,7 +90,7 @@ def test_an_active_eps_swaps_the_preapproved_tag_for_the_approved_one_and_confir
     assert nodes["I__ID_TAG_PRE_RM"]["execute"] == "remove_tags"
     assert "tags = ['sofia - preaprobada', 'sofia - cita agendada']" in nodes["I__ID_TAG_PRE_RM"]["do"]
     assert nodes["I__ID_TAG_PASS"]["execute"] == "add_tags"
-    assert "tags = ['sofia - aprobada', 'sofia - cita confirmada']" in nodes["I__ID_TAG_PASS"]["do"]
+    assert "tags = ['sofia - aprobada', 'sofia - cita validada']" in nodes["I__ID_TAG_PASS"]["do"]
     assert _targets(nodes["I__ID_TAG_PASS"]) == {"I__ID_BYE_OK"}
     assert "scheduled" in " ".join(nodes["I__ID_BYE_OK"]["say"])
 
