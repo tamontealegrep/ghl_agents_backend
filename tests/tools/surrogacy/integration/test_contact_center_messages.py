@@ -352,20 +352,20 @@ def test_the_tags_carry_the_sofia_prefix(slug):
     graph = (BUNDLES / slug / "graph.json").read_text(encoding="utf-8")
     old = ["'gestante interesada'", "'paciente activa'", "'cita confirmada'", "'cita agendada'", "'pendiente agenda'", "'preaprobada voz'"]
     assert not [tag for tag in old if tag in graph]
-    assert re.search(r"sofia - (cita agendada|cita confirmada)", graph) and re.search(r"sofia - pendiente agenda", graph)
+    assert re.search(r"sofia - (cita agendada|cita validada)", graph) and re.search(r"sofia - pendiente agenda", graph)
 
 
 def test_voice_only_schedules_the_appointment_it_does_not_confirm_it():
     """Voice adds 'sofia - cita agendada': the appointment is confirmed later, when identification verifies the EPS."""
     node = _nodes(VOICE)["SC__SC_TAG_SET"]
     assert node["execute"] == "add_tags" and "tags = ['sofia - cita agendada']" in " ".join(node["do"])
-    assert "cita confirmada" not in (BUNDLES / VOICE / "graph.json").read_text(encoding="utf-8")
+    assert "cita validada" not in (BUNDLES / VOICE / "graph.json").read_text(encoding="utf-8")
 
 
 def test_text_confirms_the_appointment_at_once_because_the_eps_was_already_verified():
-    """Text asks for the document and checks the EPS before booking, so it adds 'sofia - cita confirmada' directly."""
+    """Text asks for the document and checks the EPS before booking, so it adds 'sofia - cita validada' directly."""
     node = _nodes(TEXT)["SC__SC_TAG_SET"]
-    assert node["execute"] == "add_tags" and "tags = ['sofia - cita confirmada']" in " ".join(node["do"])
+    assert node["execute"] == "add_tags" and "tags = ['sofia - cita validada']" in " ".join(node["do"])
     assert "cita agendada" not in (BUNDLES / TEXT / "graph.json").read_text(encoding="utf-8")
 
 

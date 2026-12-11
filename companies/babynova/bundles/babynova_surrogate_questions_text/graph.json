@@ -8163,7 +8163,7 @@
         "node_type": "action",
         "goal": [],
         "do": [
-          "tags = ['sofia - cita confirmada']",
+          "tags = ['sofia - cita validada']",
           "contact_id = [contact.contact_id]"
         ],
         "trigger": [],
